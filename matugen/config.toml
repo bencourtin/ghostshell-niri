@@ -1,0 +1,13 @@
+# matugen: configuración propia de niri-shell.
+#
+# scripts/theme.sh la pasa con `-c`, así que no se mezcla con la configuración
+# global (~/.config/matugen/config.toml), que sigue siendo la del rice.
+#
+# input_path es relativo a ESTE archivo (comprobado con matugen 4.2).
+# output_path va a ~/.local/state: es un archivo generado, no se versiona.
+
+[config]
+
+[templates.niri-shell]
+input_path  = './templates/colors.json'
+output_path = '~/.local/state/niri-shell/colors.json'

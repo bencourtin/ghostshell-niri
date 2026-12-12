@@ -1,0 +1,92 @@
+# Tema y configuración (hito 1)
+
+## El recorrido de un color
+
+```
+config.json ──► Config.qml ──► Theme.qml ──► scripts/theme.sh ──► matugen
+                                   ▲                                  │
+                                   └──── FileView ◄── colors.json ◄───┘
+```
+
+1. **`config.json`** guarda las decisiones del usuario: origen (wallpaper o color
+   manual), modo, esquema, contraste, opacidad y desenfoque del vidrio.
+2. **`Config.qml`** lo lee con `FileView` + `JsonAdapter`. Cada propiedad
+   declarada es una clave del JSON y su valor inicial es el valor por defecto.
+   Cambiar una propiedad desde QML la escribe de vuelta al disco; editar el
+   archivo a mano la recarga.
+3. **`Theme.qml`** junta los valores que afectan al color en una cadena
+   (`genKey`). Si cambia, espera 300 ms (para agrupar cambios seguidos) y corre
+   `theme.sh` con un arreglo de argumentos (nunca `sh -c`).
+4. **`theme.sh`** valida los argumentos y llama a matugen con su **propia**
+   config (`-c matugen/config.toml`), así no toca la del rice. Siempre pasa
+   `--source-color-index 0` para que matugen no se quede preguntando.
+5. **matugen** rellena `matugen/templates/colors.json` y lo escribe en
+   `~/.local/state/niri-shell/colors.json`.
+6. El `FileView` de Theme vigila ese archivo; al cambiar, lo recarga y todo lo
+   que use `Theme.accent`, `Theme.glass`, etc. se recolorea solo.
+
+## Tokens del mockup → Theme
+
+| Mockup | Theme | Rol de Material (matugen) |
+|---|---|---|
+| `--ac` | `accent` | `primary` |
+| `--on` | `accentFg` | `on_primary` |
+| `--tx` | `text` | `on_surface` |
+| `--mut` | `muted` | `on_surface_variant` |
+| `--ov` | `overlay` (al 10–15 %) | `on_surface` |
+| `--surf` | `surface` | `surface` |
+| `--surf2` | `surface2` | `surface_container` |
+| `--warm` / `--onwarm` | `warm` / `warmFg` | `tertiary` / `on_tertiary` |
+| `--glass` + `--op` | `glass` | `surface` con `glassOpacity` |
+| `--blur` | `blur` | (lo aplica niri, hito 2) |
+
+Todos los roles están además en `Theme.colors.<nombre>` (p. ej.
+`Theme.colors.secondaryContainer`). Los nombres de clave usan sufijo `Fg` en vez
+de `on…` porque `JsonAdapter` no acepta propiedades que empiecen por `on`
+(QML las toma por manejadores de señal), y `danger` en vez de `error`.
+
+Ayudas: `Theme.alpha(color, a)` y `Theme.mix(a, b, p)` (como `color-mix` del mockup).
+
+### Regla de la opacidad
+
+En modo claro el vidrio nunca baja de 70 % aunque la config diga menos: con
+menos opacidad, el texto oscuro pierde contraste sobre wallpapers oscuros.
+
+## IPC
+
+```sh
+qs ipc -p ~/proyectos/niri-shell call theme status
+qs ipc -p ~/proyectos/niri-shell call theme setMode light|dark
+qs ipc -p ~/proyectos/niri-shell call theme toggleMode
+qs ipc -p ~/proyectos/niri-shell call theme setScheme expressive
+qs ipc -p ~/proyectos/niri-shell call theme setContrast 0.5      # -1..1
+qs ipc -p ~/proyectos/niri-shell call theme setSource wallpaper|color
+qs ipc -p ~/proyectos/niri-shell call theme setColor '#5ee6d0'   # pasa a origen "color"
+qs ipc -p ~/proyectos/niri-shell call theme setOpacity 82        # 30..100
+qs ipc -p ~/proyectos/niri-shell call theme setBlur 22           # 0..40
+qs ipc -p ~/proyectos/niri-shell call theme regenerate           # p. ej. tras cambiar el wallpaper
+```
+
+Cada función valida su argumento y devuelve `ok` o el motivo del rechazo.
+
+## Trampas encontradas
+
+- **`pragma Singleton` va antes de cualquier `{`**, incluso en comentarios:
+  Quickshell lo busca leyendo hasta la primera llave.
+- **`watchChanges` no vigila un archivo que no existía** cuando `FileView`
+  empezó a mirarlo. En la primera ejecución, tras crear `config.json`, Config
+  apaga y enciende la vigilancia. Las escrituras atómicas (renombrar sobre el
+  archivo) en cambio sí se siguen bien.
+- **matugen resuelve `input_path` relativo a su archivo de config**, no al
+  directorio actual. Por eso la plantilla se referencia como `./templates/...`.
+- **zsh no separa variables en palabras**: `I="qs ipc ..."; $I status` falla.
+  Usar una función.
+
+## Pendiente (fuera del hito 1)
+
+- Regenerar solo al cambiar el wallpaper: hoy se regenera al arrancar y por IPC.
+  Conectarlo implica tocar el script de wallpaper del rice.
+- Plantillas para otros destinos (bordes de niri, terminal, GTK, Qt, Firefox):
+  la pantalla Tema del mockup los muestra como interruptores; llegan con Ajustes.
+- Desenfoque real: niri 26.04 trae `background-effect` y Quickshell 0.3.2
+  `BackgroundEffect`; se verifica la sintaxis en el hito 2.

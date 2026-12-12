@@ -1,0 +1,4 @@
+# Generados en tiempo de ejecución (viven fuera del repo, por si acaso)
+colors.json.out
+*.qslog
+.qmlls.ini
