@@ -35,7 +35,7 @@ Singleton {
     readonly property string state: dashOpen ? "dash" : (flash || "idle")
 
     readonly property var sizes: ({
-            idle: [showsMedia ? 360 : 280, 44, 22],
+            idle: Config.verticalBar ? [44, 150, 22] : [showsMedia ? 360 : 280, 44, 22],
             dash: [560, 400, 26],
             notif: [380, 110, 28],
             vol: [300, 44, 22],

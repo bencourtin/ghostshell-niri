@@ -43,11 +43,26 @@ ColumnLayout {
 
     Section {
         title: "Barra e islas"
-        OptionRow {
-            name: "Posición"
-            value: "arriba"
-            available: false
-            tooltip: "Por ahora la barra solo va arriba"
+        ChipGroup {
+            Layout.fillWidth: true
+            options: [["top", "Arriba"], ["left", "Izquierda"], ["bottom", "Abajo"], ["right", "Derecha"]]
+            current: Config.barEdge
+            onPicked: value => Config.bar.edge = value
+        }
+        Repeater {
+            model: Config.barOrder
+            delegate: OptionRow {
+                required property int index
+                required property string modelData
+                name: (index + 1) + ". " + ({windows: "Ventanas", apps: "Apps", center: "Isla central", tray: "Bandeja", system: "Sistema"})[modelData]
+                value: index === 0 ? "Mover al final" : "Mover antes"
+                onClicked: {
+                    const order = Config.barOrder.slice();
+                    const [name] = order.splice(index, 1);
+                    order.splice(index === 0 ? order.length : index - 1, 0, name);
+                    Config.bar.order = order;
+                }
+            }
         }
         OptionRow {
             name: "Auto-ocultar"
@@ -64,11 +79,6 @@ ColumnLayout {
             name: "Fecha"
             value: Config.bar.dateLang === "zh" ? "中文" : "español"
             onClicked: Config.bar.dateLang = Config.bar.dateLang === "zh" ? "es" : "zh"
-        }
-        OptionRow {
-            name: "Temperatura en barra"
-            value: Config.bar.showTemp ? "sí" : "no"
-            onClicked: Config.bar.showTemp = !Config.bar.showTemp
         }
         OptionRow {
             name: "Bandeja de apps"

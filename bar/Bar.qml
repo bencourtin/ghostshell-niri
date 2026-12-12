@@ -1,118 +1,130 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.services
-import qs.components
 import qs.island
-
-// Bar: la barra superior de un monitor (una instancia por pantalla).
-//
-// Es una sola ventana layer-shell transparente, de todo el ancho, con las cinco
-// islas encima:
-//
-//   [ventanas][apps]        [   isla central   ]        [bandeja][sistema]
-//
-// Tres detalles de Wayland:
-//   * exclusiveZone: niri deja libres 16 + 44 px arriba para que las ventanas
-//     no tapen la barra. La ventana mide más (la isla central crece hasta
-//     400 px con el dashboard, más la sombra), pero esa parte extra no
-//     reserva espacio.
-//   * mask: solo las islas reciben clics; el resto de la franja (huecos,
-//     sombra) deja pasar el mouse a lo que haya debajo.
-//   * BackgroundEffect.blurRegion: pide a niri (protocolo ext-background-effect,
-//     niri 26.04+) que desenfoque el fondo SOLO detrás de cada isla, con sus
-//     esquinas redondeadas. No hace falta ninguna regla en la config de niri.
-//     La intensidad del desenfoque es global de niri (bloque `blur {}`).
 
 PanelWindow {
     id: bar
-
     required property ShellScreen modelData
     screen: modelData
 
-    anchors {
-        top: true
-        left: true
-        right: true
-    }
-    // Margen + la isla en su tamaño más grande (dashboard, 400) + espacio para
-    // la sombra. La franja sobrante es transparente y la máscara deja pasar los
-    // clics: así la isla puede crecer sin redimensionar la ventana en cada cuadro.
-    implicitHeight: Theme.size.margin + IslandState.sizes.dash[1] + Theme.shadowOffset + Theme.shadowBlur
-    exclusiveZone: Theme.size.margin + Theme.size.bar
-    color: "transparent"
+    readonly property bool vertical: Config.verticalBar
+    readonly property bool farEdge: Config.barEdge === "right" || Config.barEdge === "bottom"
+    readonly property int margin: Theme.size.margin
+    readonly property int thickness: Theme.size.bar
+    readonly property real length: vertical ? height : width
+    readonly property var islands: ({windows, apps, tray, system})
+    readonly property int pivot: Config.barOrder.indexOf("center")
 
-    // Nombre de la superficie para niri (`niri msg layers`, layer-rules).
+    anchors {
+        top: Config.barEdge !== "bottom"
+        bottom: Config.barEdge !== "top"
+        left: Config.barEdge !== "right"
+        right: Config.barEdge !== "left"
+    }
+    implicitWidth: margin + IslandState.sizes.dash[0] + thickness + Theme.shadowBlur
+    implicitHeight: margin + IslandState.sizes.dash[1] + Theme.shadowOffset + Theme.shadowBlur
+    exclusiveZone: margin + thickness
+    color: "transparent"
     WlrLayershell.namespace: "niri-shell-bar"
     WlrLayershell.layer: WlrLayer.Top
 
-    // ---------- zonas que reciben clics ----------
-    mask: Region {
-        Region { item: windows }
-        Region { item: apps }
-        Region { item: center }
-        Region { item: tray }
-        Region { item: system }
-    }
-
-    // ---------- desenfoque detrás de cada isla ----------
-    // Config.glass.blur = 0 lo apaga (sin regiones, niri no desenfoca nada).
-    readonly property bool blurOn: Config.glass.blur > 0
-    BackgroundEffect.blurRegion: Region {
-        Region { item: bar.blurOn ? windows : null; radius: Theme.size.islandRadius }
-        Region { item: bar.blurOn ? apps : null; radius: Theme.size.islandRadius }
-        Region { item: bar.blurOn ? center : null; radius: Theme.size.islandRadius }
-        Region { item: bar.blurOn ? tray : null; radius: Theme.size.islandRadius }
-        Region { item: bar.blurOn ? system : null; radius: Theme.size.islandRadius }
-    }
-
-    // ---------- cafeína ----------
-    // El inhibidor necesita una ventana visible: la barra siempre lo está.
-    IdleInhibitor {
-        window: bar
-        enabled: Toggles.caffeine
-    }
-
-    // ---------- izquierda ----------
-    RowLayout {
-        x: Theme.size.margin
-        y: Theme.size.margin
-        spacing: Theme.size.gap
-
-        WindowsIsland {
-            id: windows
-            output: bar.modelData.name
+    // Cada ala se puede desplazar si las ventanas o la bandeja llenan su espacio.
+    component Wing: Flickable {
+        required property bool trailing
+        readonly property var names: trailing ? Config.barOrder.slice(bar.pivot + 1) : Config.barOrder.slice(0, bar.pivot)
+        function offset(index: int): real {
+            let pos = 0;
+            for (const name of names.slice(0, index)) {
+                const island = bar.islands[name];
+                pos += (bar.vertical ? island.implicitHeight : island.implicitWidth) + Theme.size.gap;
+            }
+            return pos;
         }
-        AppsIsland {
-            id: apps
-            output: bar.modelData.name
-        }
+        readonly property real extent: Math.max(0, offset(names.length) - Theme.size.gap)
+        readonly property real span: Math.min(extent, Math.max(0, (bar.length - (bar.vertical ? center.height : center.width)) / 2 - bar.margin - Theme.size.gap))
+        readonly property real along: trailing ? bar.length - bar.margin - span : bar.margin
+        x: bar.vertical ? (bar.farEdge ? bar.width - width - bar.margin : bar.margin) : along
+        y: bar.vertical ? along : (bar.farEdge ? bar.height - height - bar.margin : bar.margin)
+        width: bar.vertical ? bar.thickness : span
+        height: bar.vertical ? span : bar.thickness
+        contentWidth: bar.vertical ? width : extent
+        contentHeight: bar.vertical ? extent : height
+        clip: extent > span
+        boundsBehavior: Flickable.StopAtBounds
     }
 
-    // ---------- centro ----------
+    Wing { id: first; trailing: false }
+    Wing { id: last; trailing: true }
+
+    function wing(name: string): Item {
+        return Config.barOrder.indexOf(name) < pivot ? first : last;
+    }
+    function offset(name: string): real {
+        const group = wing(name);
+        return group.offset(group.names.indexOf(name));
+    }
+
+    WindowsIsland {
+        id: windows
+        parent: bar.wing("windows").contentItem
+        x: bar.vertical ? 0 : bar.offset("windows")
+        y: bar.vertical ? bar.offset("windows") : 0
+        output: bar.modelData.name
+    }
+    AppsIsland {
+        id: apps
+        parent: bar.wing("apps").contentItem
+        x: bar.vertical ? 0 : bar.offset("apps")
+        y: bar.vertical ? bar.offset("apps") : 0
+        output: bar.modelData.name
+    }
+    TrayIsland {
+        id: tray
+        parent: bar.wing("tray").contentItem
+        x: bar.vertical ? 0 : bar.offset("tray")
+        y: bar.vertical ? bar.offset("tray") : 0
+        barWindow: bar
+    }
+    SystemIsland {
+        id: system
+        parent: bar.wing("system").contentItem
+        x: bar.vertical ? 0 : bar.offset("system")
+        y: bar.vertical ? bar.offset("system") : 0
+        output: bar.modelData.name
+    }
+
     CenterIsland {
         id: center
-        x: Math.round((bar.width - width) / 2)
-        y: Theme.size.margin
-        width: implicitWidth
-        height: implicitHeight
+        property real inset: bar.margin + (bar.vertical && state_ !== "idle" ? bar.thickness + 8 : 0)
+        Behavior on inset {
+            NumberAnimation { duration: 550 * Theme.anim.scale; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+        }
+        x: bar.vertical ? (bar.farEdge ? bar.width - width - inset : inset) : Math.round((bar.width - width) / 2)
+        y: bar.vertical ? Math.round((bar.height - height) / 2) : (bar.farEdge ? bar.height - height - inset : inset)
     }
 
-    // ---------- derecha ----------
-    RowLayout {
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.size.margin
-        y: Theme.size.margin
-        spacing: Theme.size.gap
-
-        TrayIsland {
-            id: tray
-            barWindow: bar
-        }
-        SystemIsland {
-            id: system
-            output: bar.modelData.name
-        }
+    component IslandRegion: Region {
+        required property string name
+        property bool rounded: false
+        item: bar.islands[name]
+        radius: rounded ? Theme.size.islandRadius : 0
+        Region { item: bar.wing(parentRegion.name); intersection: Intersection.Intersect }
+        id: parentRegion
     }
+    component BarRegion: Region {
+        id: region
+        property bool rounded: false
+        IslandRegion { name: "windows"; rounded: region.rounded }
+        IslandRegion { name: "apps"; rounded: region.rounded }
+        IslandRegion { name: "tray"; rounded: region.rounded }
+        IslandRegion { name: "system"; rounded: region.rounded }
+        Region { item: center; radius: region.rounded ? center.radius : 0 }
+    }
+    mask: BarRegion {}
+    BackgroundEffect.blurRegion: Config.glass.blur > 0 ? glassRegion : null
+    BarRegion { id: glassRegion; rounded: true }
+
+    IdleInhibitor { window: bar; enabled: Toggles.caffeine }
 }

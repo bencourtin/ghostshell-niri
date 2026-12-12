@@ -1,21 +1,25 @@
-# Barra superior (hito 2)
+# Barra flotante
 
-Una ventana layer-shell transparente por monitor (`bar/Bar.qml`), de todo el
-ancho, con cinco islas de vidrio:
+Una ventana layer-shell transparente por monitor (`bar/Bar.qml`), anclada al borde elegido, con cinco islas de vidrio:
 
 ```
 [ventanas][apps]          [ isla central ]          [bandeja][sistema]
 ```
+
+En Ajustes → Barra e islas se eligen el borde y el orden. La isla central
+permanece centrada. Las anteriores se alinean al inicio del borde y las
+posteriores al final. Con poco espacio, cada grupo admite desplazamiento.
+Los campos `bar.edge` y `bar.order` se guardan en el JSON del proyecto.
 
 ## Islas
 
 | Isla | Archivo | Datos | Interacción |
 |---|---|---|---|
 | Ventanas | `bar/WindowsIsland.qml` | `Niri` (event-stream) | clic = enfocar; tooltip = título |
-| Apps | `bar/AppsIsland.qml` | — | deshabilitada hasta los hitos 4 y 6 |
-| Central | `bar/CenterIsland.qml` | `Media` (MPRIS), reloj | sin clic hasta el hito 4 (dashboard) |
-| Bandeja | `bar/TrayIsland.qml` | SystemTray, `Sensors`, `Network`, `Audio` | ver abajo |
-| Sistema | `bar/SystemIsland.qml` | — | deshabilitada hasta los hitos 3 y 5 |
+| Apps | `bar/AppsIsland.qml` | — | abre la pestaña del panel lateral |
+| Central | `island/CenterIsland.qml` | `Media` (MPRIS), reloj | clic para abrir el dashboard |
+| Bandeja | `bar/TrayIsland.qml` | SystemTray, `Audio` | ver abajo |
+| Sistema | `bar/SystemIsland.qml` | — | ajustes, centro de control y energía |
 
 Los controles que todavía no hacen nada se ven atenuados y su tooltip dice en
 qué hito llegan (regla del handoff: nada de controles falsos).
@@ -29,7 +33,7 @@ ventana para que el ancho anime en vez de recrearse.
 
 ### Central
 - Algo suena → carátula, título y ecualizador (360 px).
-- Nada suena → `HH:mm` + fecha en mandarín `M月d日 dddd` con Noto Sans CJK SC (280 px).
+- En reposo aparecen las horas de Santiago y Shanghái según tzdata. La fecha corresponde a Santiago. En los laterales, las horas van apiladas y la carátula aparece si hay reproducción.
 
 "Suena" = `MprisPlayer.isPlaying`. Si hay varios, gana el último que empezó.
 
@@ -41,8 +45,7 @@ ventana para que el ancho anime en vez de recrearse.
 - **Clic derecho**: menú completo de la app (nativo de Qt).
 - **Clic medio**: acción secundaria.
 - Punto "warm": la app pide atención (`Status.NeedsAttention`).
-- Temperatura: CPU, de `/sys/class/hwmon` (k10temp/coretemp).
-- Red: cable, wifi o sin conexión (`Quickshell.Networking`, NetworkManager).
+- El mando de juegos permanece atenuado hasta implementar su menú.
 - Volumen: clic silencia, rueda ±5 % (`Quickshell.Services.Pipewire`).
 
 ## Desenfoque sin tocar la config de niri
@@ -75,7 +78,7 @@ mucho más barato.
 
 ## Otros detalles de Wayland
 
-- `exclusiveZone = 16 + 44`: niri reserva ese espacio arriba. La ventana mide
+- `exclusiveZone = 16 + 44`: niri reserva ese espacio en el borde elegido. La ventana mide
   más (sombra), pero lo extra no empuja a las ventanas.
 - `mask`: solo las islas reciben clics; los huecos y la sombra dejan pasar el
   mouse.

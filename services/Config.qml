@@ -44,6 +44,14 @@ Singleton {
     readonly property alias storage: adapter.storage
     readonly property alias ai: adapter.ai
 
+    readonly property string barEdge: ["top", "bottom", "left", "right"].includes(bar.edge) ? bar.edge : "top"
+    readonly property bool verticalBar: barEdge === "left" || barEdge === "right"
+    readonly property var barOrder: {
+        const defaults = ["windows", "apps", "center", "tray", "system"];
+        const order = Array.from(bar.order);
+        return order.length === defaults.length && defaults.every(id => order.includes(id)) ? order : defaults;
+    }
+
     // true cuando ya hay valores reales (leídos o recién creados).
     property bool ready: false
 
@@ -117,9 +125,10 @@ Singleton {
 
             // ---------- Barra e islas (hito 5) ----------
             property JsonObject bar: JsonObject {
+                property string edge: "top"
+                property list<string> order: ["windows", "apps", "center", "tray", "system"]
                 property string center: "media"      // media (reproducción y hora) | clock (solo hora)
                 property string dateLang: "zh"       // zh | es
-                property bool showTemp: true
                 property bool showTray: true
             }
 

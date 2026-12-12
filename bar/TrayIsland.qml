@@ -1,4 +1,4 @@
-// TrayIsland: isla 4 (apps en segundo plano, temperatura, red, volumen).
+// TrayIsland: isla 4 (apps en segundo plano, juegos y volumen).
 //
 // Bandeja: Quickshell.Services.SystemTray hace de "host" StatusNotifierItem,
 // así que Steam, Discord, Spotify... aparecen solos.
@@ -7,9 +7,6 @@
 //   clic medio     -> acción secundaria de la app
 // Un punto "warm" marca las apps que piden atención.
 //
-// Temperatura: CPU (Sensors). Red: ícono según Network. Volumen: clic =
-// silenciar, rueda = ±5 %. El resto (centro de control) llega en el hito 3.
-
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
@@ -30,8 +27,11 @@ Island {
     spacing: 9
 
     // ---------- apps en segundo plano ----------
-    RowLayout {
-        spacing: 2
+    GridLayout {
+        columns: Config.verticalBar ? 1 : -1
+        rows: Config.verticalBar ? -1 : 1
+        rowSpacing: 2
+        columnSpacing: 2
         visible: trayRepeater.count > 0 && Config.bar.showTray
 
         Repeater {
@@ -42,8 +42,8 @@ Island {
                 id: slot
                 required property SystemTrayItem modelData
                 visible: modelData.status !== Status.Passive
-                Layout.preferredWidth: visible ? 34 : 0
-                Layout.preferredHeight: 42
+                Layout.preferredWidth: Theme.size.hit
+                Layout.preferredHeight: Theme.size.hit
 
                 Rectangle {
                     anchors.centerIn: parent
@@ -106,7 +106,7 @@ Island {
                         } else if (mouse.button === Qt.RightButton) {
                             menu.open = false;
                             if (it.hasMenu) {
-                                const p = slot.mapToItem(null, 0, slot.height + 10);
+                                const p = slot.mapToItem(null, Config.barEdge === "left" ? slot.width : 0, Config.barEdge === "top" ? slot.height : 0);
                                 it.display(root.barWindow, p.x, p.y);
                             }
                         } else {
@@ -137,39 +137,22 @@ Island {
     }
 
     Separator {
+        Layout.preferredWidth: Config.verticalBar ? 20 : 1
+        Layout.preferredHeight: Config.verticalBar ? 1 : 20
         visible: trayRepeater.count > 0 && Config.bar.showTray
     }
 
-    // ---------- temperatura de la CPU ----------
-    Text {
-        visible: Sensors.cpuTemp >= 0 && Config.bar.showTemp
-        text: Sensors.cpuTemp + "°C"
-        color: Theme.warm
-        font.family: Theme.font.mono
-        font.pixelSize: 12
-        font.weight: Font.DemiBold
-    }
-
-    Separator {
-        visible: Sensors.cpuTemp >= 0 && Config.bar.showTemp
-    }
-
-    // ---------- red ----------
     BarButton {
+        available: false
         visualSize: 30
-        background: Theme.alpha(Theme.overlay, hovered ? 0.12 : 0)
-        tooltip: Network.kind === "none" ? "Sin conexión" : (Network.name + (Network.online ? "" : " · sin internet"))
-        Icon {
-            anchors.centerIn: parent
-            name: Network.kind === "wired" ? "wired" : (Network.kind === "wifi" ? "wifi" : "wifiOff")
-            color: Network.online ? Theme.text : Theme.danger
-        }
+        tooltip: "Menú de juegos pendiente"
+        Icon { anchors.centerIn: parent; name: "gamepad" }
     }
 
     // ---------- volumen ----------
     BarButton {
         visualSize: 30
-        visualWidth: volRow.implicitWidth + 14
+        visualWidth: Config.verticalBar ? visualSize : volRow.implicitWidth + 14
         background: Theme.alpha(Theme.overlay, hovered ? 0.12 : 0)
         tooltip: Audio.muted ? "Silenciado · clic para activar" : "Volumen · clic para silenciar, rueda para ajustar"
         onClicked: Audio.toggleMute()
@@ -183,6 +166,7 @@ Island {
                 color: Audio.muted ? Theme.muted : Theme.text
             }
             Text {
+                visible: !Config.verticalBar
                 text: Audio.percent + "%"
                 color: Audio.muted ? Theme.muted : Theme.text
                 font.family: Theme.font.mono

@@ -66,6 +66,11 @@ PanelWindow {
     // La isla expandida (dashboard) mide 560×400 y empieza 16 px bajo el borde
     // de la pantalla; esta ventana empieza en 16 + 44. El hueco va de y=0
     // hasta donde termina la isla.
+    readonly property bool bottomBar: Config.barEdge === "bottom"
+    readonly property bool rightBar: Config.barEdge === "right"
+    function atStart(name: string): bool {
+        return Config.barOrder.indexOf(name) < Config.barOrder.indexOf("center");
+    }
     readonly property real holeH: Theme.size.margin + IslandState.sizes.dash[1] - (Theme.size.margin + Theme.size.bar)
     mask: kind === "dash" ? dashMask : null
     Region {
@@ -75,10 +80,10 @@ PanelWindow {
         width: win.width
         height: win.height
         Region {
-            x: (win.width - IslandState.sizes.dash[0]) / 2
-            y: 0
+            x: Config.verticalBar ? (win.rightBar ? win.width - width - 8 : 8) : (win.width - width) / 2
+            y: Config.verticalBar ? (win.height - height) / 2 : (win.bottomBar ? win.height - height : 0)
             width: IslandState.sizes.dash[0]
-            height: win.holeH
+            height: Config.verticalBar ? IslandState.sizes.dash[1] : win.holeH
             intersection: Intersection.Subtract
         }
     }
@@ -130,8 +135,8 @@ PanelWindow {
         // Mockup: right 16, top 68 = 8 px bajo la barra.
         width: isPower ? 250 : 340
         height: rightContent.implicitHeight + (isPower ? 12 : 28)
-        x: win.width - width - Theme.size.margin
-        y: 8 + offsetY
+        x: (Config.verticalBar ? !win.rightBar : win.atStart("system")) ? Theme.size.margin : win.width - width - Theme.size.margin
+        y: (Config.verticalBar ? !win.atStart("system") : win.bottomBar) ? win.height - height - 8 - offsetY : 8 + offsetY
 
         // Entrada del mockup (.in): opacidad, 4 px y 97 %.
         property real offsetY: on ? 0 : -4
@@ -198,8 +203,8 @@ PanelWindow {
         radius: 24
         // Mockup: left 16, top 70 (= 10 bajo la barra), bottom 80, ancho 360.
         width: 360
-        x: Theme.size.margin + offsetX
-        y: 10
+        x: (Config.verticalBar ? !win.rightBar : win.atStart("apps")) ? Theme.size.margin + offsetX : win.width - width - Theme.size.margin - offsetX
+        y: win.bottomBar ? 80 : 10
         height: win.height - 10 - 80
 
         property real offsetX: on ? 0 : -12

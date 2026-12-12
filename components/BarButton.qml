@@ -27,7 +27,7 @@ Item {
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    implicitWidth: visualWidth
+    implicitWidth: Math.max(Theme.size.hit, visualWidth)
     implicitHeight: Theme.size.hit
 
     Rectangle {

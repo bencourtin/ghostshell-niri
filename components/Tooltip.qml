@@ -18,9 +18,12 @@ PopupWindow {
 
     // Anclado al borde inferior del elemento, centrado, 6 px más abajo.
     anchor.item: target
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
-    anchor.margins.top: 6
+    anchor.edges: Config.barEdge === "left" ? Edges.Right : Config.barEdge === "right" ? Edges.Left : Config.barEdge === "bottom" ? Edges.Top : Edges.Bottom
+    anchor.gravity: anchor.edges
+    anchor.margins.top: Config.barEdge === "top" ? 6 : 0
+    anchor.margins.bottom: Config.barEdge === "bottom" ? 6 : 0
+    anchor.margins.left: Config.barEdge === "left" ? 6 : 0
+    anchor.margins.right: Config.barEdge === "right" ? 6 : 0
 
     visible: shown && text !== ""
     color: "transparent"

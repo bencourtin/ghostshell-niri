@@ -41,16 +41,16 @@ Island {
             readonly property bool active: root.ws?.active_window_id === modelData.id
             readonly property bool hovered: area.containsMouse
 
-            // Zona clicable: 42 de alto como en el mockup, mínimo 22 de ancho.
-            Layout.preferredWidth: Math.max(22, dot.width + 11)
-            Layout.preferredHeight: 42
+            // El punto y la píldora comparten una zona clicable de 44 × 44.
+            Layout.preferredWidth: Theme.size.hit
+            Layout.preferredHeight: Theme.size.hit
 
             Rectangle {
                 id: dot
                 anchors.centerIn: parent
-                height: 11
+                height: Config.verticalBar && slot.active ? 30 : 11
                 radius: 5.5
-                width: slot.active ? 30 : 11
+                width: !Config.verticalBar && slot.active ? 30 : 11
                 color: slot.active ? Theme.accent : (slot.hovered ? Theme.alpha(Theme.accent, 0.7) : Theme.text)
                 Behavior on width {
                     NumberAnimation {
@@ -91,7 +91,7 @@ Island {
     Item {
         visible: root.list.length === 0
         Layout.preferredWidth: 22
-        Layout.preferredHeight: 42
+        Layout.preferredHeight: Theme.size.hit
         Rectangle {
             anchors.centerIn: parent
             width: 11

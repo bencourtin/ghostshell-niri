@@ -25,9 +25,12 @@ PopupWindow {
     property bool open: false
 
     anchor.item: anchorItem
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
-    anchor.margins.top: 10
+    anchor.edges: Config.barEdge === "left" ? Edges.Right : Config.barEdge === "right" ? Edges.Left : Config.barEdge === "bottom" ? Edges.Top : Edges.Bottom
+    anchor.gravity: anchor.edges
+    anchor.margins.top: Config.barEdge === "top" ? 10 : 0
+    anchor.margins.bottom: Config.barEdge === "bottom" ? 10 : 0
+    anchor.margins.left: Config.barEdge === "left" ? 10 : 0
+    anchor.margins.right: Config.barEdge === "right" ? 10 : 0
 
     visible: open && item !== null && anchorItem !== null
     grabFocus: true

@@ -9,7 +9,7 @@
 //   serial  puerto serie conectado      clic: dashboard, pestaña Dev
 //
 // El "morph": ancho, alto y radio animan con la curva con rebote del mockup
-// (cubic-bezier(.2,1.25,.3,1), 0,42 s) y el contenido nuevo entra con un
+// (0,55 s) y el contenido nuevo entra con un
 // fundido corto. Todo vive dentro de la ventana de la barra.
 
 import QtQuick
@@ -34,23 +34,23 @@ Item {
     Behavior on implicitWidth {
         enabled: root._ready
         NumberAnimation {
-            duration: 420 * Theme.anim.scale
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.2, 1.25, 0.3, 1, 1, 1]
+            duration: 550 * Theme.anim.scale
+            easing.type: Easing.OutBack
+            easing.overshoot: 1.15
         }
     }
     Behavior on implicitHeight {
         enabled: root._ready
         NumberAnimation {
-            duration: 420 * Theme.anim.scale
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.2, 1.25, 0.3, 1, 1, 1]
+            duration: 550 * Theme.anim.scale
+            easing.type: Easing.OutBack
+            easing.overshoot: 1.15
         }
     }
     Behavior on radius {
         enabled: root._ready
         NumberAnimation {
-            duration: 420 * Theme.anim.scale
+            duration: 550 * Theme.anim.scale
             easing.type: Easing.InOutQuad
         }
     }
@@ -110,7 +110,7 @@ Item {
                 case "serial":
                     return serialComp;
                 default:
-                    return IslandState.showsMedia ? playingComp : clockComp;
+                    return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
                 }
             }
             onLoaded: enter.restart()
@@ -131,7 +131,7 @@ Item {
         NumberAnimation {
             target: view.item
             property: "y"
-            from: -4
+            from: 4
             to: 0
             duration: Theme.anim.enter
             easing.type: Easing.OutCubic

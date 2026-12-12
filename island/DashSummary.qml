@@ -14,6 +14,23 @@ ColumnLayout {
     id: root
     spacing: 10
 
+    component SummaryCard: Card {
+        id: card
+        required property int entranceIndex
+        property real progress: 1
+        opacity: progress
+        transform: Translate { y: 4 * (1 - card.progress) }
+        SequentialAnimation {
+            id: entrance
+            PauseAnimation { duration: card.entranceIndex * 45 * Theme.anim.scale }
+            NumberAnimation { target: card; property: "progress"; to: 1; duration: Theme.anim.enter; easing.type: Easing.OutCubic }
+        }
+        Component.onCompleted: if (Theme.anim.scale > 0) {
+            progress = 0;
+            entrance.start();
+        }
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -26,7 +43,8 @@ ColumnLayout {
         spacing: 10
 
         // Clima de casa.
-        Card {
+        SummaryCard {
+            entranceIndex: 0
             id: wcard
             Layout.preferredWidth: 190
             Layout.fillHeight: true
@@ -60,7 +78,8 @@ ColumnLayout {
         }
 
         // Perfil.
-        Card {
+        SummaryCard {
+            entranceIndex: 1
             Layout.fillWidth: true
             Layout.fillHeight: true
             RowLayout {
@@ -91,7 +110,8 @@ ColumnLayout {
         spacing: 10
 
         // Reloj vertical.
-        Card {
+        SummaryCard {
+            entranceIndex: 2
             Layout.preferredWidth: 64
             Layout.fillHeight: true
             ColumnLayout {
@@ -133,7 +153,8 @@ ColumnLayout {
         }
 
         // Calendario del mes.
-        Card {
+        SummaryCard {
+            entranceIndex: 3
             Layout.preferredWidth: 228
             Layout.fillHeight: true
             MiniCalendar {
@@ -143,7 +164,8 @@ ColumnLayout {
         }
 
         // Barras cpu / ram / disco.
-        Card {
+        SummaryCard {
+            entranceIndex: 4
             Layout.preferredWidth: 64
             Layout.fillHeight: true
             RowLayout {
@@ -191,7 +213,8 @@ ColumnLayout {
         }
 
         // Reproduciendo.
-        Card {
+        SummaryCard {
+            entranceIndex: 5
             id: pcard
             Layout.fillWidth: true
             Layout.fillHeight: true

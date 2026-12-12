@@ -2,13 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 
-// Island: una isla de la barra (píldora de vidrio de 44 px de alto).
-//
-// Los hijos van en una fila centrada verticalmente; el ancho sigue al
-// contenido con una animación con rebote (la curva del mockup,
-// cubic-bezier(.2,1.25,.3,1): el 1.25 hace que se pase un poco y vuelva).
-//
-//   Island { leftPadding: 10; BarButton {...}; BarButton {...} }
+// Isla lateral de vidrio. El contenido se dispone a lo largo del borde elegido.
 
 Item {
     id: root
@@ -16,22 +10,22 @@ Item {
     default property alias content: row.data
     property real leftPadding: 10
     property real rightPadding: leftPadding
-    property alias spacing: row.spacing
+    property real spacing: 4
     // Expuesto para recortar el desenfoque con la misma forma.
     readonly property real radius: Theme.size.islandRadius
 
-    implicitHeight: Theme.size.bar
-    implicitWidth: row.implicitWidth + leftPadding + rightPadding
+    property real extent: (Config.verticalBar ? row.implicitHeight : row.implicitWidth) + leftPadding + rightPadding
+    implicitHeight: Config.verticalBar ? extent : Theme.size.bar
+    implicitWidth: Config.verticalBar ? Theme.size.bar : extent
 
-    // Sin animación en el primer cuadro: si no, todas las islas "crecen" al arrancar.
-    property bool _ready: false
-    Component.onCompleted: Qt.callLater(() => _ready = true)
-    Behavior on implicitWidth {
-        enabled: root._ready
+    property bool ready: false
+    Component.onCompleted: Qt.callLater(() => ready = true)
+    Behavior on extent {
+        enabled: root.ready && Theme.anim.scale > 0
         NumberAnimation {
-            duration: 300 * Theme.anim.scale
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.2, 1.25, 0.3, 1, 1, 1]
+            duration: 550 * Theme.anim.scale
+            easing.type: Easing.OutBack
+            easing.overshoot: 1.15
         }
     }
 
@@ -40,10 +34,13 @@ Item {
         radius: root.radius
     }
 
-    RowLayout {
+    GridLayout {
         id: row
-        x: root.leftPadding
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
+        anchors.centerIn: parent
+        flow: Config.verticalBar ? GridLayout.TopToBottom : GridLayout.LeftToRight
+        rows: Config.verticalBar ? -1 : 1
+        columns: Config.verticalBar ? 1 : -1
+        rowSpacing: root.spacing
+        columnSpacing: root.spacing
     }
 }

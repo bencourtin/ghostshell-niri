@@ -61,7 +61,7 @@ Island {
         id: wchip
         readonly property var w: Weather.home
         tooltip: w.ok ? w.name + " · " + Weather.describe(w.current.code) + ", " + w.current.temp + "°" : "Clima · cargando"
-        visualWidth: chip.implicitWidth + 24
+        visualWidth: Config.verticalBar ? visualSize : chip.implicitWidth + 24
         background: Panels.current === "side:clima" ? Theme.alpha(Theme.accent, 0.3) : Theme.alpha(Theme.accent, hovered ? 0.24 : 0.18)
         onClicked: Panels.toggle("side:clima", root.output)
         RowLayout {
@@ -75,6 +75,7 @@ Island {
                 font.pixelSize: 17
             }
             Text {
+                visible: !Config.verticalBar
                 text: wchip.w.ok ? wchip.w.current.temp + "°" : "--°"
                 color: Theme.text
                 font.family: Theme.font.mono
@@ -89,13 +90,10 @@ Island {
         tooltip: "Chat IA · " + Chat.current.name + (Chat.busy ? " · respondiendo…" : "")
         background: Theme.alpha(Theme.warm, Panels.current === "side:chat" ? 0.34 : (hovered ? 0.28 : 0.2))
         onClicked: Panels.toggle("side:chat", root.output)
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: "IA"
+            name: "chat"
             color: Theme.warm
-            font.family: Theme.font.mono
-            font.pixelSize: Theme.font.small + 1
-            font.weight: Font.DemiBold
         }
     }
 }
