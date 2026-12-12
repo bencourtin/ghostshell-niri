@@ -1,6 +1,6 @@
 // AppsTab: pestaña Apps del panel lateral. Buscador + grilla de 4 columnas.
-// Escribir filtra (el buscador tiene el foco al abrir); Enter abre la primera.
-// Las más usadas desde aquí aparecen primero.
+// Escribir filtra (el buscador tiene el foco al abrir); Enter abre la primera aplicación visible.
+// Las aplicaciones se agrupan igual que en el lanzador.
 
 import QtQuick
 import QtQuick.Layouts
@@ -13,7 +13,8 @@ ColumnLayout {
     id: root
     spacing: 12
 
-    readonly property var results: Apps.search(input.text)
+    property string category: "Todas"
+    readonly property var groups: Apps.groups(input.text).filter(g => category === "Todas" || g.name === category)
 
     function launch(e) {
         Apps.launch(e);
@@ -48,8 +49,8 @@ ColumnLayout {
                 font.pixelSize: 14
                 clip: true
                 Component.onCompleted: forceActiveFocus()
-                Keys.onReturnPressed: if (root.results.length > 0)
-                    root.launch(root.results[0])
+                Keys.onReturnPressed: if (root.groups.length > 0)
+                    root.launch(root.groups[0].apps[0])
                 Keys.onEscapePressed: Panels.close()
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -62,59 +63,87 @@ ColumnLayout {
         }
     }
 
-    GridView {
-        id: grid
+    ChipGroup {
+        Layout.fillWidth: true
+        options: ["Todas", ...Apps.categories].map(name => [name, name])
+        current: root.category
+        onPicked: value => root.category = value
+    }
+    ListView {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        cellWidth: width / 4
-        cellHeight: 88
-        model: root.results
+        model: root.groups
+        spacing: 10
         boundsBehavior: Flickable.StopAtBounds
-        delegate: Item {
-            id: cell
+        delegate: Column {
+            id: group
             required property var modelData
-            required property int index
-            width: grid.cellWidth
-            height: grid.cellHeight
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 6
-                radius: 16
-                color: Theme.alpha(Theme.overlay, ma.containsMouse ? 0.15 : (cell.index === 0 && input.text !== "" ? 0.12 : 0.08))
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.anim.fast
+            width: ListView.view.width
+            Text {
+                text: group.modelData.name
+                color: Theme.muted
+                font.family: Theme.font.sans
+                font.bold: true
+            }
+            Grid {
+                width: parent.width
+                columns: 4
+                Repeater {
+                    model: group.modelData.apps
+                    delegate: Item {
+                        id: cell
+                        required property var modelData
+                        width: group.width / 4
+                        height: 88
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            radius: 16
+                            color: Theme.alpha(Theme.overlay, ma.containsMouse ? 0.15 : 0.08)
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theme.anim.fast
+                                }
+                            }
+                            ColumnLayout {
+                                anchors.centerIn: parent
+                                width: parent.width - 8
+                                spacing: 6
+                                IconImage {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    implicitSize: 30
+                                    source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+                                    asynchronous: true
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: cell.modelData.name
+                                    elide: Text.ElideRight
+                                    color: Theme.text
+                                    font.family: Theme.font.sans
+                                    font.pixelSize: 12
+                                }
+                            }
+                            MouseArea {
+                                id: ma
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.launch(cell.modelData)
+                            }
+                        }
                     }
-                }
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    width: parent.width - 8
-                    spacing: 6
-                    IconImage {
-                        Layout.alignment: Qt.AlignHCenter
-                        implicitSize: 30
-                        source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
-                        asynchronous: true
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        text: cell.modelData.name
-                        elide: Text.ElideRight
-                        color: Theme.text
-                        font.family: Theme.font.sans
-                        font.pixelSize: 12
-                    }
-                }
-                MouseArea {
-                    id: ma
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.launch(cell.modelData)
                 }
             }
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: root.groups.length === 0
+            text: "Sin aplicaciones"
+            color: Theme.muted
+            font.family: Theme.font.sans
         }
     }
 }

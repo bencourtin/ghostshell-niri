@@ -42,6 +42,7 @@ Singleton {
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias advanced: adapter.advanced
     readonly property alias storage: adapter.storage
+    property alias appCategories: adapter.appCategories
     readonly property alias ai: adapter.ai
 
     readonly property string barEdge: ["top", "bottom", "left", "right"].includes(bar.edge) ? bar.edge : "top"
@@ -82,6 +83,7 @@ Singleton {
 
         JsonAdapter {
             id: adapter
+            property var appCategories: ({})
 
             // ---------- Tema (matugen) ----------
             property JsonObject theme: JsonObject {

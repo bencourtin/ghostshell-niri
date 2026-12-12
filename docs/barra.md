@@ -24,6 +24,25 @@ Los campos `bar.edge` y `bar.order` se guardan en el JSON del proyecto.
 Los controles que todavía no hacen nada se ven atenuados y su tooltip dice en
 qué hito llegan (regla del handoff: nada de controles falsos).
 
+### Lanzador
+
+El clic izquierdo en Apps abre el panel con categorías. El derecho abre el
+lanzador en ese monitor. También puedes abrirlo o cerrarlo por IPC:
+
+```sh
+qs ipc -p ~/proyectos/niri-shell call launcher toggle
+```
+
+Escribe parte del nombre de una app o del título de una ventana. Usa ↑/↓ o Tab
+para seleccionar e Intro para abrir o enfocar. Una expresión como `(2 + 3) * 4`
+muestra el resultado y permite copiarlo con Intro. Escribe `>` para ver las
+acciones disponibles.
+
+Ambas vistas clasifican las entradas de escritorio con las mismas seis
+categorías. Puedes corregir un ID en el objeto `appCategories` de
+`~/.config/niri-shell/config.json`. Por ejemplo, `{"org.kicad.kicad": "Electrónica"}`.
+Se aceptan IDs con extensión `.desktop` o sin ella.
+
 ### Ventanas
 Un punto por ventana del escritorio visible de ese monitor, en el orden del
 layout (`layout.pos_in_scrolling_layout`: columna, fila; las flotantes al

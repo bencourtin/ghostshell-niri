@@ -90,6 +90,7 @@ PanelWindow {
 
     // ---------- desenfoque detrás de los paneles ----------
     BackgroundEffect.blurRegion: Region {
+        Region { item: Config.glass.blur > 0 && launcher.active ? launcher : null; radius: 28 }
         Region {
             item: Config.glass.blur > 0 && rightCard.opacity > 0 ? rightCard : null
             radius: rightCard.radius
@@ -98,6 +99,12 @@ PanelWindow {
             item: Config.glass.blur > 0 && sideCard.opacity > 0 ? sideCard : null
             radius: sideCard.radius
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: win.kind === "launcher"
+        color: Qt.rgba(0.08, 0.06, 0.03, 0.38)
     }
 
     // Clic en cualquier parte fuera de un panel: cerrar.
@@ -121,6 +128,17 @@ PanelWindow {
             else if (event.key === Qt.Key_Left)
                 IslandState.dashTab = tabs[(i + 3) % 4];
         }
+    }
+
+    Loader {
+        id: launcher
+        active: win.kind === "launcher"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.min(parent.height * 0.18, (parent.height - height) / 2)
+        width: Math.min(640, parent.width - 24)
+        height: Math.min(item ? item.implicitHeight : 0, parent.height - 24)
+        sourceComponent: Component { LauncherPanel {} }
+        onLoaded: item.focusSearch()
     }
 
     // =====================================================================

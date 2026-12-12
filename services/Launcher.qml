@@ -1,0 +1,49 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import "Calculator.js" as Calculator
+
+Singleton {
+    readonly property var commands: [
+        {name: "bloquear", target: "lock"},
+        {name: "ajustes", target: "settings"},
+        {name: "avisos", target: "side:info"},
+        {name: "energía", target: "power"}
+    ]
+
+    function results(query: string): var {
+        const q = query.trim().toLowerCase();
+        if (q.startsWith(">"))
+            return commands.filter(c => c.name.includes(q.slice(1).trim()))
+                .map(c => ({kind: "command", group: "Comandos", name: "> " + c.name, target: c.target}));
+        const value = Calculator.result(q);
+        if (value !== null)
+            return [{kind: "calc", group: "Calculadora · Intro para copiar", name: q + " = " + value, value}];
+
+        const rows = [];
+        for (const w of Object.values(Niri.windows)) {
+            if (q && ((w.title || "") + " " + (w.app_id || "")).toLowerCase().includes(q))
+                rows.push({kind: "window", group: "Ventanas", name: w.title || w.app_id, id: w.id});
+        }
+        for (const group of Apps.groups(q))
+            for (const app of group.apps)
+                rows.push({kind: "app", group: group.name, name: app.name, app});
+        return rows;
+    }
+
+    function activate(row) {
+        if (!row) return;
+        const output = Panels.output;
+        if (row.kind === "command" && row.target !== "lock") {
+            Panels.open(row.target, output);
+            return;
+        }
+        Panels.close();
+        switch (row.kind) {
+        case "app": Apps.launch(row.app); break;
+        case "window": Niri.focusWindow(row.id); break;
+        case "calc": Quickshell.clipboardText = row.value; break;
+        case "command": Quickshell.execDetached(["qs", "-c", "lock", "-n"]); break;
+        }
+    }
+}

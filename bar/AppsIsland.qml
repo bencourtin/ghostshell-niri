@@ -47,9 +47,9 @@ Island {
     }
 
     BarButton {
-        tooltip: "Apps"
+        tooltip: "Apps · clic derecho para abrir el lanzador"
         background: root.bg("apps", hovered)
-        onClicked: Panels.toggle("side:apps", root.output)
+        onClicked: mouse => Panels.toggle(mouse.button === Qt.RightButton ? "launcher" : "side:apps", root.output)
         Icon {
             anchors.centerIn: parent
             name: "apps"

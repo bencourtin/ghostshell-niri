@@ -20,23 +20,89 @@ Singleton {
 
     readonly property var all: DesktopEntries.applications.values.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
 
-    function search(q: string): var {
-        q = q.trim().toLowerCase();
-        const uses = usage.counts ?? {};
-        let list = all;
-        if (q !== "") {
-            const starts = s => (s || "").toLowerCase().split(/[\s\-_.]+/).some(w => w.startsWith(q));
-            list = all.filter(e => starts(e.name) || starts(e.genericName) || (e.keywords || []).some(k => k.toLowerCase().startsWith(q)) || e.name.toLowerCase().includes(q));
+    readonly property var categories: ["Dev", "Electrónica", "Juegos", "Social", "Media", "Sistema"]
+
+    function category(entry): string {
+        const overrides = Config.appCategories ?? {};
+        const override = overrides[entry.id] ?? overrides[entry.id + ".desktop"];
+        if (categories.includes(override)) return override;
+        const tags = entry.categories || [];
+        const has = (...names) => names.some(name => tags.includes(name));
+        if (has("Electronics", "Engineering", "HamRadio") || /kicad|arduino|freecad|pulseview|sigrok|ltspice/i.test(entry.id)) return "Electrónica";
+        if (has("Game") || /^(steam|com\.valvesoftware\.Steam)$/i.test(entry.id)) return "Juegos";
+        if (has("Chat", "InstantMessaging", "VideoConference", "Email", "IRCClient", "Telephony")) return "Social";
+        if (has("Development", "IDE", "TerminalEmulator", "WebBrowser", "TextEditor")) return "Dev";
+        if (has("AudioVideo", "Audio", "Video", "Graphics", "Music", "Photography")) return "Media";
+        return "Sistema";
+    }
+
+    function asText(v) {
+        return Array.isArray(v) ? v.join(" ") : (v ?? "").toString();
+    }
+
+    // ---------- búsqueda ----------
+    // Puntaje de una app para la búsqueda q (ya en minúsculas). 0 = no aparece.
+    // De mejor a peor: nombre que empieza con q, palabra del nombre que empieza
+    // con q, nombre que contiene q, coincidencia en nombre genérico / palabras
+    // clave / comentario, y por último "difusa": las letras de q aparecen en
+    // orden y cerca dentro del nombre ("frx" -> "FiReFoX").
+    function score(app, q) {
+        const name = app.name.toLowerCase();
+        if (name.startsWith(q)) return 100;
+        if (name.split(/[\s\-_.]+/).some(w => w.startsWith(q))) return 85;
+        if (name.includes(q)) return 70;
+
+        const extra = [app.genericName, asText(app.keywords), app.id]
+            .join(" ").toLowerCase();
+        if (extra.includes(q)) return 50;
+        if ((app.comment ?? "").toLowerCase().includes(q)) return 30;
+
+        return fuzzy(name, q) ? 20 : 0;
+    }
+
+    // Difusa con límites: la primera letra de q tiene que estar al comienzo de
+    // una palabra, y el tramo que cubre la coincidencia no puede ser mucho más
+    // largo que q. Sin esto "nav" encontraba "NVIDIA x serVer" (letras en orden
+    // pero desparramadas por todo el nombre).
+    function fuzzy(name, q) {
+        for (let start = 0; start < name.length; start++) {
+            const atWord = start === 0 || /[\s\-_.]/.test(name[start - 1]);
+            if (!atWord || name[start] !== q[0]) continue;
+            let i = 1, j = start + 1;
+            for (; j < name.length && i < q.length; j++)
+                if (name[j] === q[i]) i++;
+            if (i === q.length && j - start <= q.length * 2 + 2) return true;
         }
-        // Desempate por nombre: el sort de QML no es estable.
-        return list.slice().sort((a, b) => ((uses[b.id] ?? 0) - (uses[a.id] ?? 0)) || a.name.localeCompare(b.name));
+        return false;
+    }
+
+    function search(query: string): var {
+        const q = query.trim().toLowerCase();
+        const uses = usage.counts ?? {};
+        return all.map(app => ({app, score: q ? score(app, q) : 1}))
+            .filter(row => row.score > 0)
+            .sort((a, b) => b.score - a.score || (uses[b.app.id] ?? 0) - (uses[a.app.id] ?? 0) || a.app.name.localeCompare(b.app.name))
+            .map(row => row.app);
+    }
+
+    function groups(query: string): var {
+        const buckets = {};
+        for (const name of categories) buckets[name] = [];
+        for (const app of search(query))
+            buckets[category(app)].push(app);
+        return categories.filter(name => buckets[name].length).map(name => ({name, apps: buckets[name]}));
     }
 
     function launch(e) {
         const c = Object.assign({}, usage.counts ?? {});
         c[e.id] = (c[e.id] ?? 0) + 1;
         usage.counts = c;
-        e.execute();
+        if (e.runInTerminal) {
+            const cwd = e.workingDirectory ? ["--working-directory", e.workingDirectory] : [];
+            Quickshell.execDetached(["alacritty", ...cwd, "-e", ...e.command]);
+        } else {
+            e.execute();
+        }
     }
 
     FileView {
