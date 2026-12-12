@@ -1,3 +1,11 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+import qs.components
+import qs.island
+
 // Bar: la barra superior de un monitor (una instancia por pantalla).
 //
 // Es una sola ventana layer-shell transparente, de todo el ancho, con las cinco
@@ -7,21 +15,15 @@
 //
 // Tres detalles de Wayland:
 //   * exclusiveZone: niri deja libres 16 + 44 px arriba para que las ventanas
-//     no tapen la barra. La ventana mide más (espacio para la sombra), pero
-//     esa parte extra no reserva espacio.
+//     no tapen la barra. La ventana mide más (la isla central crece hasta
+//     400 px con el dashboard, más la sombra), pero esa parte extra no
+//     reserva espacio.
 //   * mask: solo las islas reciben clics; el resto de la franja (huecos,
 //     sombra) deja pasar el mouse a lo que haya debajo.
 //   * BackgroundEffect.blurRegion: pide a niri (protocolo ext-background-effect,
 //     niri 26.04+) que desenfoque el fondo SOLO detrás de cada isla, con sus
 //     esquinas redondeadas. No hace falta ninguna regla en la config de niri.
 //     La intensidad del desenfoque es global de niri (bloque `blur {}`).
-
-import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Wayland
-import qs.services
-import qs.components
 
 PanelWindow {
     id: bar
@@ -34,8 +36,10 @@ PanelWindow {
         left: true
         right: true
     }
-    // Margen + isla + espacio para la sombra (desplazada 10 y difuminada 30).
-    implicitHeight: Theme.size.margin + Theme.size.bar + Theme.shadowOffset + Theme.shadowBlur
+    // Margen + la isla en su tamaño más grande (dashboard, 400) + espacio para
+    // la sombra. La franja sobrante es transparente y la máscara deja pasar los
+    // clics: así la isla puede crecer sin redimensionar la ventana en cada cuadro.
+    implicitHeight: Theme.size.margin + IslandState.sizes.dash[1] + Theme.shadowOffset + Theme.shadowBlur
     exclusiveZone: Theme.size.margin + Theme.size.bar
     color: "transparent"
 
@@ -82,6 +86,7 @@ PanelWindow {
         }
         AppsIsland {
             id: apps
+            output: bar.modelData.name
         }
     }
 

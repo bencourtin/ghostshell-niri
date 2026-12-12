@@ -1,0 +1,177 @@
+// CenterIsland: la "isla dinámica" del centro de la barra.
+//
+// Su tamaño y contenido dependen de IslandState.state (ver ese archivo):
+//   idle    reproduciendo / reloj       clic: abre el dashboard
+//   dash    dashboard con 4 pestañas    clic fuera o Esc: cierra
+//   notif   notificación nueva          clic: su acción y se descarta
+//   vol     volumen                     (solo informa)
+//   media   canción nueva               clic: dashboard, pestaña Media
+//   serial  puerto serie conectado      clic: dashboard, pestaña Dev
+//
+// El "morph": ancho, alto y radio animan con la curva con rebote del mockup
+// (cubic-bezier(.2,1.25,.3,1), 0,42 s) y el contenido nuevo entra con un
+// fundido corto. Todo vive dentro de la ventana de la barra.
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import qs.services
+import qs.components
+
+Item {
+    id: root
+
+    readonly property var size: IslandState.size
+    readonly property string state_: IslandState.state
+
+    implicitWidth: size[0]
+    implicitHeight: size[1]
+    property real radius: size[2]
+
+    property bool _ready: false
+    Component.onCompleted: Qt.callLater(() => _ready = true)
+    Behavior on implicitWidth {
+        enabled: root._ready
+        NumberAnimation {
+            duration: 420 * Theme.anim.scale
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.2, 1.25, 0.3, 1, 1, 1]
+        }
+    }
+    Behavior on implicitHeight {
+        enabled: root._ready
+        NumberAnimation {
+            duration: 420 * Theme.anim.scale
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.2, 1.25, 0.3, 1, 1, 1]
+        }
+    }
+    Behavior on radius {
+        enabled: root._ready
+        NumberAnimation {
+            duration: 420 * Theme.anim.scale
+            easing.type: Easing.InOutQuad
+        }
+    }
+
+    Glass {
+        anchors.fill: parent
+        radius: root.radius
+    }
+
+    // Clic en la isla (fuera de los botones del contenido).
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.state_ !== "dash" && root.state_ !== "vol"
+        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: {
+            switch (root.state_) {
+            case "idle":
+                IslandState.openDash(Media.active ? "media" : "sum");
+                break;
+            case "notif":
+                if (IslandState.payload)
+                    Notifs.activate(IslandState.payload);
+                IslandState.dismiss();
+                break;
+            case "media":
+                IslandState.openDash("media");
+                break;
+            case "serial":
+                IslandState.openDash("dev");
+                break;
+            }
+        }
+    }
+
+    // Recorte con la forma de la isla: el contenido no se sale mientras anima.
+    ClippingRectangle {
+        anchors.fill: parent
+        radius: root.radius
+        color: "transparent"
+
+        Loader {
+            id: view
+            // El contenido se dibuja con el tamaño final, no el animado:
+            // así no se reacomoda en cada cuadro del morph.
+            width: root.size[0]
+            height: root.size[1]
+            sourceComponent: {
+                switch (root.state_) {
+                case "dash":
+                    return dashComp;
+                case "notif":
+                    return notifComp;
+                case "vol":
+                    return volComp;
+                case "media":
+                    return mediaComp;
+                case "serial":
+                    return serialComp;
+                default:
+                    return Media.active ? playingComp : clockComp;
+                }
+            }
+            onLoaded: enter.restart()
+        }
+    }
+
+    // Entrada del contenido (".in" del mockup): opacidad, 4 px y 97 %.
+    ParallelAnimation {
+        id: enter
+        NumberAnimation {
+            target: view.item
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.anim.enter
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: view.item
+            property: "y"
+            from: -4
+            to: 0
+            duration: Theme.anim.enter
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: view.item
+            property: "scale"
+            from: 0.97
+            to: 1
+            duration: Theme.anim.enter
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Component {
+        id: clockComp
+        IdleClock {}
+    }
+    Component {
+        id: playingComp
+        IdlePlaying {}
+    }
+    Component {
+        id: dashComp
+        Dashboard {}
+    }
+    Component {
+        id: notifComp
+        NotifView {}
+    }
+    Component {
+        id: volComp
+        VolumeView {}
+    }
+    Component {
+        id: mediaComp
+        MediaView {}
+    }
+    Component {
+        id: serialComp
+        SerialView {}
+    }
+}

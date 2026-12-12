@@ -1,0 +1,194 @@
+pragma Singleton
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
+
+// IslandState: qué muestra la isla dinámica del centro.
+//
+// Estados (tamaños del mockup, ancho × alto, radio):
+//   idle    reposo: reproduciendo (360×44) o reloj (280×44)
+//   dash    dashboard abierto (560×400)                    <- lo abre el usuario
+//   notif   llegó una notificación (380×110), 5 s
+//   vol     cambió el volumen (300×44), 1,5 s
+//   media   cambió la canción (420×110), 4 s
+//   serial  se conectó un puerto serie (360×120), 4 s
+//
+// Los estados temporales tienen prioridad: notif > vol > serial > media.
+// Si llega uno de menor prioridad mientras se muestra otro, se descarta; las
+// notificaciones se encolan y se muestran una tras otra.
+// Con el dashboard abierto no se interrumpe nada (las notificaciones quedan
+// igual en Avisos).
+//
+// IPC: qs ipc -p ~/proyectos/niri-shell call island dash|close|test <estado>
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Notifications
+
+Singleton {
+    id: root
+
+    property string dashTab: "sum"         // sum | media | perf | dev
+    property bool dashOpen: false
+    property string flash: ""          // notif | vol | media | serial | ""
+    property var payload: null             // datos del estado temporal
+
+    readonly property string state: dashOpen ? "dash" : (flash || "idle")
+
+    readonly property var sizes: ({
+            idle: [Media.active ? 360 : 280, 44, 22],
+            dash: [560, 400, 26],
+            notif: [380, 110, 28],
+            vol: [300, 44, 22],
+            media: [420, 110, 30],
+            serial: [360, 120, 26]
+        })
+    readonly property var size: sizes[state]
+
+    readonly property var priority: ({
+            media: 1,
+            serial: 2,
+            vol: 3,
+            notif: 4
+        })
+    readonly property var durations: ({
+            notif: 5000,
+            vol: 1500,
+            media: 4000,
+            serial: 4000
+        })
+
+    property var queue: []   // notificaciones pendientes
+
+    function openDash(tab: string) {
+        if (tab)
+            dashTab = tab;
+        flash = "";
+        dashOpen = true;
+        Panels.open("dash", "");
+    }
+    function closeDash() {
+        dashOpen = false;
+        if (Panels.current === "dash")
+            Panels.close();
+    }
+
+    function show(kind: string, data) {
+        if (dashOpen)
+            return;
+        if (flash && priority[flash] > priority[kind])
+            return;
+        // vol se refresca sin reiniciar la animación si ya está visible.
+        payload = data;
+        flash = kind;
+        timer.interval = durations[kind];
+        timer.restart();
+    }
+    function dismiss() {
+        timer.stop();
+        next();
+    }
+    function next() {
+        if (queue.length > 0) {
+            const q = queue.slice();
+            const n = q.shift();
+            queue = q;
+            flash = "";
+            show("notif", n);
+        } else {
+            flash = "";
+            payload = null;
+        }
+    }
+
+    Timer {
+        id: timer
+        onTriggered: root.next()
+    }
+
+    // Panels cierra el dashboard al hacer clic fuera o con Esc.
+    Connections {
+        target: Panels
+        function onCurrentChanged() {
+            if (Panels.current !== "dash" && root.dashOpen)
+                root.dashOpen = false;
+            // Abierto desde otro lado (p. ej. IPC "panels toggle dash").
+            if (Panels.current === "dash" && !root.dashOpen) {
+                root.flash = "";
+                root.dashOpen = true;
+            }
+        }
+    }
+
+    // ---------- fuentes de eventos ----------
+    Connections {
+        target: Notifs
+        function onIncoming(n) {
+            if (root.dashOpen)
+                return;
+            if (root.flash === "notif") {
+                root.queue = root.queue.concat([n]);
+                return;
+            }
+            // Las críticas no se ocultan solas.
+            root.show("notif", n);
+            if (n.urgency === NotificationUrgency.Critical)
+                timer.stop();
+        }
+    }
+
+    // Volumen: se ignoran los cambios durante el primer segundo (al arrancar
+    // PipeWire "cambia" de 0 al valor real).
+    property bool _armed: false
+    Timer {
+        running: true
+        interval: 1500
+        onTriggered: root._armed = true
+    }
+    Connections {
+        target: Audio
+        function onPercentChanged() {
+            if (root._armed)
+                root.show("vol", null);
+        }
+        function onMutedChanged() {
+            if (root._armed)
+                root.show("vol", null);
+        }
+    }
+
+    // Canción nueva en el reproductor activo.
+    property string _lastTrack: ""
+    readonly property string _track: Media.active ? (Media.active.trackTitle + "|" + Media.active.trackArtist) : ""
+    on_TrackChanged: {
+        if (_armed && _track !== "" && _track !== _lastTrack)
+            show("media", null);
+        _lastTrack = _track;
+    }
+
+    // Puerto serie conectado.
+    Connections {
+        target: DevInfo
+        function onSerialAdded(dev) {
+            root.show("serial", dev);
+        }
+    }
+
+    IpcHandler {
+        target: "island"
+        function dash(): string {
+            root.dashOpen ? root.closeDash() : root.openDash("");
+            return root.state;
+        }
+        function close(): string {
+            root.closeDash();
+            root.dismiss();
+            return "ok";
+        }
+        function tab(name: string): string {
+            if (["sum", "media", "perf", "dev"].indexOf(name) < 0)
+                return "pestaña inválida: sum, media, perf, dev";
+            root.openDash(name);
+            return "ok";
+        }
+    }
+}

@@ -1,5 +1,5 @@
 pragma Singleton
-// ^ Primera línea a propósito (ver la nota en Config.qml).
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // Toggles: interruptores del centro de control que no son de otro servicio.
 //

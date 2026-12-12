@@ -1,16 +1,19 @@
 pragma Singleton
-// ^ Primera línea a propósito (ver la nota en Config.qml).
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // Panels: qué panel flotante está abierto (uno a la vez).
 //
-//   Panels.current   "" | "control" | "power"
+//   Panels.current   "" | "control" | "power" | "dash" | "side:info" |
+//                    "side:apps" | "side:clima"
 //   Panels.output    monitor donde se muestra
 //   Panels.toggle(name, output)  abrir/cerrar; si había otro abierto, lo reemplaza
+//   Panels.open(name, output)    abrir (sin alternar)
 //   Panels.close()
 //
 // IPC (útil para atajos de niri):
 //   qs ipc -p ~/proyectos/niri-shell call panels toggle control
 //   qs ipc -p ~/proyectos/niri-shell call panels toggle power
+//   qs ipc -p ~/proyectos/niri-shell call panels toggle side:clima
 //   qs ipc -p ~/proyectos/niri-shell call panels close
 
 import QtQuick
@@ -20,7 +23,10 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var names: ["control", "power"]
+    readonly property var names: ["control", "power", "dash", "side:info", "side:apps", "side:clima"]
+    // Lado del panel abierto: "right" (tarjetas), "side" (panel lateral) o "dash".
+    readonly property string kind: current.startsWith("side:") ? "side" : (current === "dash" ? "dash" : (current ? "right" : ""))
+    readonly property string sideTab: current.startsWith("side:") ? current.slice(5) : ""
     property string current: ""
     property string output: ""
 
@@ -30,6 +36,10 @@ Singleton {
             return;
         }
         // Sin monitor explícito (p. ej. desde IPC): el del escritorio con foco.
+        output = out || (Niri.workspaces.find(w => w.is_focused)?.output ?? "");
+        current = name;
+    }
+    function open(name: string, out: string) {
         output = out || (Niri.workspaces.find(w => w.is_focused)?.output ?? "");
         current = name;
     }

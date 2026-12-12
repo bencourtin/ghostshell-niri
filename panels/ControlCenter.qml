@@ -166,11 +166,11 @@ ColumnLayout {
         Tile {
             Layout.preferredWidth: root.span(1)
             wide: false
-            glyph: "󰂛"
+            glyph: Notifs.dnd ? "󰂛" : "󰂚"
             name: "No molestar"
-            sub: "no"
-            available: false
-            tooltip: "No molestar · llega con las notificaciones (hito 4)"
+            sub: Notifs.dnd ? "sí" : "no"
+            on: Notifs.dnd
+            onClicked: Notifs.dnd = !Notifs.dnd
         }
         Tile {
             Layout.preferredWidth: root.span(5)

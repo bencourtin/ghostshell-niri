@@ -1,13 +1,13 @@
+import QtQuick
+import Quickshell
+import qs.services
+
 // Tooltip: etiqueta pequeña que aparece debajo de un elemento de la barra.
 //
 // Es un PopupWindow (xdg_popup): una superficie aparte anclada al elemento,
 // así puede salir de los límites de la ventana de la barra.
 //
 //   Tooltip { target: miBoton; text: "Volumen 40 %"; shown: hover }
-
-import QtQuick
-import Quickshell
-import qs.services
 
 PopupWindow {
     id: root

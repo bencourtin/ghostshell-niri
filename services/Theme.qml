@@ -1,5 +1,5 @@
 pragma Singleton
-// ^ Primera línea a propósito (ver la nota en Config.qml).
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // Theme: el único lugar del que los componentes sacan colores, fuentes,
 // medidas y animaciones. Ningún componente debería escribir un "#rrggbb".

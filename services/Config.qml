@@ -1,7 +1,15 @@
 pragma Singleton
-// ^ Debe ir antes de cualquier "{", incluso en comentarios: Quickshell busca el
-//   pragma leyendo hasta la primera llave, y si la encuentra antes, el archivo
-//   deja de ser singleton sin dar error.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// ^ pragma e imports van ANTES de cualquier comentario. El escáner de
+//   Quickshell lee el archivo solo hasta la primera llave de apertura, aunque
+//   esté dentro de un comentario:
+//     * si un pragma Singleton queda después, el archivo deja de ser singleton;
+//     * si un import queda después, ese módulo qs.* no se registra
+//       ("module qs.x is not installed").
+//   Ninguno de los dos da un error que apunte a la causa.
 
 // Config: ajustes del usuario, en ~/.config/niri-shell/config.json.
 //
@@ -17,10 +25,6 @@ pragma Singleton
 // Nombres de clave: no pueden empezar con "on" (QML los toma por manejadores de
 // señal) ni llamarse "error". Por eso los colores usan sufijo "Fg".
 
-import QtQuick
-import Quickshell
-import Quickshell.Io
-
 Singleton {
     id: root
 
@@ -31,6 +35,7 @@ Singleton {
     readonly property alias theme: adapter.theme
     readonly property alias glass: adapter.glass
     readonly property alias weather: adapter.weather
+    readonly property alias dashboard: adapter.dashboard
 
     // true cuando ya hay valores reales (leídos o recién creados).
     property bool ready: false
@@ -85,11 +90,23 @@ Singleton {
             }
 
             // ---------- Clima (hito 4) ----------
+            // Dos ciudades: la de casa (por defecto) y una segunda para comparar.
+            // Coordenadas para Open-Meteo; el nombre es solo para mostrar.
             property JsonObject weather: JsonObject {
-                // Pregunta abierta del handoff: ciudad por defecto.
-                property string city: ""
-                property real latitude: 0
-                property real longitude: 0
+                property string city: "Santiago"
+                property real latitude: -33.45694
+                property real longitude: -70.64827
+                property string city2: "Shanghái"
+                property real latitude2: 31.22222
+                property real longitude2: 121.45806
+            }
+
+            // ---------- Dashboard (hito 4) ----------
+            property JsonObject dashboard: JsonObject {
+                // Repos que muestra la pestaña Dev (git status).
+                property list<string> repos: [Quickshell.env("HOME") + "/proyectos/niri-shell", Quickshell.env("HOME") + "/cachyos-hyprland-rice"]
+                // GIF de la pestaña Media (ruta absoluta; vacío = no mostrar).
+                property string gif: ""
             }
         }
     }

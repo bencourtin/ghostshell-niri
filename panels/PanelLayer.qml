@@ -1,22 +1,28 @@
-// PanelLayer: ventana que muestra el panel abierto (centro de control o
-// menú de apagado) en un monitor.
+// PanelLayer: ventana que muestra el panel abierto en un monitor.
+//
+//   right  tarjeta a la derecha: centro de control o menú de apagado
+//   side   panel lateral izquierdo: Avisos / Apps / Clima
+//   dash   el dashboard vive en la isla de la barra; aquí solo se atrapan
+//          los clics de fuera (para cerrarlo) y el teclado (Esc, ←/→)
 //
 // Por qué una ventana de pantalla completa y no un PopupWindow:
 //   un popup con captura (grabFocus) solo se puede abrir justo después de un
 //   clic real; desde un atajo de teclado o IPC el compositor lo rechaza. Una
 //   capa "overlay" transparente que cubre la pantalla funciona en ambos casos:
-//     * clic fuera de la tarjeta -> cerrar
-//     * Esc                      -> cerrar
+//     * clic fuera del panel -> cerrar
+//     * Esc                  -> cerrar
 //   La ventana solo existe mientras hay un panel abierto (o animando el
-//   cierre), así que no roba el teclado el resto del tiempo.
+//   cierre), así que no se queda con el teclado el resto del tiempo.
 //
-// La tarjeta pide desenfoque detrás de sí (BackgroundEffect), igual que las islas.
+// Con el dashboard, la máscara deja un "hueco" con la forma de la isla
+// expandida: los clics ahí atraviesan esta capa y llegan a la barra.
 
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.services
 import qs.components
+import qs.side
 
 PanelWindow {
     id: win
@@ -26,15 +32,14 @@ PanelWindow {
 
     // ¿Le toca a este monitor?
     readonly property bool active: Panels.current !== "" && (Panels.output === "" || Panels.output === modelData.name)
-    // Último panel mostrado: se conserva mientras se anima el cierre.
-    property string shownPanel: ""
-    onActiveChanged: if (active)
-        shownPanel = Panels.current
+    readonly property string kind: active ? Panels.kind : ""
+    // Último panel derecho mostrado: se conserva mientras se anima el cierre.
+    property string rightPanel: ""
     Connections {
         target: Panels
         function onCurrentChanged() {
-            if (win.active)
-                win.shownPanel = Panels.current;
+            if (win.active && Panels.kind === "right")
+                win.rightPanel = Panels.current;
         }
     }
 
@@ -46,54 +51,95 @@ PanelWindow {
     }
     color: "transparent"
     // Respeta la zona reservada por las barras: la ventana empieza justo
-    // debajo de ellas, así la tarjeta queda bajo la barra aunque haya otra
-    // barra encima (y los clics en la barra siguen llegando a la barra).
+    // debajo de ellas (y=0 aquí = borde inferior de la barra).
     exclusionMode: ExclusionMode.Normal
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "niri-shell-panel"
     // Fijo mientras exista la ventana: cambiar keyboardFocus recrea la superficie.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    visible: active || card.opacity > 0
+    visible: active || rightCard.opacity > 0 || sideCard.opacity > 0
 
-    BackgroundEffect.blurRegion: Region {
-        item: Config.glass.blur > 0 ? card : null
-        radius: card.radius
+    // ---------- máscara de entrada ----------
+    // La isla expandida (dashboard) mide 560×400 y empieza 16 px bajo el borde
+    // de la pantalla; esta ventana empieza en 16 + 44. El hueco va de y=0
+    // hasta donde termina la isla.
+    readonly property real holeH: Theme.size.margin + IslandState.sizes.dash[1] - (Theme.size.margin + Theme.size.bar)
+    mask: kind === "dash" ? dashMask : null
+    Region {
+        id: dashMask
+        x: 0
+        y: 0
+        width: win.width
+        height: win.height
+        Region {
+            x: (win.width - IslandState.sizes.dash[0]) / 2
+            y: 0
+            width: IslandState.sizes.dash[0]
+            height: win.holeH
+            intersection: Intersection.Subtract
+        }
     }
 
-    // Clic en cualquier parte fuera de la tarjeta: cerrar.
+    // ---------- desenfoque detrás de los paneles ----------
+    BackgroundEffect.blurRegion: Region {
+        Region {
+            item: Config.glass.blur > 0 && rightCard.opacity > 0 ? rightCard : null
+            radius: rightCard.radius
+        }
+        Region {
+            item: Config.glass.blur > 0 && sideCard.opacity > 0 ? sideCard : null
+            radius: sideCard.radius
+        }
+    }
+
+    // Clic en cualquier parte fuera de un panel: cerrar.
     MouseArea {
         anchors.fill: parent
         onClicked: Panels.close()
     }
 
-    // Esc cierra.
+    // Teclado: Esc cierra; en el dashboard, ←/→ cambian de pestaña.
     Item {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Panels.close()
+        Keys.onPressed: event => {
+            if (win.kind !== "dash")
+                return;
+            const tabs = ["sum", "media", "perf", "dev"];
+            const i = tabs.indexOf(IslandState.dashTab);
+            if (event.key === Qt.Key_Right)
+                IslandState.dashTab = tabs[(i + 1) % 4];
+            else if (event.key === Qt.Key_Left)
+                IslandState.dashTab = tabs[(i + 3) % 4];
+        }
     }
 
+    // =====================================================================
+    // Tarjeta derecha (centro de control / apagado)
+    // =====================================================================
     Glass {
-        id: card
+        id: rightCard
 
-        readonly property bool isPower: win.shownPanel === "power"
+        readonly property bool on: win.kind === "right"
+        readonly property bool isPower: win.rightPanel === "power"
         radius: isPower ? 18 : 24
-        // Mockup: right 16, top 68 = 8 px bajo la barra (la ventana ya empieza
-        // donde termina la zona reservada de la barra).
-        width: (isPower ? 250 : 340)
-        height: content.implicitHeight + (isPower ? 12 : 28)
+        // Mockup: right 16, top 68 = 8 px bajo la barra.
+        width: isPower ? 250 : 340
+        height: rightContent.implicitHeight + (isPower ? 12 : 28)
         x: win.width - width - Theme.size.margin
         y: 8 + offsetY
 
-        // Animación de entrada del mockup (.in): opacidad, 4 px y 97 %.
-        property real offsetY: win.active ? 0 : -4
-        opacity: win.active ? 1 : 0
-        scale: win.active ? 1 : 0.97
+        // Entrada del mockup (.in): opacidad, 4 px y 97 %.
+        property real offsetY: on ? 0 : -4
+        opacity: on ? 1 : 0
+        visible: opacity > 0
+        scale: on ? 1 : 0.97
         transformOrigin: Item.TopRight
         Behavior on opacity {
             NumberAnimation {
-                duration: win.active ? Theme.anim.enter : Theme.anim.fast
+                duration: rightCard.on ? Theme.anim.enter : Theme.anim.fast
                 easing.type: Easing.OutCubic
             }
         }
@@ -111,7 +157,7 @@ PanelWindow {
         }
         // Al pasar de centro de control a apagado, el tamaño cambia suave.
         Behavior on width {
-            enabled: card.opacity > 0.5
+            enabled: rightCard.opacity > 0.5
             NumberAnimation {
                 duration: Theme.anim.normal
                 easing.type: Easing.BezierSpline
@@ -119,7 +165,7 @@ PanelWindow {
             }
         }
         Behavior on height {
-            enabled: card.opacity > 0.5
+            enabled: rightCard.opacity > 0.5
             NumberAnimation {
                 duration: Theme.anim.normal
                 easing.type: Easing.BezierSpline
@@ -127,16 +173,61 @@ PanelWindow {
             }
         }
 
-        // La tarjeta se traga los clics (si no, llegarían al MouseArea de fondo y cerrarían).
+        // La tarjeta se traga los clics (si no, llegarían al fondo y cerrarían).
         MouseArea {
             anchors.fill: parent
         }
 
         Loader {
-            id: content
-            x: card.isPower ? 6 : 14
-            y: card.isPower ? 6 : 14
-            sourceComponent: win.shownPanel === "power" ? powerComp : (win.shownPanel === "control" ? controlComp : null)
+            id: rightContent
+            x: rightCard.isPower ? 6 : 14
+            y: rightCard.isPower ? 6 : 14
+            sourceComponent: win.rightPanel === "power" ? powerComp : (win.rightPanel === "control" ? controlComp : null)
+        }
+    }
+
+    // =====================================================================
+    // Panel lateral izquierdo
+    // =====================================================================
+    Glass {
+        id: sideCard
+
+        readonly property bool on: win.kind === "side"
+        radius: 24
+        // Mockup: left 16, top 70 (= 10 bajo la barra), bottom 80, ancho 360.
+        width: 360
+        x: Theme.size.margin + offsetX
+        y: 10
+        height: win.height - 10 - 80
+
+        property real offsetX: on ? 0 : -12
+        opacity: on ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: sideCard.on ? Theme.anim.enter : Theme.anim.fast
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on offsetX {
+            NumberAnimation {
+                duration: Theme.anim.enter
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        // Se crea al abrir y se mantiene mientras se ve (para la animación de cierre).
+        Loader {
+            anchors.fill: parent
+            anchors.margins: 10
+            active: sideCard.visible
+            sourceComponent: Component {
+                SidePanel {}
+            }
         }
     }
 

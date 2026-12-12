@@ -1,3 +1,7 @@
+import QtQuick
+import QtQuick.Shapes
+import qs.services
+
 // Icon: íconos de línea dibujados con QtQuick.Shapes.
 //
 // Son los mismos trazos SVG del mockup (viewBox de 18×18, stroke 1.6), así que
@@ -5,10 +9,6 @@
 // su atributo `d` en `paths` (los círculos se pasan a arcos con circle()).
 //
 //   Icon { name: "bell"; color: Theme.text; size: 18 }
-
-import QtQuick
-import QtQuick.Shapes
-import qs.services
 
 Item {
     id: root
@@ -46,8 +46,19 @@ Item {
             volumeMute: "M3 7h3l4-3v10l-4-3H3zM12.5 7l4 4M16.5 7l-4 4",
             wifi: "M2.5 7a9.5 9.5 0 0 1 13 0M5 9.8a6 6 0 0 1 8 0M7.4 12.5a2.6 2.6 0 0 1 3.2 0M9 15.2v.1",
             wifiOff: "M2.5 7a9.5 9.5 0 0 1 13 0M5 9.8a6 6 0 0 1 8 0M7.4 12.5a2.6 2.6 0 0 1 3.2 0M3 3l12 12",
-            wired: "M6.5 2v3.5M11.5 2v3.5M4.5 5.5h9v3a4.5 4.5 0 0 1-9 0zM9 13v3"
+            wired: "M6.5 2v3.5M11.5 2v3.5M4.5 5.5h9v3a4.5 4.5 0 0 1-9 0zM9 13v3",
+            window: rect(3, 4, 12, 10, 2) + "M3 7.5h12",
+            close: "M4.5 4.5l9 9M13.5 4.5l-9 9",
+            search: circle(8, 8, 5) + "M11.7 11.7L16 16",
+            // --- rellenos (ver `filled`) ---
+            play: "M5 3l10 6-10 6z",
+            pause: "M4 3h3.5v12H4zM10.5 3H14v12h-3.5z",
+            prev: "M3.5 3h2v12h-2zM15 3L6.5 9 15 15z",
+            next: "M12.5 3h2v12h-2zM3 3l8.5 6L3 15z"
         })
+    // Estos se dibujan rellenos (sin trazo).
+    readonly property var filled: ["play", "pause", "prev", "next"]
+    readonly property bool isFilled: filled.indexOf(name) >= 0
 
     Shape {
         width: 18
@@ -59,9 +70,9 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: root.color
-            strokeWidth: root.strokeWidth
-            fillColor: "transparent"
+            strokeColor: root.isFilled ? "transparent" : root.color
+            strokeWidth: root.isFilled ? 0 : root.strokeWidth
+            fillColor: root.isFilled ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg {

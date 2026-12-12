@@ -1,5 +1,5 @@
 pragma Singleton
-// ^ Primera línea a propósito (ver la nota en Config.qml).
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // Brightness: brillo del monitor externo por DDC/CI (ddcutil).
 //

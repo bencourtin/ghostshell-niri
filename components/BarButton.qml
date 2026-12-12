@@ -1,3 +1,6 @@
+import QtQuick
+import qs.services
+
 // BarButton: botón redondo de la barra.
 //
 // Lo visible mide 34 px (o lo que diga `visualSize`), pero la zona clicable
@@ -9,9 +12,6 @@
 //
 // El contenido (ícono, texto) se pone como hijo:
 //   BarButton { tooltip: "Avisos"; Icon { name: "bell" } }
-
-import QtQuick
-import qs.services
 
 Item {
     id: root

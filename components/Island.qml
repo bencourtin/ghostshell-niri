@@ -1,3 +1,7 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.services
+
 // Island: una isla de la barra (píldora de vidrio de 44 px de alto).
 //
 // Los hijos van en una fila centrada verticalmente; el ancho sigue al
@@ -5,10 +9,6 @@
 // cubic-bezier(.2,1.25,.3,1): el 1.25 hace que se pase un poco y vuelva).
 //
 //   Island { leftPadding: 10; BarButton {...}; BarButton {...} }
-
-import QtQuick
-import QtQuick.Layouts
-import qs.services
 
 Item {
     id: root

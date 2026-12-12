@@ -1,5 +1,5 @@
 pragma Singleton
-// ^ Primera línea a propósito (ver la nota en Config.qml).
+// (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // Niri: estado del compositor (escritorios y ventanas) para todo el shell.
 //
