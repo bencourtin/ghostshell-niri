@@ -1,0 +1,99 @@
+# Barra superior (hito 2)
+
+Una ventana layer-shell transparente por monitor (`bar/Bar.qml`), de todo el
+ancho, con cinco islas de vidrio:
+
+```
+[ventanas][apps]          [ isla central ]          [bandeja][sistema]
+```
+
+## Islas
+
+| Isla | Archivo | Datos | Interacción |
+|---|---|---|---|
+| Ventanas | `bar/WindowsIsland.qml` | `Niri` (event-stream) | clic = enfocar; tooltip = título |
+| Apps | `bar/AppsIsland.qml` | — | deshabilitada hasta los hitos 4 y 6 |
+| Central | `bar/CenterIsland.qml` | `Media` (MPRIS), reloj | sin clic hasta el hito 4 (dashboard) |
+| Bandeja | `bar/TrayIsland.qml` | SystemTray, `Sensors`, `Network`, `Audio` | ver abajo |
+| Sistema | `bar/SystemIsland.qml` | — | deshabilitada hasta los hitos 3 y 5 |
+
+Los controles que todavía no hacen nada se ven atenuados y su tooltip dice en
+qué hito llegan (regla del handoff: nada de controles falsos).
+
+### Ventanas
+Un punto por ventana del escritorio visible de ese monitor, en el orden del
+layout (`layout.pos_in_scrolling_layout`: columna, fila; las flotantes al
+final). La activa del escritorio (`active_window_id`) es una píldora de 30 px
+con el acento. `ScriptModel` con `objectProp: "id"` conserva el delegado de cada
+ventana para que el ancho anime en vez de recrearse.
+
+### Central
+- Algo suena → carátula, título y ecualizador (360 px).
+- Nada suena → `HH:mm` + fecha en mandarín `M月d日 dddd` con Noto Sans CJK SC (280 px).
+
+"Suena" = `MprisPlayer.isPlaying`. Si hay varios, gana el último que empezó.
+
+### Bandeja
+- **Clic izquierdo** en una app: menú propio con "Mostrar ventana"
+  (`activate()`) y "Salir". "Salir" no existe en el protocolo de la bandeja:
+  se busca en el menú D-Bus de la app una entrada que empiece por
+  quit/exit/salir/cerrar/close. Si no hay, el botón queda deshabilitado.
+- **Clic derecho**: menú completo de la app (nativo de Qt).
+- **Clic medio**: acción secundaria.
+- Punto "warm": la app pide atención (`Status.NeedsAttention`).
+- Temperatura: CPU, de `/sys/class/hwmon` (k10temp/coretemp).
+- Red: cable, wifi o sin conexión (`Quickshell.Networking`, NetworkManager).
+- Volumen: clic silencia, rueda ±5 % (`Quickshell.Services.Pipewire`).
+
+## Desenfoque sin tocar la config de niri
+
+niri 26.04 implementa el protocolo `ext-background-effect-v1`, y Quickshell
+0.3.2 lo expone como `BackgroundEffect.blurRegion`. La ventana le dice a niri
+**qué zonas** desenfocar, y niri lo hace sin reglas en `config.kdl`:
+
+```qml
+BackgroundEffect.blurRegion: Region {
+    Region { item: windows; radius: Theme.size.islandRadius }
+    Region { item: center;  radius: Theme.size.islandRadius }
+    ...
+}
+```
+
+Cada isla se desenfoca con su forma de píldora, y los huecos entre islas
+quedan transparentes. Con `Config.glass.blur = 0` las regiones se vacían y no
+hay desenfoque.
+
+**Limitación:** la intensidad no es por ventana. La fijan los valores globales
+de niri (bloque `blur { passes …; offset … }`, por defecto 3 y 3), así que el
+"22 px" de la config hoy solo funciona como encendido/apagado. Ajustarla de
+verdad implica editar `~/.config/niri/config.kdl`; eso quedará para la pantalla
+de Ajustes, mostrando el diff antes.
+
+El modo por defecto de niri es "xray": detrás de la barra se ve el wallpaper
+desenfocado, no las ventanas. Para una barra arriba del todo da lo mismo, y es
+mucho más barato.
+
+## Otros detalles de Wayland
+
+- `exclusiveZone = 16 + 44`: niri reserva ese espacio arriba. La ventana mide
+  más (sombra), pero lo extra no empuja a las ventanas.
+- `mask`: solo las islas reciben clics; los huecos y la sombra dejan pasar el
+  mouse.
+- Namespace `niri-shell-bar` (visible en `niri msg layers`).
+
+## Trampas encontradas
+
+- **`grabFocus` en un popup necesita un clic real.** Abrir el menú de la bandeja
+  por IPC falla ("Failed to create grabbing popup"): el compositor solo acepta la
+  captura si la ventana acaba de recibir input. Con el mouse funciona.
+- **Íconos monocromos blancos** (Steam manda `steam_tray_mono`): en modo claro
+  no se ven. Los que tienen mono/symbolic/panel en el nombre se tiñen con
+  `MultiEffect` (`brightness: -1` + `colorization: 1`) al color del texto.
+- **`IconTheme` es un pragma** (solo se lee al arrancar): se eligió `Papirus`
+  (simbólicos oscuros) porque el modo por defecto es claro.
+- **`ClippingRectangle` no tiene `gradient`**: el degradado va en un
+  `Rectangle` hijo.
+- **Componentes en línea dentro de `bar/`**: igual que en el rice, mejor
+  archivos propios en `components/` (MenuButton, Separator).
+- **zsh**: no usar una variable llamada `path` en scripts de prueba: es el
+  arreglo ligado a `PATH` y deja de encontrar comandos.

@@ -1,0 +1,105 @@
+// Bar: la barra superior de un monitor (una instancia por pantalla).
+//
+// Es una sola ventana layer-shell transparente, de todo el ancho, con las cinco
+// islas encima:
+//
+//   [ventanas][apps]        [   isla central   ]        [bandeja][sistema]
+//
+// Tres detalles de Wayland:
+//   * exclusiveZone: niri deja libres 16 + 44 px arriba para que las ventanas
+//     no tapen la barra. La ventana mide más (espacio para la sombra), pero
+//     esa parte extra no reserva espacio.
+//   * mask: solo las islas reciben clics; el resto de la franja (huecos,
+//     sombra) deja pasar el mouse a lo que haya debajo.
+//   * BackgroundEffect.blurRegion: pide a niri (protocolo ext-background-effect,
+//     niri 26.04+) que desenfoque el fondo SOLO detrás de cada isla, con sus
+//     esquinas redondeadas. No hace falta ninguna regla en la config de niri.
+//     La intensidad del desenfoque es global de niri (bloque `blur {}`).
+
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+import qs.components
+
+PanelWindow {
+    id: bar
+
+    required property ShellScreen modelData
+    screen: modelData
+
+    anchors {
+        top: true
+        left: true
+        right: true
+    }
+    // Margen + isla + espacio para la sombra (desplazada 10 y difuminada 30).
+    implicitHeight: Theme.size.margin + Theme.size.bar + Theme.shadowOffset + Theme.shadowBlur
+    exclusiveZone: Theme.size.margin + Theme.size.bar
+    color: "transparent"
+
+    // Nombre de la superficie para niri (`niri msg layers`, layer-rules).
+    WlrLayershell.namespace: "niri-shell-bar"
+    WlrLayershell.layer: WlrLayer.Top
+
+    // ---------- zonas que reciben clics ----------
+    mask: Region {
+        Region { item: windows }
+        Region { item: apps }
+        Region { item: center }
+        Region { item: tray }
+        Region { item: system }
+    }
+
+    // ---------- desenfoque detrás de cada isla ----------
+    // Config.glass.blur = 0 lo apaga (sin regiones, niri no desenfoca nada).
+    readonly property bool blurOn: Config.glass.blur > 0
+    BackgroundEffect.blurRegion: Region {
+        Region { item: bar.blurOn ? windows : null; radius: Theme.size.islandRadius }
+        Region { item: bar.blurOn ? apps : null; radius: Theme.size.islandRadius }
+        Region { item: bar.blurOn ? center : null; radius: Theme.size.islandRadius }
+        Region { item: bar.blurOn ? tray : null; radius: Theme.size.islandRadius }
+        Region { item: bar.blurOn ? system : null; radius: Theme.size.islandRadius }
+    }
+
+    // ---------- izquierda ----------
+    RowLayout {
+        x: Theme.size.margin
+        y: Theme.size.margin
+        spacing: Theme.size.gap
+
+        WindowsIsland {
+            id: windows
+            output: bar.modelData.name
+        }
+        AppsIsland {
+            id: apps
+        }
+    }
+
+    // ---------- centro ----------
+    CenterIsland {
+        id: center
+        x: Math.round((bar.width - width) / 2)
+        y: Theme.size.margin
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    // ---------- derecha ----------
+    RowLayout {
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.size.margin
+        y: Theme.size.margin
+        spacing: Theme.size.gap
+
+        TrayIsland {
+            id: tray
+            barWindow: bar
+        }
+        SystemIsland {
+            id: system
+        }
+    }
+}

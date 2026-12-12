@@ -19,9 +19,16 @@ convive con cualquier otro shell.
 ## Estructura
 
 ```
-shell.qml              entrada: carga los servicios (y la vista de desarrollo)
+shell.qml              entrada: una barra por monitor (+ vista de desarrollo)
+bar/                   la barra y sus cinco islas
+components/            piezas reutilizables (Glass, Island, BarButton, Icon, Tooltip...)
 services/Config.qml    ajustes del usuario  -> ~/.config/niri-shell/config.json
 services/Theme.qml     colores, fuentes, medidas, animaciones (único origen)
+services/Niri.qml      escritorios y ventanas (event-stream de niri)
+services/Media.qml     reproductor MPRIS activo
+services/Audio.qml     volumen de la salida por defecto (PipeWire)
+services/Network.qml   estado de red (NetworkManager)
+services/Sensors.qml   temperatura de la CPU
 scripts/theme.sh       corre matugen con la config de abajo
 matugen/               config propia de matugen + plantilla de colors.json
 dev/ThemePreview.qml   ventana para revisar el tema (no es parte del shell)
@@ -44,10 +51,10 @@ docs/                  notas de diseño y del pipeline
 ## Hitos
 
 1. ✅ Esqueleto, singleton `Theme`, archivo de config, pipeline de matugen
-2. Barra con las cinco islas
+2. ✅ Barra con las cinco islas
 3. Centro de control y menú de apagado
 4. Notificaciones, dashboard central, media, clima
 5. Ajustes (incluye almacenamiento)
 6. Chat IA
 
-Detalle del hito 1: [docs/tema.md](docs/tema.md).
+Detalle: [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2).
