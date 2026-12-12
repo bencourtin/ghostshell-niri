@@ -9,12 +9,12 @@ Probado con **Quickshell 0.3.2**, **niri 26.04** y **matugen 4.2.0**.
 
 ```sh
 qs -p ~/proyectos/niri-shell                       # el shell
-NIRI_SHELL_PREVIEW=1 qs -p ~/proyectos/niri-shell  # con la vista de tema abierta
+qs -p ~/proyectos/niri-shell/preview.qml           # solo el tema, sin servicios de sesión
 qs ipc -p ~/proyectos/niri-shell call dev preview  # abrir/cerrar la vista
 ```
 
 No hace falta enlazarlo a `~/.config/quickshell`: corre desde esta carpeta y
-convive con cualquier otro shell.
+la vista de tema puede ejecutarse junto al shell de la sesión.
 
 ## Estructura
 

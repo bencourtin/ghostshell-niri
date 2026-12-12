@@ -208,8 +208,14 @@ Singleton {
         onExited: code => {
             root.generating = false;
             root.lastError = code === 0 ? "" : genErr.text.trim();
-            if (code !== 0)
+            if (code === 0) {
+                // Al primer arranque FileView intenta vigilar una ruta aún inexistente.
+                colorsFile.watchChanges = false;
+                colorsFile.reload();
+                colorsFile.watchChanges = true;
+            } else {
                 console.warn("Theme: matugen falló (" + code + "):", root.lastError);
+            }
             if (again) {
                 again = false;
                 root.regenerate();

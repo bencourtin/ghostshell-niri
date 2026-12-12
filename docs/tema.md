@@ -38,7 +38,7 @@ config.json ──► Config.qml ──► Theme.qml ──► scripts/theme.sh 
 | `--surf2` | `surface2` | `surface_container` |
 | `--warm` / `--onwarm` | `warm` / `warmFg` | `tertiary` / `on_tertiary` |
 | `--glass` + `--op` | `glass` | `surface` con `glassOpacity` |
-| `--blur` | `blur` | (lo aplica niri, hito 2) |
+| `--blur` | `blur` | región de desenfoque del compositor |
 
 Todos los roles están además en `Theme.colors.<nombre>` (p. ej.
 `Theme.colors.secondaryContainer`). Los nombres de clave usan sufijo `Fg` en vez
@@ -88,5 +88,19 @@ Cada función valida su argumento y devuelve `ok` o el motivo del rechazo.
   Conectarlo implica tocar el script de wallpaper del rice.
 - Plantillas para otros destinos (bordes de niri, terminal, GTK, Qt, Firefox):
   la pantalla Tema del mockup los muestra como interruptores; llegan con Ajustes.
-- Desenfoque real: niri 26.04 trae `background-effect` y Quickshell 0.3.2
-  `BackgroundEffect`; se verifica la sintaxis en el hito 2.
+
+## Prueba del vidrio en niri
+
+Ejecuta `qs -p ~/proyectos/niri-shell/preview.qml`. En la ventana puedes cambiar
+el modo y el esquema. La vista usa la configuración del proyecto y el mismo
+componente Glass de la barra. Para comparar sobre un fondo con detalle,
+ejecuta en otra terminal:
+
+```sh
+qs ipc -p ~/proyectos/niri-shell/preview.qml call theme status
+qs ipc -p ~/proyectos/niri-shell/preview.qml call theme setBlur 0
+qs ipc -p ~/proyectos/niri-shell/preview.qml call theme setBlur 22
+```
+
+Cero retira la región de desenfoque. Un valor positivo la activa y niri decide
+la intensidad global. Si tenías otro valor, restáuralo al terminar.
