@@ -22,7 +22,7 @@ convive con cualquier otro shell.
 shell.qml              entrada: una barra por monitor (+ vista de desarrollo)
 bar/                   la barra y sus islas laterales
 island/                isla dinámica central y dashboard (Resumen, Media, Rendimiento, Dev)
-side/                  panel lateral (Avisos, Apps, Clima)
+side/                  panel lateral (Avisos, Apps, Clima, Chat IA)
 settings/              ventana de Ajustes (9 secciones)
 panels/                centro de control y menú de apagado (y su ventana)
 components/            piezas reutilizables (Glass, Island, BarButton, Icon, Tooltip...)
@@ -49,6 +49,8 @@ services/Storage.qml   uso del disco y modelos de IA
 services/Display.qml   escala de los monitores (niri msg output)
 services/Wallpapers.qml fondos de la carpeta y cómo aplicarlos
 scripts/hf-rm.sh       borra un modelo de Hugging Face y sus pesos exclusivos
+scripts/nostdin.sh     ejecuta un comando con stdin cerrado (para codex exec)
+services/Chat.qml      chat con Claude (claude -p) y ChatGPT (codex exec) (+ IPC "chat")
 cava/config            config de cava (salida raw para el visualizador)
 scripts/theme.sh       corre matugen con la config de abajo
 matugen/               config propia de matugen + plantilla de colors.json
@@ -68,6 +70,7 @@ docs/                  notas de diseño y del pipeline
 - `quickshell`, `niri`, `matugen`
 - `ddcutil` (brillo), `wlsunset` (luz nocturna), el bloqueo `qs -c lock` del rice
 - `cava` (visualizador), `nvidia-smi`, `docker`, `udevadm` (pestaña Dev; opcionales)
+- `claude` (Claude Code) y `codex` (openai-codex, con `codex login`) para el chat
 - el script de fondos del rice (`~/.config/hypr/scripts/wallpaper.sh`), `alacritty` (ver registros)
 - Fuentes: Space Grotesk (en `~/.local/share/fonts`, de Google Fonts, licencia OFL),
   JetBrainsMono Nerd Font, Noto Sans CJK (`noto-fonts-cjk`)
@@ -79,9 +82,10 @@ docs/                  notas de diseño y del pipeline
 3. ✅ Centro de control y menú de apagado
 4. ✅ Notificaciones, dashboard central, media, clima
 5. ✅ Ajustes (incluye almacenamiento)
-6. Chat IA
+6. ✅ Chat IA (Claude y ChatGPT)
 
 Detalle: [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2),
 [docs/centro-de-control.md](docs/centro-de-control.md) (hito 3),
 [docs/isla-y-paneles.md](docs/isla-y-paneles.md) (hito 4),
-[docs/ajustes.md](docs/ajustes.md) (hito 5).
+[docs/ajustes.md](docs/ajustes.md) (hito 5),
+[docs/chat-ia.md](docs/chat-ia.md) (hito 6).

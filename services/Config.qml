@@ -42,6 +42,7 @@ Singleton {
     readonly property alias wallpaper: adapter.wallpaper
     readonly property alias advanced: adapter.advanced
     readonly property alias storage: adapter.storage
+    readonly property alias ai: adapter.ai
 
     // true cuando ya hay valores reales (leídos o recién creados).
     property bool ready: false
@@ -146,6 +147,20 @@ Singleton {
             property JsonObject storage: JsonObject {
                 // Dónde buscar modelos de IA (además de Ollama por su API).
                 property string hfHub: Quickshell.env("HOME") + "/.cache/huggingface/hub"
+            }
+
+            // ---------- Chat IA (hito 6) ----------
+            property JsonObject ai: JsonObject {
+                property string provider: "claude"   // claude | gpt
+                // Modelo elegido por proveedor ("" = el que use la CLI por defecto).
+                property string claudeModel: "sonnet"
+                property string gptModel: ""
+                // Esfuerzo (razonamiento) por proveedor ("" = el por defecto del modelo).
+                property string claudeEffort: ""
+                property string gptEffort: ""
+                // Herramientas de las CLI: "off" (ninguna) | "readonly" (solo leer).
+                property string tools: "off"
+                property bool history: true          // guardar la conversación en este equipo
             }
 
             // ---------- Dashboard (hito 4) ----------

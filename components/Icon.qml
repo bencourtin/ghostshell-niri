@@ -54,10 +54,12 @@ Item {
             play: "M5 3l10 6-10 6z",
             pause: "M4 3h3.5v12H4zM10.5 3H14v12h-3.5z",
             prev: "M3.5 3h2v12h-2zM15 3L6.5 9 15 15z",
-            next: "M12.5 3h2v12h-2zM3 3l8.5 6L3 15z"
+            next: "M12.5 3h2v12h-2zM3 3l8.5 6L3 15z",
+            stop: rect(4, 4, 10, 10, 2),
+            send: "M9 15V4M4.5 8.5L9 4l4.5 4.5"
         })
     // Estos se dibujan rellenos (sin trazo).
-    readonly property var filled: ["play", "pause", "prev", "next"]
+    readonly property var filled: ["play", "pause", "prev", "next", "stop"]
     readonly property bool isFilled: filled.indexOf(name) >= 0
 
     Shape {

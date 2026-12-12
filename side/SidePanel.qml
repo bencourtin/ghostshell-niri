@@ -1,7 +1,7 @@
 // SidePanel: panel lateral izquierdo (360 px) con pestañas
 //   Avisos · Apps · Clima · Chat IA
 // Se abre desde los botones de la isla de apps; Panels.sideTab dice cuál.
-// Chat IA queda atenuado hasta el hito 6.
+// Chat IA: Claude y ChatGPT por sus CLI (hito 6).
 
 import QtQuick
 import QtQuick.Layouts
@@ -12,7 +12,7 @@ ColumnLayout {
     id: root
     spacing: 8
 
-    readonly property var tabs: [["info", "Avisos", true], ["apps", "Apps", true], ["clima", "Clima", true], ["chat", "Chat IA", false]]
+    readonly property var tabs: [["info", "Avisos", true], ["apps", "Apps", true], ["clima", "Clima", true], ["chat", "Chat IA", true]]
     // Pestaña mostrada: se conserva al cerrar, para no cambiar durante la animación.
     property string tab: Panels.sideTab || "info"
     Connections {
@@ -87,7 +87,8 @@ ColumnLayout {
         sourceComponent: ({
                 info: infoComp,
                 apps: appsComp,
-                clima: climaComp
+                clima: climaComp,
+                chat: chatComp
             })[root.tab] ?? null
         onLoaded: {
             item.opacity = 0;
@@ -114,5 +115,9 @@ ColumnLayout {
     Component {
         id: climaComp
         WeatherTab {}
+    }
+    Component {
+        id: chatComp
+        ChatTab {}
     }
 }

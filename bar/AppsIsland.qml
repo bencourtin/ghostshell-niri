@@ -2,7 +2,7 @@
 //
 // Cada botón abre el panel lateral en su pestaña (Avisos / Apps / Clima).
 // El botón de avisos lleva un punto si hay avisos sin ver; el chip del clima
-// muestra el estado y la temperatura de casa. Chat IA llega en el hito 6.
+// muestra el estado y la temperatura de casa. IA abre el chat.
 
 import QtQuick
 import QtQuick.Layouts
@@ -86,9 +86,9 @@ Island {
 
     // Botón de IA: con el segundo acento ("warm"), como en el mockup.
     BarButton {
-        available: false
-        tooltip: "Chat IA · llega en el hito 6"
-        background: Theme.alpha(Theme.warm, 0.2)
+        tooltip: "Chat IA · " + Chat.current.name + (Chat.busy ? " · respondiendo…" : "")
+        background: Theme.alpha(Theme.warm, Panels.current === "side:chat" ? 0.34 : (hovered ? 0.28 : 0.2))
+        onClicked: Panels.toggle("side:chat", root.output)
         Text {
             anchors.centerIn: parent
             text: "IA"
