@@ -5,6 +5,8 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
+import qs.components
+import Quickshell.Services.Notifications
 import qs.services
 
 Item {
@@ -36,7 +38,8 @@ Item {
             spacing: 6
             Text {
                 Layout.fillWidth: true
-                text: ((n?.appName || "Aviso") + " · ahora").toUpperCase()
+                textFormat: Text.PlainText
+                text: (n?.appName || "Aviso").toUpperCase() + " · ahora"
                 elide: Text.ElideRight
                 color: Theme.warm
                 font.family: Theme.font.mono
@@ -44,6 +47,7 @@ Item {
             }
             Text {
                 Layout.fillWidth: true
+                textFormat: Text.PlainText
                 text: n?.summary ?? ""
                 elide: Text.ElideRight
                 color: Theme.text
@@ -63,6 +67,12 @@ Item {
                 font.family: Theme.font.sans
                 font.pixelSize: 13
             }
+        }
+        RoundIconButton {
+            visible: n?.urgency === NotificationUrgency.Critical || Config.general.notifSeconds === 0
+            icon: "close"
+            tooltip: "Ocultar y conservar en Avisos"
+            onClicked: IslandState.dismiss()
         }
     }
 }

@@ -29,8 +29,45 @@ contenido entra con fundido. La ventana de la barra mide siempre lo necesario
 para la isla más grande (transparente, la máscara deja pasar los clics), así no
 se redimensiona en cada cuadro.
 
-**No implementados** (sin fuente de datos real, en vez de simularlos): el estado
-"pipeline" del mockup, y el estado "chat" (hito 6).
+### Probar avisos en un bus privado
+
+Desde una terminal en niri, consulta primero quién recibe los avisos de tu
+sesión. Este comando solo lee el propietario del nombre:
+
+```sh
+busctl --user status org.freedesktop.Notifications
+```
+
+Para probar el servidor del proyecto sin sustituir al de tu escritorio, inicia
+un intérprete con su propio bus. En él, arranca el shell y comprueba que el
+propietario de ese bus sea la instancia de Quickshell que acabas de abrir:
+
+```sh
+dbus-run-session -- bash
+qs -p ~/proyectos/niri-shell &
+shell_prueba=$!
+busctl --user status org.freedesktop.Notifications
+```
+
+Si el shell aún está cargando, repite la consulta de propietario antes de
+enviar avisos. Con «No molestar» apagado, ejecuta:
+
+```sh
+notify-send -a 'Prueba del shell' 'Primer aviso' 'Debe aparecer en la isla.'
+notify-send -a 'Prueba del shell' -u critical 'Segundo aviso' 'Debe permanecer hasta ocultarlo.'
+```
+
+Oculta el segundo aviso con × y abre la campana. Ambos deben estar en el mismo
+grupo. Activa «No molestar» y repite el envío: el primero queda en el historial
+y el segundo aparece en la isla. Restaura tu preferencia de «No molestar» al
+terminar. Un cambio en este ajuste se guarda en la configuración del proyecto.
+
+Cierra solo la instancia de prueba y sal del intérprete privado:
+
+```sh
+kill "$shell_prueba"
+exit
+```
 
 ### Cerrar el dashboard con un clic fuera
 

@@ -170,7 +170,7 @@ ColumnLayout {
             name: "No molestar"
             sub: Notifs.dnd ? "sí" : "no"
             on: Notifs.dnd
-            onClicked: Notifs.dnd = !Notifs.dnd
+            onClicked: Notifs.toggleDnd()
         }
         Tile {
             Layout.preferredWidth: root.span(5)

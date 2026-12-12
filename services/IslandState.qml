@@ -64,7 +64,6 @@ Singleton {
     function openDash(tab: string) {
         if (tab)
             dashTab = tab;
-        flash = "";
         dashOpen = true;
         Panels.open("dash", "");
     }
@@ -84,7 +83,7 @@ Singleton {
         flash = kind;
         timer.interval = kind === "notif" ? Math.max(1, Config.general.notifSeconds) * 1000 : durations[kind];
         // Avisos "hasta cerrarlos" (notifSeconds = 0): sin temporizador.
-        if (kind === "notif" && Config.general.notifSeconds === 0)
+        if (kind === "notif" && (Config.general.notifSeconds === 0 || data.urgency === NotificationUrgency.Critical))
             timer.stop();
         else
             timer.restart();
@@ -94,17 +93,22 @@ Singleton {
         next();
     }
     function next() {
-        if (queue.length > 0) {
-            const q = queue.slice();
-            const n = q.shift();
-            queue = q;
-            flash = "";
-            show("notif", n);
-        } else {
-            flash = "";
-            payload = null;
-        }
+        const pending = queue.filter(canShow);
+        queue = pending.slice(1);
+        flash = "";
+        payload = null;
+        if (pending.length && !dashOpen)
+            show("notif", pending[0]);
     }
+    function canShow(n): bool {
+        return !!n && n.tracked && Notifs.list.includes(n) && (!Notifs.dnd || n.urgency === NotificationUrgency.Critical);
+    }
+    function reconcile() {
+        queue = queue.filter(canShow);
+        if (flash === "notif" && !canShow(payload))
+            dismiss();
+    }
+
 
     Timer {
         id: timer
@@ -118,7 +122,10 @@ Singleton {
             if (Panels.current !== "dash" && root.dashOpen)
                 root.dashOpen = false;
             // Abierto desde otro lado (p. ej. IPC "panels toggle dash").
-            if (Panels.current === "dash" && !root.dashOpen) {
+            if (Panels.current === "dash") {
+                timer.stop();
+                root.queue = [];
+                root.payload = null;
                 root.flash = "";
                 root.dashOpen = true;
             }
@@ -128,17 +135,16 @@ Singleton {
     // ---------- fuentes de eventos ----------
     Connections {
         target: Notifs
+        function onDndChanged() { root.reconcile(); }
+        function onListChanged() { Qt.callLater(root.reconcile); }
         function onIncoming(n) {
             if (root.dashOpen)
                 return;
-            if (root.flash === "notif") {
-                root.queue = root.queue.concat([n]);
+            if (root.flash === "notif" && root.payload !== n) {
+                if (!root.queue.includes(n)) root.queue = root.queue.concat([n]);
                 return;
             }
-            // Las críticas no se ocultan solas.
             root.show("notif", n);
-            if (n.urgency === NotificationUrgency.Critical)
-                timer.stop();
         }
     }
 

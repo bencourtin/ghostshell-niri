@@ -71,9 +71,10 @@ Item {
                 IslandState.openDash(IslandState.showsMedia ? "media" : "sum");
                 break;
             case "notif":
-                if (IslandState.payload)
-                    Notifs.activate(IslandState.payload);
+                const notification = IslandState.payload;
                 IslandState.dismiss();
+                if (notification && notification.tracked)
+                    Notifs.activate(notification);
                 break;
             case "media":
                 IslandState.openDash("media");

@@ -19,7 +19,7 @@ ColumnLayout {
     spacing: 8
 
     // Grupos desplegados (por nombre de app).
-    property var open: ({})
+    property var open: []
 
     Component.onCompleted: Notifs.markRead()
 
@@ -105,7 +105,7 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Notifs.dnd = !Notifs.dnd
+                onClicked: Notifs.toggleDnd()
             }
         }
         Item {
@@ -167,7 +167,7 @@ ColumnLayout {
         delegate: Card {
             id: g
             required property var modelData
-            readonly property bool expanded: root.open[modelData.app] === true
+            readonly property bool expanded: root.open.includes(modelData.app)
             width: list.width
             implicitHeight: row.implicitHeight + 20
 
@@ -226,6 +226,7 @@ ColumnLayout {
                         spacing: 8
                         Text {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: g.modelData.app
                             elide: Text.ElideRight
                             color: Theme.text
@@ -245,7 +246,7 @@ ColumnLayout {
                         // Contador + plegar/desplegar (zona de 52×44).
                         Item {
                             implicitWidth: 52
-                            implicitHeight: 24
+                            implicitHeight: Theme.size.hit
                             Text {
                                 anchors.centerIn: parent
                                 text: g.modelData.items.length + " " + (g.expanded ? "▴" : "▾")
@@ -259,9 +260,8 @@ ColumnLayout {
                                 height: 44
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    const o = Object.assign({}, root.open);
-                                    o[g.modelData.app] = !g.expanded;
-                                    root.open = o;
+                                    const name = g.modelData.app;
+                                    root.open = g.expanded ? root.open.filter(app => app !== name) : root.open.concat([name]);
                                 }
                             }
                         }
@@ -271,6 +271,8 @@ ColumnLayout {
                         delegate: Text {
                             required property var modelData
                             Layout.fillWidth: true
+                            Layout.minimumHeight: Theme.size.hit
+                            verticalAlignment: Text.AlignVCenter
                             textFormat: Text.StyledText
                             // Título en negrita + cuerpo atenuado, como el mockup.
                             text: "<b>" + esc(modelData.summary) + "</b> <font color='" + Theme.muted + "'>" + esc(modelData.body) + "</font>"

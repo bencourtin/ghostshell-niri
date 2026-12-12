@@ -122,6 +122,7 @@ Singleton {
             property JsonObject general: JsonObject {
                 property bool clock24: true
                 property string units: "metric"      // metric | imperial
+                property bool doNotDisturb: false
                 property int notifSeconds: 5         // 0 = hasta cerrarla
             }
 

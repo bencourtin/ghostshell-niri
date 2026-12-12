@@ -24,14 +24,18 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property bool dnd: false
-    property int unread: 0
+    readonly property bool dnd: Config.general.doNotDisturb
+    function toggleDnd() { Config.general.doNotDisturb = !dnd; }
+
+    property var arrivals: ({})
+    readonly property int unread: list.filter(n => arrivals[n.id]?.unread).length
 
     readonly property var list: server.trackedNotifications.values.slice().reverse()
+        .sort((a, b) => (arrivals[b.id]?.time ?? 0) - (arrivals[a.id]?.time ?? 0))
 
     // Agrupar por app, conservando el orden (grupo con la más nueva primero).
     readonly property var groups: {
-        const map = {};
+        const map = Object.create(null);
         const order = [];
         for (const n of list) {
             const key = n.appName || "Sistema";
@@ -40,7 +44,7 @@ Singleton {
                     app: key,
                     icon: n.appIcon || n.desktopEntry || "",
                     items: [],
-                    latest: times[n.id] ?? Date.now()
+                    latest: arrivals[n.id]?.time ?? Date.now()
                 };
                 order.push(key);
             }
@@ -49,10 +53,26 @@ Singleton {
         return order.map(k => map[k]);
     }
 
-    // Hora de llegada por id (Notification no la trae).
-    property var times: ({})
-
     signal incoming(var notification)
+
+    function receive(n) {
+        const id = n.id;
+        n.tracked = true;
+        if (!arrivals[id]) {
+            n.closed.connect(() => {
+                const remaining = Object.assign({}, arrivals);
+                delete remaining[id];
+                arrivals = remaining;
+            });
+        }
+        const restored = n.lastGeneration;
+        const seen = Panels.current === "side:info";
+        const updated = Object.assign({}, arrivals);
+        updated[id] = {time: Date.now(), unread: !restored && !seen};
+        arrivals = updated;
+        if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical))
+            incoming(n);
+    }
 
     function clear() {
         for (const n of server.trackedNotifications.values.slice())
@@ -71,7 +91,11 @@ Singleton {
             n.dismiss();
     }
     function markRead() {
-        unread = 0;
+        if (!unread) return;
+        const updated = {};
+        for (const [id, entry] of Object.entries(arrivals))
+            updated[id] = {time: entry.time, unread: false};
+        arrivals = updated;
     }
 
     // "hace 3 min", "ahora", "14:32"
@@ -95,22 +119,13 @@ Singleton {
         imageSupported: true
         persistenceSupported: true
 
-        onNotification: n => {
-            // tracked = true: se queda en trackedNotifications hasta dismiss().
-            n.tracked = true;
-            const t = Object.assign({}, root.times);
-            t[n.id] = Date.now();
-            root.times = t;
-            root.unread++;
-            if (!root.dnd || n.urgency === NotificationUrgency.Critical)
-                root.incoming(n);
-        }
+        onNotification: n => root.receive(n)
     }
 
     IpcHandler {
         target: "notifs"
         function dnd(): string {
-            root.dnd = !root.dnd;
+            root.toggleDnd();
             return root.dnd ? "no molestar: sí" : "no molestar: no";
         }
         function clear(): string {
