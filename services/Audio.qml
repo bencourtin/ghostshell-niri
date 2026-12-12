@@ -55,6 +55,57 @@ Singleton {
     function label(n): string {
         return n ? (n.nickname || n.description || n.name) : "—";
     }
+    // Las propiedades de aplicación y el volumen se actualizan mientras el mezclador está abierto.
+    readonly property var streams: Panels.current === "mixer"
+        ? Pipewire.nodes.values.filter(n => n.audio && n.type === PwNodeType.AudioOutStream) : []
+    readonly property var apps: {
+        const groups = new Map();
+        for (const node of streams) {
+            if (!node.ready) continue;
+            const props = node.properties || {};
+            const binary = props["application.process.binary"] || "";
+            const key = props["application.id"] || binary || props["application.name"] || node.name;
+            const name = DesktopEntries.byId(key)?.name || (binary && DesktopEntries.byId(binary)?.name)
+                || props["application.name"] || binary || label(node);
+            if (!groups.has(key)) groups.set(key, {key, name, nodes: []});
+            groups.get(key).nodes.push(node);
+        }
+        return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    readonly property var outputs: {
+        const options = [];
+        for (const node of sinks) {
+            const info = AudioPorts.bySink[node.name];
+            if (info?.ports.length) {
+                for (const port of info.ports)
+                    options.push({node, port: port.name, name: port.description || label(node)});
+            } else options.push({node, port: "", name: label(node)});
+        }
+        return options;
+    }
+    function selected(option): bool {
+        return !!sink && option.node === sink && (!option.port || AudioPorts.bySink[sink.name]?.active === option.port);
+    }
+    function selectOutput(option) {
+        if (!sinks.includes(option.node)) return;
+        if (option.port)
+            Quickshell.execDetached(["pactl", "set-sink-port", option.node.name, option.port]);
+        Pipewire.preferredDefaultAudioSink = option.node;
+    }
+    readonly property bool headphones: {
+        if (!sink) return false;
+        const info = AudioPorts.bySink[sink.name];
+        const port = info?.ports.find(p => p.name === info.active);
+        const route = [info?.active, port?.type, port?.description].join(" ");
+        const phones = /headphone|headset|auricular|aud[ií]fono|earbud/i;
+        if (phones.test(route)) return true;
+        if (/speaker|lineout|hdmi/i.test(route)) return false;
+        return phones.test([info?.form, sink.properties?.["device.form-factor"], sink.properties?.["device.form_factor"], sink.name, label(sink)].join(" "));
+    }
+    readonly property string speakerIcon: muted || volume <= 0 ? "volumeMute"
+        : headphones ? "headphones" : volume < 0.4 ? "volumeLow" : "volume"
+
     // Pasa al siguiente dispositivo de la lista (como los botones del mockup).
     function nextSink() {
         if (sinks.length > 1)
@@ -66,6 +117,6 @@ Singleton {
     }
 
     PwObjectTracker {
-        objects: [root.sink, root.source]
+        objects: [root.sink, root.source].filter(Boolean).concat(root.streams)
     }
 }

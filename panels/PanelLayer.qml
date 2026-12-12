@@ -71,8 +71,9 @@ PanelWindow {
     function atStart(name: string): bool {
         return Config.barOrder.indexOf(name) < Config.barOrder.indexOf("center");
     }
-    readonly property real holeH: Theme.size.margin + IslandState.sizes.dash[1] - (Theme.size.margin + Theme.size.bar)
-    mask: kind === "dash" ? dashMask : null
+    readonly property var expandedSize: kind === "mixer" ? IslandState.sizes.mixer : IslandState.sizes.dash
+    readonly property real holeH: expandedSize[1] - Theme.size.bar
+    mask: kind === "dash" || kind === "mixer" ? dashMask : null
     Region {
         id: dashMask
         x: 0
@@ -82,8 +83,8 @@ PanelWindow {
         Region {
             x: Config.verticalBar ? (win.rightBar ? win.width - width - 8 : 8) : (win.width - width) / 2
             y: Config.verticalBar ? (win.height - height) / 2 : (win.bottomBar ? win.height - height : 0)
-            width: IslandState.sizes.dash[0]
-            height: Config.verticalBar ? IslandState.sizes.dash[1] : win.holeH
+            width: win.expandedSize[0]
+            height: Config.verticalBar ? win.expandedSize[1] : win.holeH
             intersection: Intersection.Subtract
         }
     }

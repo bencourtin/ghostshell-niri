@@ -38,6 +38,7 @@ Singleton {
             idle: Config.verticalBar ? [44, 150, 22] : [showsMedia ? 360 : 280, 44, 22],
             dash: [560, 400, 26],
             notif: [380, 110, 28],
+            mixer: [420, 328, 28],
             vol: [300, 44, 22],
             media: [420, 110, 30],
             serial: [360, 120, 26]
@@ -94,10 +95,11 @@ Singleton {
     }
     function next() {
         const pending = queue.filter(canShow);
-        queue = pending.slice(1);
+        const waiting = Panels.current === "mixer";
+        queue = waiting ? pending : pending.slice(1);
         flash = "";
         payload = null;
-        if (pending.length && !dashOpen)
+        if (!waiting && pending.length && !dashOpen)
             show("notif", pending[0]);
     }
     function canShow(n): bool {
@@ -122,12 +124,19 @@ Singleton {
             if (Panels.current !== "dash" && root.dashOpen)
                 root.dashOpen = false;
             // Abierto desde otro lado (p. ej. IPC "panels toggle dash").
-            if (Panels.current === "dash") {
+            if (Panels.current === "mixer" && root.flash === "notif") {
+                timer.stop();
+                root.queue = [root.payload, ...root.queue];
+                root.flash = "";
+                root.payload = null;
+            } else if (Panels.current === "dash") {
                 timer.stop();
                 root.queue = [];
                 root.payload = null;
                 root.flash = "";
                 root.dashOpen = true;
+            } else if (Panels.current !== "mixer" && root.queue.length && root.flash !== "notif") {
+                root.dismiss();
             }
         }
     }
@@ -140,7 +149,7 @@ Singleton {
         function onIncoming(n) {
             if (root.dashOpen)
                 return;
-            if (root.flash === "notif" && root.payload !== n) {
+            if (Panels.current === "mixer" || (root.flash === "notif" && root.payload !== n)) {
                 if (!root.queue.includes(n)) root.queue = root.queue.concat([n]);
                 return;
             }
@@ -159,11 +168,11 @@ Singleton {
     Connections {
         target: Audio
         function onPercentChanged() {
-            if (root._armed)
+            if (root._armed && Panels.current !== "mixer")
                 root.show("vol", null);
         }
         function onMutedChanged() {
-            if (root._armed)
+            if (root._armed && Panels.current !== "mixer")
                 root.show("vol", null);
         }
     }

@@ -97,6 +97,7 @@ PanelWindow {
 
     CenterIsland {
         id: center
+        output: bar.modelData.name
         property real inset: bar.margin + (bar.vertical && state_ !== "idle" ? bar.thickness + 8 : 0)
         Behavior on inset {
             NumberAnimation { duration: 550 * Theme.anim.scale; easing.type: Easing.OutBack; easing.overshoot: 1.15 }

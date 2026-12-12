@@ -154,15 +154,20 @@ Island {
         visualSize: 30
         visualWidth: Config.verticalBar ? visualSize : volRow.implicitWidth + 14
         background: Theme.alpha(Theme.overlay, hovered ? 0.12 : 0)
-        tooltip: Audio.muted ? "Silenciado · clic para activar" : "Volumen · clic para silenciar, rueda para ajustar"
-        onClicked: Audio.toggleMute()
+        tooltip: "Mezclador · rueda para ajustar · clic central para silenciar"
+        onClicked: mouse => {
+            if (mouse.button === Qt.LeftButton)
+                Panels.toggle("mixer", root.barWindow.screen.name);
+            else if (mouse.button === Qt.MiddleButton)
+                Audio.toggleMute();
+        }
         onWheel: wheel => Audio.step(wheel.angleDelta.y > 0 ? 0.05 : -0.05)
         RowLayout {
             id: volRow
             anchors.centerIn: parent
             spacing: 5
             Icon {
-                name: Audio.muted ? "volumeMute" : (Audio.volume < 0.4 ? "volumeLow" : "volume")
+                name: Audio.speakerIcon
                 color: Audio.muted ? Theme.muted : Theme.text
             }
             Text {

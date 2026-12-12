@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.components
 
 Item {
     RowLayout {
@@ -11,11 +12,9 @@ Item {
         anchors.rightMargin: 18
         spacing: 12
 
-        Text {
-            text: Audio.muted ? "MUDO" : "VOL"
+        Icon {
+            name: Audio.speakerIcon
             color: Audio.muted ? Theme.muted : Theme.text
-            font.family: Theme.font.mono
-            font.pixelSize: 12
         }
         Rectangle {
             Layout.fillWidth: true

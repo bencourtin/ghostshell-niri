@@ -23,9 +23,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var names: ["launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
+    readonly property var names: ["mixer", "launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
     // Lado del panel abierto: "right" (tarjetas), "side" (panel lateral) o "dash".
-    readonly property string kind: current.startsWith("side:") ? "side" : (current === "dash" || current === "settings" || current === "launcher" ? current : (current ? "right" : ""))
+    readonly property string kind: current.startsWith("side:") ? "side" : (current === "mixer" || current === "dash" || current === "settings" || current === "launcher" ? current : (current ? "right" : ""))
     readonly property string sideTab: current.startsWith("side:") ? current.slice(5) : ""
     property string current: ""
     property string output: ""

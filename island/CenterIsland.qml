@@ -22,8 +22,10 @@ import qs.components
 Item {
     id: root
 
-    readonly property var size: IslandState.size
-    readonly property string state_: IslandState.state
+    property string output
+    readonly property bool mixerOpen: Panels.current === "mixer" && (!Panels.output || Panels.output === output)
+    readonly property string state_: mixerOpen ? "mixer" : IslandState.state
+    readonly property var size: IslandState.sizes[state_]
 
     implicitWidth: size[0]
     implicitHeight: size[1]
@@ -63,7 +65,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: root.state_ !== "dash" && root.state_ !== "vol"
+        enabled: !root.mixerOpen && root.state_ !== "dash" && root.state_ !== "vol"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -104,6 +106,8 @@ Item {
                     return dashComp;
                 case "notif":
                     return notifComp;
+                case "mixer":
+                    return mixerComp;
                 case "vol":
                     return volComp;
                 case "media":
@@ -163,6 +167,7 @@ Item {
         id: notifComp
         NotifView {}
     }
+    Component { id: mixerComp; MixerView {} }
     Component {
         id: volComp
         VolumeView {}

@@ -44,6 +44,7 @@ Item {
             settings: circle(9, 9, 2.6) + circle(9, 9, 5.6) + "M9 1v2.4M9 14.6V17M1 9h2.4M14.6 9H17",
             // --- propios, con el mismo estilo ---
             volume: "M3 7h3l4-3v10l-4-3H3zM12.5 6.5a3.5 3.5 0 0 1 0 5M14.5 4.5a6.5 6.5 0 0 1 0 9",
+            headphones: "M2.5 11V9a6.5 6.5 0 0 1 13 0v2" + rect(2, 9, 3.5, 6, 1.5) + rect(12.5, 9, 3.5, 6, 1.5),
             volumeLow: "M3 7h3l4-3v10l-4-3H3zM12.5 6.5a3.5 3.5 0 0 1 0 5",
             volumeMute: "M3 7h3l4-3v10l-4-3H3zM12.5 7l4 4M16.5 7l-4 4",
             wifi: "M2.5 7a9.5 9.5 0 0 1 13 0M5 9.8a6 6 0 0 1 8 0M7.4 12.5a2.6 2.6 0 0 1 3.2 0M9 15.2v.1",

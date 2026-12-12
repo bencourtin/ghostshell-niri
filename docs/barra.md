@@ -65,7 +65,25 @@ ventana para que el ancho anime en vez de recrearse.
 - **Clic medio**: acción secundaria.
 - Punto "warm": la app pide atención (`Status.NeedsAttention`).
 - El mando de juegos permanece atenuado hasta implementar su menú.
-- Volumen: clic silencia, rueda ±5 % (`Quickshell.Services.Pipewire`).
+- Volumen: el clic izquierdo abre el mezclador en la isla central, la rueda
+  ajusta la salida un 5 % y el clic central alterna el silencio.
+
+### Mezclador
+
+Selecciona una salida en la fila superior. Cuando varias conexiones físicas
+comparten nodo, PipeWire-Pulse proporciona sus nombres y el puerto activo.
+La fila General ajusta la salida predeterminada. Cada fila de aplicación
+controla todos sus flujos de reproducción; los de captura se excluyen.
+Si los niveles de una app difieren, la fila muestra el más alto hasta que
+ajustes el conjunto. El botón de cada fila alterna el silencio.
+
+La isla conserva el mezclador abierto hasta pulsar ×, Esc o hacer clic fuera.
+Los avisos pendientes se muestran al cerrarlo. Para abrirlo desde una terminal:
+
+```sh
+qs ipc -p ~/proyectos/niri-shell call panels toggle mixer
+```
+
 
 ## Desenfoque sin tocar la config de niri
 
