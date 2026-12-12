@@ -1,22 +1,33 @@
 // SystemIsland: isla 5 (engranaje y apagado).
 //
-//   engranaje: clic = ajustes (hito 5), clic derecho = centro de control (hito 3)
-//   apagado:   menú con bloquear/suspender/cerrar sesión/reiniciar/apagar (hito 3)
+//   engranaje  clic derecho = centro de control
+//              clic izquierdo = ajustes (llega en el hito 5; hoy no hace nada
+//              y el tooltip lo dice)
+//   apagado    menú con bloquear/suspender/cerrar sesión/reiniciar/apagar
 //
-// En el hito 2 ambos están deshabilitados a la vista; el tooltip lo explica.
+// Ambos se resaltan mientras su panel está abierto.
 
 import QtQuick
 import qs.services
 import qs.components
 
 Island {
+    id: root
+
+    // Monitor de esta barra: el panel se abre en el mismo.
+    required property string output
+
     leftPadding: 3
     spacing: 6
 
     BarButton {
         visualSize: 40
-        available: false
-        tooltip: "Ajustes (hito 5) · clic derecho: centro de control (hito 3)"
+        tooltip: "Clic derecho: centro de control · ajustes llega en el hito 5"
+        background: Panels.current === "control" ? Theme.alpha(Theme.accent, 0.22) : Theme.alpha(Theme.overlay, hovered ? 0.16 : 0.10)
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton)
+                Panels.toggle("control", root.output);
+        }
         Icon {
             anchors.centerIn: parent
             name: "gear"
@@ -25,9 +36,9 @@ Island {
 
     BarButton {
         visualSize: 40
-        available: false
-        tooltip: "Apagado · llega en el hito 3"
-        background: Theme.alpha(Theme.warm, 0.2)
+        tooltip: "Opciones de apagado"
+        background: Theme.alpha(Theme.warm, Panels.current === "power" ? 0.34 : (hovered ? 0.28 : 0.2))
+        onClicked: Panels.toggle("power", root.output)
         Icon {
             anchors.centerIn: parent
             name: "power"

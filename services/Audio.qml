@@ -1,7 +1,7 @@
 pragma Singleton
 // ^ Primera línea a propósito (ver la nota en Config.qml).
 
-// Audio: salida por defecto de PipeWire (volumen y silencio).
+// Audio: salida y entrada por defecto de PipeWire (volumen y silencio).
 //
 // Pipewire.defaultAudioSink es el nodo de salida actual. Sus propiedades de
 // audio (volume, muted) solo se mantienen al día si el nodo está "rastreado":
@@ -32,7 +32,23 @@ Singleton {
             sink.audio.muted = !sink.audio.muted;
     }
 
+    // ---------- micrófono (entrada por defecto) ----------
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property bool micReady: source?.audio !== undefined && source?.audio !== null
+    readonly property real micVolume: source?.audio?.volume ?? 0
+    readonly property bool micMuted: source?.audio?.muted ?? false
+    readonly property int micPercent: Math.round(micVolume * 100)
+
+    function setMicVolume(v: real) {
+        if (source?.audio)
+            source.audio.volume = Math.max(0, Math.min(1, v));
+    }
+    function toggleMicMute() {
+        if (source?.audio)
+            source.audio.muted = !source.audio.muted;
+    }
+
     PwObjectTracker {
-        objects: [root.sink]
+        objects: [root.sink, root.source]
     }
 }

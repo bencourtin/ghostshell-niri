@@ -3,7 +3,7 @@
 // Ejecutar desde la carpeta del proyecto (sin enlazarlo a ~/.config/quickshell):
 //   qs -p ~/proyectos/niri-shell
 //
-// Hito 2: la barra con sus cinco islas, una por monitor.
+// Hito 3: barra (cinco islas), centro de control y menú de apagado.
 
 //@ pragma UseQApplication
 //@ pragma IconTheme Papirus
@@ -16,6 +16,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.bar
+import qs.panels
 import qs.dev
 
 ShellRoot {
@@ -27,6 +28,12 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         delegate: Bar {}
+    }
+
+    // Capa de paneles (centro de control, apagado), también una por pantalla.
+    Variants {
+        model: Quickshell.screens
+        delegate: PanelLayer {}
     }
 
     // Vista de tema (desarrollo): NIRI_SHELL_PREVIEW=1 o por IPC.

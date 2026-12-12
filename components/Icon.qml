@@ -37,6 +37,9 @@ Item {
             cloudRain: "M5 11h8a3 3 0 0 0 .3-6 4.5 4.5 0 0 0-8.7 1A2.6 2.6 0 0 0 5 11zM6 13.5l-1 2.5M10 13.5l-1 2.5M14 13.5l-1 2.5",
             gear: circle(9, 9, 2.6) + circle(9, 9, 5.6) + "M9 1v2.4M9 14.6V17M1 9h2.4M14.6 9H17M3.3 3.3L5 5M13 13l1.7 1.7M14.7 3.3L13 5M5 13l-1.7 1.7",
             power: "M9 2v6M5 4.5a6.5 6.5 0 1 0 8 0",
+            pencil: "M3 15l1-4 8-8 3 3-8 8z",
+            reload: "M14.5 9a5.5 5.5 0 1 1-2-4.2M13 1.5v4H9",
+            settings: circle(9, 9, 2.6) + circle(9, 9, 5.6) + "M9 1v2.4M9 14.6V17M1 9h2.4M14.6 9H17",
             // --- propios, con el mismo estilo ---
             volume: "M3 7h3l4-3v10l-4-3H3zM12.5 6.5a3.5 3.5 0 0 1 0 5M14.5 4.5a6.5 6.5 0 0 1 0 9",
             volumeLow: "M3 7h3l4-3v10l-4-3H3zM12.5 6.5a3.5 3.5 0 0 1 0 5",

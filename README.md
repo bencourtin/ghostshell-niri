@@ -21,6 +21,7 @@ convive con cualquier otro shell.
 ```
 shell.qml              entrada: una barra por monitor (+ vista de desarrollo)
 bar/                   la barra y sus cinco islas
+panels/                centro de control y menú de apagado (y su ventana)
 components/            piezas reutilizables (Glass, Island, BarButton, Icon, Tooltip...)
 services/Config.qml    ajustes del usuario  -> ~/.config/niri-shell/config.json
 services/Theme.qml     colores, fuentes, medidas, animaciones (único origen)
@@ -29,6 +30,9 @@ services/Media.qml     reproductor MPRIS activo
 services/Audio.qml     volumen de la salida por defecto (PipeWire)
 services/Network.qml   estado de red (NetworkManager)
 services/Sensors.qml   temperatura de la CPU
+services/Brightness.qml brillo del monitor por DDC/CI (ddcutil)
+services/Toggles.qml   cafeína y luz nocturna (wlsunset)
+services/Panels.qml    qué panel está abierto (+ IPC "panels")
 scripts/theme.sh       corre matugen con la config de abajo
 matugen/               config propia de matugen + plantilla de colors.json
 dev/ThemePreview.qml   ventana para revisar el tema (no es parte del shell)
@@ -45,6 +49,7 @@ docs/                  notas de diseño y del pipeline
 ## Dependencias
 
 - `quickshell`, `niri`, `matugen`
+- `ddcutil` (brillo), `wlsunset` (luz nocturna), el bloqueo `qs -c lock` del rice
 - Fuentes: Space Grotesk (en `~/.local/share/fonts`, de Google Fonts, licencia OFL),
   JetBrainsMono Nerd Font, Noto Sans CJK (`noto-fonts-cjk`)
 
@@ -52,9 +57,10 @@ docs/                  notas de diseño y del pipeline
 
 1. ✅ Esqueleto, singleton `Theme`, archivo de config, pipeline de matugen
 2. ✅ Barra con las cinco islas
-3. Centro de control y menú de apagado
+3. ✅ Centro de control y menú de apagado
 4. Notificaciones, dashboard central, media, clima
 5. Ajustes (incluye almacenamiento)
 6. Chat IA
 
-Detalle: [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2).
+Detalle: [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2),
+[docs/centro-de-control.md](docs/centro-de-control.md) (hito 3).

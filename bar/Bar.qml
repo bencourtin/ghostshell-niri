@@ -63,6 +63,13 @@ PanelWindow {
         Region { item: bar.blurOn ? system : null; radius: Theme.size.islandRadius }
     }
 
+    // ---------- cafeína ----------
+    // El inhibidor necesita una ventana visible: la barra siempre lo está.
+    IdleInhibitor {
+        window: bar
+        enabled: Toggles.caffeine
+    }
+
     // ---------- izquierda ----------
     RowLayout {
         x: Theme.size.margin
@@ -100,6 +107,7 @@ PanelWindow {
         }
         SystemIsland {
             id: system
+            output: bar.modelData.name
         }
     }
 }
