@@ -99,7 +99,7 @@ ColumnLayout {
                 spacing: 4
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatTime(clock.date, "HH")
+                    text: Qt.formatTime(clock.date, Config.general.clock24 ? "HH" : "hh")
                     color: Theme.text
                     font.family: Theme.font.sans
                     font.pixelSize: 26

@@ -35,7 +35,7 @@ Singleton {
     readonly property string state: dashOpen ? "dash" : (flash || "idle")
 
     readonly property var sizes: ({
-            idle: [Media.active ? 360 : 280, 44, 22],
+            idle: [showsMedia ? 360 : 280, 44, 22],
             dash: [560, 400, 26],
             notif: [380, 110, 28],
             vol: [300, 44, 22],
@@ -43,6 +43,8 @@ Singleton {
             serial: [360, 120, 26]
         })
     readonly property var size: sizes[state]
+    // Reposo con música solo si Ajustes > Barra e islas > Isla central lo permite.
+    readonly property bool showsMedia: Media.active !== null && Config.bar.center === "media"
 
     readonly property var priority: ({
             media: 1,
@@ -80,8 +82,12 @@ Singleton {
         // vol se refresca sin reiniciar la animación si ya está visible.
         payload = data;
         flash = kind;
-        timer.interval = durations[kind];
-        timer.restart();
+        timer.interval = kind === "notif" ? Math.max(1, Config.general.notifSeconds) * 1000 : durations[kind];
+        // Avisos "hasta cerrarlos" (notifSeconds = 0): sin temporizador.
+        if (kind === "notif" && Config.general.notifSeconds === 0)
+            timer.stop();
+        else
+            timer.restart();
     }
     function dismiss() {
         timer.stop();

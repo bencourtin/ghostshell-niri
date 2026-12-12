@@ -1,0 +1,74 @@
+# Ajustes (hito 5)
+
+Se abre con **clic izquierdo en el engranaje**, desde "Todos los ajustes" del
+centro de control, o por IPC:
+
+```sh
+qs ipc -p ~/proyectos/niri-shell call panels toggle settings
+qs ipc -p ~/proyectos/niri-shell call settings open theme   # home|general|wall|theme|store|bar|ai|screen|adv
+```
+
+Es un diálogo centrado de 960×744 en la capa de paneles (como el resto de
+paneles: Esc o clic fuera lo cierran). Es opaco, no de vidrio, como en el mockup.
+Todo se guarda en `~/.config/niri-shell/config.json` al instante.
+
+## Qué hace cada sección
+
+| Sección | Funciona | Atenuado (y por qué) |
+|---|---|---|
+| **Cuenta** | banner (fondo actual), avatar, usuario@equipo, sistema, red; Bluetooth (adaptador y dispositivos emparejados); mapa de atajos de niri; modo de color; atajos a Tema y Fondo; 6 fondos | idioma (solo español), configurar atajos (están en la config de niri), nube (no hay rclone) |
+| **General** | formato 24/12 h, unidades (°C/km/h ↔ °F/mph en Open-Meteo), ciudad principal (intercambia con la segunda), duración de avisos (5 s, 10 s, hasta cerrar) | idioma, iniciar con niri (editar `config.kdl`) |
+| **Fondo** | todos los fondos de `wallpaper.dir` (clic = aplicar con el script del rice y regenerar el tema), cambio automático cada hora o día | carpeta (en config.json), transición (la fija el script), un fondo por monitor (hay uno) |
+| **Tema** | origen (fondo o color manual + 6 semillas), modo, esquema, contraste, paleta real, comando de matugen | aplicar a niri/terminal/GTK/Qt/Firefox (escribiría en configs de otras apps) |
+| **Almacenamiento** | disco por categorías con barra, detalle plegable, **modelos de IA con tamaño y borrado con confirmación**, volver a medir | — |
+| **Barra e islas** | opacidad, desenfoque (0 = apagado), isla central (con música / solo hora), fecha 中文/español, temperatura, bandeja | posición, auto-ocultar (no implementados) |
+| **Chat IA** | — | todo: llega en el hito 6 |
+| **Pantalla y audio** | salida y entrada de audio (siguiente dispositivo), escala por monitor (en caliente), luz nocturna manual/al atardecer, bloquear y suspender por inactividad | — |
+| **Avanzado** | recargar, exportar config (copia a `~/niri-shell-config-AAAAMMDD.json`), ver registros (`qs log` en Alacritty), animaciones sí/reducidas/no | importar (sin selector de archivos), FPS |
+
+## Detalles de implementación
+
+- **Inactividad** (`services/Idle.qml`): `IdleMonitor` (protocolo
+  ext-idle-notify) con `respectInhibitors: true`, así la Cafeína del centro de
+  control (que es un inhibidor) lo pausa. Bloquear = `qs -c lock -n`;
+  suspender = bloquear + `systemctl suspend`. Por defecto **nunca**: hay que
+  activarlo en Ajustes.
+- **Escala** (`services/Display.qml`): `niri msg output <nombre> scale <x>`
+  cambia en caliente sin tocar `config.kdl`; dura hasta reiniciar niri.
+- **Luz nocturna al atardecer**: `wlsunset -l <lat> -L <lon>` con la ciudad de
+  casa, siempre corriendo; el acceso del centro de control muestra "al atardecer".
+- **Animaciones**: `Theme.anim.scale` = 1 / 0,5 / 0; todas las duraciones del
+  shell salen de ahí.
+
+## Almacenamiento
+
+`services/Storage.qml` mide con `df` el disco y con `du -sb` cada carpeta,
+una tras otra, solo al abrir la sección. "Otros" = usado − lo clasificado
+(incluye instantáneas de btrfs y lo que no cae en ninguna categoría).
+
+### Modelos de Hugging Face: los pesos no están donde parece
+
+En este equipo cada `models--autor--nombre` solo tiene enlaces simbólicos hacia
+un almacén compartido (`hub/blobs/xx/<hash>`, 8 GB). Consecuencias:
+
+- **Medir**: `du -sb` daba 3–11 MB por modelo. Hay que seguir enlaces:
+  `du -sbL` (8,5 GB en total).
+- **Borrar**: `rm -rf` de la carpeta no liberaría nada. `scripts/hf-rm.sh`
+  borra la carpeta **y** los archivos del almacén que solo usa ese modelo;
+  los que comparte con otro se quedan. Valida que la ruta sea una carpeta
+  `models--*` directamente dentro del hub.
+
+El script se probó en un hub falso. La primera versión tenía un `find` anidado
+que fallaba en silencio y **borraba también el archivo compartido**; ahora usa
+un bucle simple y se detiene si algo falla (`set -euo pipefail`).
+
+## Trampas encontradas
+
+- **La recarga en caliente atrapa estados intermedios**: si un archivo queda
+  roto un instante, Quickshell sigue con la versión anterior y el log muestra el
+  error viejo. Ante la duda, reiniciar `qs`.
+- **La recarga reinicia los singletons**: un IPC lanzado justo durante la
+  recarga se pierde (la sección de Ajustes volvía a "Cuenta").
+- **Ruta del fondo**: el tema usa el enlace `current_wallpaper`, pero una
+  `Image` con la misma ruta no se recarga al cambiar el destino del enlace. El
+  banner usa la ruta resuelta (`readlink -f`).

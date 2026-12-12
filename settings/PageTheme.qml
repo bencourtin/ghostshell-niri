@@ -1,0 +1,153 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.services
+import qs.components
+
+// PageTheme: todo lo que alimenta a matugen, con efecto inmediato.
+//   Origen    fondo de pantalla (miniaturas) o color manual (semillas)
+//   Modo      claro / oscuro
+//   Esquema   los de matugen + contraste (-1..1)
+//   Paleta    la generada de verdad (colors.json)
+//   Aplicar a Quickshell (siempre). Los demás destinos escribirían en
+//             configuraciones de otras apps: atenuados hasta aprobarlo.
+//   Comando   el matugen exacto que se ejecuta
+
+ColumnLayout {
+    id: root
+    spacing: 12
+
+    // Semillas de "color manual" (las del mockup, para modo oscuro y claro).
+    readonly property var seeds: ["#5ee6d0", "#c3b0ff", "#9be08a", "#ffb08a", "#74d4ff", "#ff9ec4"]
+
+    Section {
+        title: "Origen del color"
+        ChipGroup {
+            Layout.fillWidth: true
+            options: [["wallpaper", "Fondo de pantalla"], ["color", "Color manual"]]
+            current: Config.theme.source
+            onPicked: v => Config.theme.source = v
+        }
+        WallpaperGrid {
+            Layout.fillWidth: true
+            visible: Config.theme.source === "wallpaper"
+            limit: 6
+            thumbHeight: 64
+        }
+        Flow {
+            Layout.fillWidth: true
+            visible: Config.theme.source === "color"
+            spacing: 10
+            Repeater {
+                model: root.seeds
+                delegate: Rectangle {
+                    required property string modelData
+                    readonly property bool on: Config.theme.seedColor.toLowerCase() === modelData
+                    width: 44
+                    height: 44
+                    radius: 22
+                    color: modelData
+                    border.width: on ? 3 : 0
+                    border.color: Theme.text
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Config.theme.seedColor = parent.modelData
+                    }
+                }
+            }
+        }
+    }
+
+    Section {
+        title: "Modo"
+        ChipGroup {
+            Layout.fillWidth: true
+            options: [["dark", "Oscuro"], ["light", "Claro"]]
+            current: Config.theme.mode
+            onPicked: v => Config.theme.mode = v
+        }
+    }
+
+    Section {
+        title: "Esquema de matugen"
+        ChipGroup {
+            Layout.fillWidth: true
+            options: Theme.schemes.map(s => [s, s])
+            current: Config.theme.scheme
+            onPicked: v => Config.theme.scheme = v
+        }
+        ValueSlider {
+            Layout.fillWidth: true
+            label: "Contraste"
+            from: -10
+            to: 10
+            value: Math.round(Config.theme.contrast * 10)
+            display: (value / 10).toFixed(1)
+            onMoved: v => Config.theme.contrast = v / 10
+        }
+    }
+
+    Section {
+        title: "Paleta generada" + (Theme.generating ? " · generando…" : "")
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: [["Primario", "primary"], ["Secundario", "secondary"], ["Terciario", "tertiary"], ["Superficie", "surfaceContainer"], ["Error", "danger"]]
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    spacing: 5
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 44
+                        radius: 12
+                        color: Theme.colors[modelData[1]]
+                        border.width: 1
+                        border.color: Theme.alpha(Theme.overlay, 0.15)
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theme.anim.normal
+                            }
+                        }
+                    }
+                    Text {
+                        text: modelData[0]
+                        color: Theme.text
+                        font.family: Theme.font.sans
+                        font.pixelSize: 11
+                    }
+                }
+            }
+        }
+    }
+
+    Section {
+        title: "Aplicar tema a"
+        ChipGroup {
+            Layout.fillWidth: true
+            options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"]]
+            multi: true
+            current: ["qs"]
+            disabled: ["niri", "term", "gtk", "qt", "ff"]
+            disabledTip: "Escribiría en la configuración de otra app (p. ej. ~/.config/niri/colors.kdl): pendiente de tu aprobación"
+        }
+    }
+
+    Section {
+        title: "Comando"
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WrapAnywhere
+            text: {
+                const t = Config.theme;
+                const src = t.source === "wallpaper" ? "image " + t.wallpaper.replace("/home/" + Session.user, "~") + " --source-color-index 0" : "color hex \"" + t.seedColor + "\"";
+                return "matugen " + src + " -m " + t.mode + " -t scheme-" + t.scheme + " --contrast " + Number(t.contrast).toFixed(1);
+            }
+            color: Theme.muted
+            font.family: Theme.font.mono
+            font.pixelSize: 12
+        }
+    }
+}

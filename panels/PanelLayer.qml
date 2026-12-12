@@ -22,7 +22,9 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 import qs.components
+import QtQuick.Effects
 import qs.side
+import qs.settings
 
 PanelWindow {
     id: win
@@ -58,7 +60,7 @@ PanelWindow {
     // Fijo mientras exista la ventana: cambiar keyboardFocus recrea la superficie.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    visible: active || rightCard.opacity > 0 || sideCard.opacity > 0
+    visible: active || rightCard.opacity > 0 || sideCard.opacity > 0 || settingsCard.opacity > 0
 
     // ---------- máscara de entrada ----------
     // La isla expandida (dashboard) mide 560×400 y empieza 16 px bajo el borde
@@ -227,6 +229,70 @@ PanelWindow {
             active: sideCard.visible
             sourceComponent: Component {
                 SidePanel {}
+            }
+        }
+    }
+
+    // =====================================================================
+    // Ventana de Ajustes (centrada, opaca: es un diálogo, no vidrio)
+    // =====================================================================
+    Item {
+        id: settingsCard
+
+        readonly property bool on: win.kind === "settings"
+        width: Math.min(960, win.width - 2 * Theme.size.margin)
+        height: Math.min(744, win.height - 32)
+        x: (win.width - width) / 2
+        y: 16 + offsetY
+
+        property real offsetY: on ? 0 : -6
+        opacity: on ? 1 : 0
+        visible: opacity > 0
+        scale: on ? 1 : 0.98
+        Behavior on opacity {
+            NumberAnimation {
+                duration: settingsCard.on ? Theme.anim.enter : Theme.anim.fast
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on offsetY {
+            NumberAnimation {
+                duration: Theme.anim.enter
+                easing.type: Easing.OutCubic
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Theme.anim.enter
+                easing.type: Easing.OutCubic
+            }
+        }
+
+        // Sombra grande del mockup (0 24px 60px negro al 50 %).
+        RectangularShadow {
+            anchors.fill: settingsBg
+            radius: settingsBg.radius
+            offset.y: 24
+            blur: 60
+            color: Qt.rgba(0, 0, 0, 0.5)
+        }
+        Rectangle {
+            id: settingsBg
+            anchors.fill: parent
+            radius: 24
+            color: Theme.surface
+            border.width: 1
+            border.color: Theme.alpha(Theme.overlay, 0.14)
+            clip: true
+            MouseArea {
+                anchors.fill: parent
+            }
+            Loader {
+                anchors.fill: parent
+                active: settingsCard.visible
+                sourceComponent: Component {
+                    SettingsWindow {}
+                }
             }
         }
     }

@@ -59,8 +59,8 @@ ColumnLayout {
         }
         HeaderButton {
             icon: "settings"
-            available: false
-            tooltip: "Todos los ajustes · llega en el hito 5"
+            tooltip: "Todos los ajustes"
+            onClicked: Panels.open("settings", Panels.output)
         }
         HeaderButton {
             icon: "power"
@@ -176,8 +176,10 @@ ColumnLayout {
             Layout.preferredWidth: root.span(5)
             glyph: "󰖔"
             name: "Luz nocturna"
-            sub: Toggles.nightLight ? "sí · " + Toggles.nightTemp + " K" : "no"
-            on: Toggles.nightLight
+            sub: Toggles.auto ? "al atardecer" : (Toggles.nightLight ? "sí · " + Toggles.nightTemp + " K" : "no")
+            on: Toggles.nightLight || Toggles.auto
+            // En modo automático se controla desde Ajustes > Pantalla y audio.
+            clickable: !Toggles.auto
             onClicked: Toggles.nightLight = !Toggles.nightLight
         }
     }

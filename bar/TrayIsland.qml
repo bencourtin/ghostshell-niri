@@ -32,7 +32,7 @@ Island {
     // ---------- apps en segundo plano ----------
     RowLayout {
         spacing: 2
-        visible: trayRepeater.count > 0
+        visible: trayRepeater.count > 0 && Config.bar.showTray
 
         Repeater {
             id: trayRepeater
@@ -137,12 +137,12 @@ Island {
     }
 
     Separator {
-        visible: trayRepeater.count > 0
+        visible: trayRepeater.count > 0 && Config.bar.showTray
     }
 
     // ---------- temperatura de la CPU ----------
     Text {
-        visible: Sensors.cpuTemp >= 0
+        visible: Sensors.cpuTemp >= 0 && Config.bar.showTemp
         text: Sensors.cpuTemp + "°C"
         color: Theme.warm
         font.family: Theme.font.mono
@@ -151,7 +151,7 @@ Island {
     }
 
     Separator {
-        visible: Sensors.cpuTemp >= 0
+        visible: Sensors.cpuTemp >= 0 && Config.bar.showTemp
     }
 
     // ---------- red ----------

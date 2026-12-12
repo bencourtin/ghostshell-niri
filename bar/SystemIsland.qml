@@ -1,8 +1,6 @@
 // SystemIsland: isla 5 (engranaje y apagado).
 //
-//   engranaje  clic derecho = centro de control
-//              clic izquierdo = ajustes (llega en el hito 5; hoy no hace nada
-//              y el tooltip lo dice)
+//   engranaje  clic izquierdo = ajustes, clic derecho = centro de control
 //   apagado    menú con bloquear/suspender/cerrar sesión/reiniciar/apagar
 //
 // Ambos se resaltan mientras su panel está abierto.
@@ -22,11 +20,13 @@ Island {
 
     BarButton {
         visualSize: 40
-        tooltip: "Clic derecho: centro de control · ajustes llega en el hito 5"
-        background: Panels.current === "control" ? Theme.alpha(Theme.accent, 0.22) : Theme.alpha(Theme.overlay, hovered ? 0.16 : 0.10)
+        tooltip: "Ajustes · clic derecho: centro de control"
+        background: Panels.current === "control" || Panels.current === "settings" ? Theme.alpha(Theme.accent, 0.22) : Theme.alpha(Theme.overlay, hovered ? 0.16 : 0.10)
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton)
                 Panels.toggle("control", root.output);
+            else if (mouse.button === Qt.LeftButton)
+                Panels.toggle("settings", root.output);
         }
         Icon {
             anchors.centerIn: parent

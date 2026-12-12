@@ -18,7 +18,8 @@ Singleton {
     readonly property string user: Quickshell.env("USER") || "usuario"
     property string host: ""
     property string avatar: ""
-    readonly property string banner: Config.theme.wallpaper
+    // Ruta real (no el enlace): así la imagen se recarga cuando cambia el fondo.
+    readonly property string banner: Wallpapers.current || Config.theme.wallpaper
     property string wmVersion: "niri"
 
     FileView {

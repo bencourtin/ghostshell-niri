@@ -3,7 +3,7 @@
 // Ejecutar desde la carpeta del proyecto (sin enlazarlo a ~/.config/quickshell):
 //   qs -p ~/proyectos/niri-shell
 //
-// Hito 3: barra (cinco islas), centro de control y menú de apagado.
+// Hitos 1-5: tema, barra, centro de control, isla dinámica, paneles y ajustes.
 
 //@ pragma UseQApplication
 //@ pragma IconTheme Papirus
@@ -23,6 +23,8 @@ ShellRoot {
     // Fuerza la creación de Theme al arrancar (lanza matugen en su
     // Component.onCompleted; sin esta referencia esperaría a que algo lo use).
     readonly property var _theme: Theme
+    // Igual con Idle: bloqueo/suspensión por inactividad (Ajustes > Pantalla y audio).
+    readonly property var _idle: Idle
 
     // Una barra por pantalla; Variants crea y destruye al conectar monitores.
     Variants {

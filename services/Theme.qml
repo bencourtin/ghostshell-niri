@@ -95,7 +95,8 @@ Singleton {
     // =====================================================================
     // Duraciones en ms, multiplicadas por `scale` (0 = sin animaciones).
     readonly property QtObject anim: QtObject {
-        property real scale: 1.0
+        // Ajustes > Avanzado > Animaciones: sí / reducidas / no.
+        readonly property real scale: Config.advanced.animations === "none" ? 0 : (Config.advanced.animations === "reduced" ? 0.5 : 1)
         readonly property int fast: 150 * scale
         readonly property int normal: 250 * scale
         readonly property int slow: 400 * scale

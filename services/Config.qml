@@ -36,6 +36,12 @@ Singleton {
     readonly property alias glass: adapter.glass
     readonly property alias weather: adapter.weather
     readonly property alias dashboard: adapter.dashboard
+    readonly property alias general: adapter.general
+    readonly property alias bar: adapter.bar
+    readonly property alias screen: adapter.screen
+    readonly property alias wallpaper: adapter.wallpaper
+    readonly property alias advanced: adapter.advanced
+    readonly property alias storage: adapter.storage
 
     // true cuando ya hay valores reales (leídos o recién creados).
     property bool ready: false
@@ -99,6 +105,47 @@ Singleton {
                 property string city2: "Shanghái"
                 property real latitude2: 31.22222
                 property real longitude2: 121.45806
+            }
+
+            // ---------- General (hito 5) ----------
+            property JsonObject general: JsonObject {
+                property bool clock24: true
+                property string units: "metric"      // metric | imperial
+                property int notifSeconds: 5         // 0 = hasta cerrarla
+            }
+
+            // ---------- Barra e islas (hito 5) ----------
+            property JsonObject bar: JsonObject {
+                property string center: "media"      // media (reproducción y hora) | clock (solo hora)
+                property string dateLang: "zh"       // zh | es
+                property bool showTemp: true
+                property bool showTray: true
+            }
+
+            // ---------- Pantalla y audio (hito 5) ----------
+            property JsonObject screen: JsonObject {
+                property int lockAfter: 0            // minutos de inactividad; 0 = nunca
+                property int suspendAfter: 0         // minutos; 0 = nunca
+                property bool nightAuto: false       // luz nocturna al atardecer (wlsunset con ubicación)
+            }
+
+            // ---------- Fondo (hito 5) ----------
+            property JsonObject wallpaper: JsonObject {
+                property string dir: Quickshell.env("HOME") + "/Pictures/wallpapers"
+                // Script que aplica el fondo (el del rice: awww + matugen del rice).
+                property string setCommand: Quickshell.env("HOME") + "/.config/hypr/scripts/wallpaper.sh"
+                property string auto: "no"           // no | hour | day
+            }
+
+            // ---------- Avanzado (hito 5) ----------
+            property JsonObject advanced: JsonObject {
+                property string animations: "full"   // full | reduced | none
+            }
+
+            // ---------- Almacenamiento (hito 5) ----------
+            property JsonObject storage: JsonObject {
+                // Dónde buscar modelos de IA (además de Ollama por su API).
+                property string hfHub: Quickshell.env("HOME") + "/.cache/huggingface/hub"
             }
 
             // ---------- Dashboard (hito 4) ----------

@@ -38,9 +38,12 @@ Singleton {
         }
     }
 
+    // Ajustes > Pantalla y audio > Luz nocturna "al atardecer": wlsunset con la
+    // ubicación de casa calcula el atardecer y cambia solo (siempre corriendo).
+    readonly property bool auto: Config.screen.nightAuto
     Process {
-        running: root.nightLight
-        command: ["wlsunset", "-t", String(root.nightTemp), "-T", String(root.nightTemp + 1)]
+        running: root.nightLight || root.auto
+        command: root.auto ? ["wlsunset", "-t", String(root.nightTemp), "-l", String(Config.weather.latitude), "-L", String(Config.weather.longitude)] : ["wlsunset", "-t", String(root.nightTemp), "-T", String(root.nightTemp + 1)]
         onExited: code => {
             // Si wlsunset falla (p. ej. otro programa controla la gama), apagar el interruptor.
             if (root.nightLight && code !== 0) {

@@ -48,6 +48,23 @@ Singleton {
             source.audio.muted = !source.audio.muted;
     }
 
+    // ---------- dispositivos (Ajustes > Pantalla y audio) ----------
+    // Nodos de audio "de hardware": ni flujos de apps (isStream) ni sin audio.
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
+    readonly property var sources: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
+    function label(n): string {
+        return n ? (n.nickname || n.description || n.name) : "—";
+    }
+    // Pasa al siguiente dispositivo de la lista (como los botones del mockup).
+    function nextSink() {
+        if (sinks.length > 1)
+            Pipewire.preferredDefaultAudioSink = sinks[(sinks.indexOf(sink) + 1) % sinks.length];
+    }
+    function nextSource() {
+        if (sources.length > 1)
+            Pipewire.preferredDefaultAudioSource = sources[(sources.indexOf(source) + 1) % sources.length];
+    }
+
     PwObjectTracker {
         objects: [root.sink, root.source]
     }

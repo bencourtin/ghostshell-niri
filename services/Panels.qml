@@ -23,12 +23,14 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var names: ["control", "power", "dash", "side:info", "side:apps", "side:clima"]
+    readonly property var names: ["control", "power", "dash", "side:info", "side:apps", "side:clima", "settings"]
     // Lado del panel abierto: "right" (tarjetas), "side" (panel lateral) o "dash".
-    readonly property string kind: current.startsWith("side:") ? "side" : (current === "dash" ? "dash" : (current ? "right" : ""))
+    readonly property string kind: current.startsWith("side:") ? "side" : (current === "dash" || current === "settings" ? current : (current ? "right" : ""))
     readonly property string sideTab: current.startsWith("side:") ? current.slice(5) : ""
     property string current: ""
     property string output: ""
+    // Sección abierta en Ajustes (se recuerda entre aperturas).
+    property string settingsSection: "home"
 
     function toggle(name: string, out: string) {
         if (current === name) {
@@ -57,6 +59,19 @@ Singleton {
         }
         function close(): string {
             root.close();
+            return "ok";
+        }
+    }
+
+    // qs ipc -p ~/proyectos/niri-shell call settings open theme
+    IpcHandler {
+        target: "settings"
+        function open(section: string): string {
+            const ok = ["home", "general", "wall", "theme", "store", "bar", "ai", "screen", "adv"];
+            if (ok.indexOf(section) < 0)
+                return "sección desconocida: " + ok.join(", ");
+            root.settingsSection = section;
+            root.open("settings", "");
             return "ok";
         }
     }

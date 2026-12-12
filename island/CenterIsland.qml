@@ -68,7 +68,7 @@ Item {
         onClicked: {
             switch (root.state_) {
             case "idle":
-                IslandState.openDash(Media.active ? "media" : "sum");
+                IslandState.openDash(IslandState.showsMedia ? "media" : "sum");
                 break;
             case "notif":
                 if (IslandState.payload)
@@ -110,7 +110,7 @@ Item {
                 case "serial":
                     return serialComp;
                 default:
-                    return Media.active ? playingComp : clockComp;
+                    return IslandState.showsMedia ? playingComp : clockComp;
                 }
             }
             onLoaded: enter.restart()

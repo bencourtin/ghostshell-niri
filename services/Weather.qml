@@ -94,8 +94,11 @@ Singleton {
     }
 
     function fetchCity(idx: int, lat: real, lon: real, name: string) {
+        // Ajustes > General > Unidades: imperiales = °F y mph.
+        const imp = Config.general.units === "imperial";
         const q = `latitude=${lat}&longitude=${lon}&timezone=auto`;
-        const fc = "https://api.open-meteo.com/v1/forecast?" + q + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max" + "&forecast_days=7";
+        const u = imp ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "";
+        const fc = "https://api.open-meteo.com/v1/forecast?" + q + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max" + "&forecast_days=7" + u;
         const aq = "https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&hourly=us_aqi&forecast_days=6";
 
         get(fc, f => {
@@ -188,6 +191,7 @@ Singleton {
     }
 
     // Si cambian las coordenadas en la config, volver a pedir.
-    readonly property string _key: [Config.weather.latitude, Config.weather.longitude, Config.weather.latitude2, Config.weather.longitude2].join(",")
+    readonly property string _key: [Config.weather.latitude, Config.weather.longitude, Config.weather.latitude2, Config.weather.longitude2, Config.general.units].join(",")
+    readonly property string windUnit: Config.general.units === "imperial" ? "mph" : "km/h"
     on_KeyChanged: Qt.callLater(refresh)
 }

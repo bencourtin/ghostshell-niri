@@ -46,7 +46,7 @@ Flickable {
                 low: null,
                 hour: w.hours.map(h => h.wind),
                 u: "",
-                lowLabel: "km/h"
+                lowLabel: Weather.windUnit
             };
         return {
             top: w.days.map(d => d.max),
