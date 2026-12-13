@@ -105,6 +105,8 @@ Singleton {
                 property string scheme: "tonal-spot"
                 // -1 (mínimo) .. 0 (estándar) .. 1 (máximo).
                 property real contrast: 0
+                // "Aplicar tema a": plantillas opcionales de matugen.
+                property bool applyObsidian: true
             }
 
             // ---------- Vidrio de las islas ----------

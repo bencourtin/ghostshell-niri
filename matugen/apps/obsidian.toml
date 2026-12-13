@@ -1,0 +1,11 @@
+# Plantilla opcional de Obsidian: scripts/theme.sh la corre solo si su
+# interruptor de Ajustes > Tema > "Aplicar tema a" está encendido.
+#
+# Un bloque por bóveda. El CSS trae claro y oscuro, así la app usa el modo que
+# tenga puesto. input_path es relativo a ESTE archivo.
+
+[config]
+
+[templates.obsidian-notas]
+input_path  = '../templates/obsidian.css'
+output_path = '~/Notas/obsidian-git-notes/.obsidian/snippets/matugen-shell.css'

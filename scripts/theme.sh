@@ -21,6 +21,7 @@ contrast=0
 source=wallpaper
 wallpaper="$HOME/.config/niri/current_wallpaper"
 color='#5ee6d0'
+apps=()   # plantillas opcionales (--apps obsidian), ver matugen/apps/
 
 die() { echo "theme.sh: $*" >&2; exit 2; }
 
@@ -34,6 +35,7 @@ while (($#)); do
         --source)    source="$2" ;;
         --wallpaper) wallpaper="$2" ;;
         --color)     color="$2" ;;
+        --apps)      IFS=, read -ra apps <<<"$2" ;;
         *) die "opción desconocida: $1" ;;
     esac
     shift 2
@@ -49,6 +51,10 @@ esac
 [[ $contrast =~ ^-?(0|1|0?\.[0-9]+|1\.0+)$ ]] || die "contraste inválido: $contrast (-1..1)"
 [[ $source == wallpaper || $source == color ]] || die "origen inválido: $source (wallpaper|color)"
 
+for app in "${apps[@]}"; do
+    [[ $app =~ ^[a-z]+$ && -f $here/matugen/apps/$app.toml ]] || die "app desconocida: $app"
+done
+
 mkdir -p "$HOME/.local/state/niri-shell"
 
 # Metadatos que la plantilla copia a colors.json (para que el shell sepa
@@ -56,16 +62,24 @@ mkdir -p "$HOME/.local/state/niri-shell"
 meta=$(printf '{"meta":{"scheme":"%s","contrast":"%s","source":"%s"}}' \
     "$scheme" "$contrast" "$source")
 
-args=(-c "$here/matugen/config.toml"
-      -m "$mode" -t "scheme-$scheme" --contrast "$contrast"
+args=(-m "$mode" -t "scheme-$scheme" --contrast "$contrast"
       --import-json-string "$meta")
 
 if [[ $source == wallpaper ]]; then
     [[ -e $wallpaper ]] || die "no existe el wallpaper: $wallpaper"
     # --source-color-index 0: si la imagen tiene varios colores candidatos,
     # matugen preguntaría cuál usar y se quedaría esperando. Así nunca pregunta.
-    exec matugen image "$wallpaper" --source-color-index 0 "${args[@]}"
+    from=(image "$wallpaper" --source-color-index 0)
 else
     [[ $color =~ ^#[0-9a-fA-F]{6}$ ]] || die "color inválido: $color (#rrggbb)"
-    exec matugen color hex "$color" "${args[@]}"
+    from=(color hex "$color")
 fi
+
+# Primero los colores del shell; si fallan, se corta aquí.
+matugen "${from[@]}" -c "$here/matugen/config.toml" "${args[@]}"
+
+# Luego cada app encendida. Que una falle no deja al shell sin recargar.
+for app in "${apps[@]}"; do
+    matugen "${from[@]}" -c "$here/matugen/apps/$app.toml" "${args[@]}" ||
+        echo "theme.sh: no se pudo aplicar el tema a $app" >&2
+done
