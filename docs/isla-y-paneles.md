@@ -135,3 +135,15 @@ qs ipc -p ~/proyectos/niri-shell call notifs dnd|clear|toggle|count
 - **Solo un servidor de notificaciones a la vez**: si otro tiene
   `org.freedesktop.Notifications`, Quickshell avisa y lo toma solo cuando se
   libera.
+
+## Dashboard según HANDOFF_V2 (backlog 8)
+
+- **Resumen:** reloj vertical con Santiago y 上海, con su fecha; la tarjeta del
+  clima nombra la ciudad.
+- **Rendimiento:** CPU, GPU, VRAM y RAM elegibles, historial de 60 s y los 4
+  procesos que más usan la elegida (`services/TopProcs.qml`). Solo mide con la
+  pestaña abierta.
+- **Dev:** repo (editor y terminal), servicios de `dashboard.services`
+  (detener pide un segundo clic; los del sistema piden contraseña por polkit),
+  placa conectada y Claude Code. La tarjeta de firmware está deshabilitada:
+  no hay proyecto configurado.

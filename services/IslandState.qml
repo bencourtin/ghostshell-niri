@@ -28,6 +28,7 @@ Singleton {
     id: root
 
     property string dashTab: "sum"         // sum | media | perf | dev
+    property string perfMetric: "cpu"      // cpu | gpu | vram | ram
     property bool dashOpen: false
     property string flash: ""          // notif | vol | media | serial | ""
     property var payload: null             // datos del estado temporal

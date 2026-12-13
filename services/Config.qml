@@ -194,6 +194,9 @@ Singleton {
             property JsonObject dashboard: JsonObject {
                 // Repos que muestra la pestaña Dev (git status).
                 property list<string> repos: [Quickshell.env("HOME") + "/proyectos/niri-shell", Quickshell.env("HOME") + "/cachyos-hyprland-rice"]
+                // Servicios de la pestaña Dev: "user:unidad" o "system:unidad".
+                property list<string> services: ["user:wt-netwatch", "system:docker", "system:ollama"]
+                property string editor: "code"
                 // GIF de la pestaña Media (ruta absoluta; vacío = no mostrar).
                 property string gif: ""
             }

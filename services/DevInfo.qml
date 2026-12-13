@@ -7,126 +7,130 @@ import Quickshell.Io
 
 // DevInfo: datos de la pestaña Dev del dashboard.
 //
-//   repos     [{name, path, branch, changes, ok}]  git status de Config.dashboard.repos
-//   containers [{name, status, ports}]             docker ps
+//   repos     [{name, path, ok, branch, changes, ahead, added, removed}]
+//             de Config.dashboard.repos
+//   services  [{id, unit, user, installed, active}] de Config.dashboard.services
 //   serial    ["/dev/ttyUSB0", ...] + serialInfo {dev: "modelo"}
-//   ollama    { running, models: [{name, vram (GB)}] }  API local :11434
 //
-// git/docker/ollama se consultan cada 5 s solo con la pestaña Dev abierta
-// (`watching`). Los puertos serie se revisan siempre cada 2 s (un `ls`
-// barato), porque al conectar uno la isla central lo anuncia.
+// git y systemctl se consultan cada 5 s solo con la pestaña Dev abierta
+// (`watching`). Los puertos serie se escuchan siempre (udev), porque al
+// conectar uno la isla central lo anuncia.
 
 Singleton {
     id: root
 
     property bool watching: false
     property var repos: []
-    property var containers: []
-    property bool dockerOk: true
+    property var services: []     // [{id, unit, user, installed, active}]
     property var serial: []
     property var serialInfo: ({})
-    property var ollama: ({
-            running: false,
-            models: []
-        })
 
     signal serialAdded(string dev)
 
     // ---------- git ----------
-    // Un proceso por repo; los resultados se juntan en _repoMap.
+    // --no-optional-locks: mirar no debe bloquear tus propios comandos git.
     property var _repoMap: ({})
+    function store(path: string, changes: var) {
+        const next = Object.assign({}, _repoMap);
+        next[path] = Object.assign({name: path.split("/").pop(), path, ok: false, branch: "?", changes: 0, ahead: 0, added: 0, removed: 0}, next[path], changes);
+        _repoMap = next;
+        repos = Array.from(Config.dashboard.repos).map(r => _repoMap[r]).filter(Boolean);
+    }
     Instantiator {
         id: gitInst
         model: Config.dashboard.repos
-        delegate: Process {
+        delegate: QtObject {
+            id: repo
             required property string modelData
-            command: ["git", "-C", modelData, "status", "--porcelain=v1", "--branch"]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const lines = text.split("\n").filter(l => l !== "");
-                    const head = lines[0] ?? "";
-                    // "## master...origin/master [ahead 1]" o "## No commits yet on master"
-                    const branch = (head.match(/^## (?:No commits yet on )?([^.\s]+)/) || [0, "?"])[1];
-                    const m = Object.assign({}, root._repoMap);
-                    m[modelData] = {
-                        name: modelData.split("/").pop(),
-                        path: modelData,
-                        branch,
-                        changes: Math.max(0, lines.length - 1),
-                        ok: head.startsWith("##")
-                    };
-                    root._repoMap = m;
-                    root.repos = Config.dashboard.repos.map(r => root._repoMap[r]).filter(Boolean);
+            function poll() {
+                if (!status.running)
+                    status.running = true;
+                if (!diff.running)
+                    diff.running = true;
+            }
+            property Process status: Process {
+                command: ["git", "--no-optional-locks", "-C", repo.modelData, "status", "--porcelain=v1", "--branch"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const lines = text.split("\n").filter(l => l !== "");
+                        const head = lines[0] ?? "";
+                        // "## rama...origin/rama [ahead 2]" o "## No commits yet on rama"
+                        root.store(repo.modelData, {
+                            ok: head.startsWith("##"),
+                            branch: (head.match(/^## (?:No commits yet on )?([^\s]+?)(?:\.\.\.|\s|$)/) || [0, "?"])[1],
+                            ahead: Number((head.match(/ahead (\d+)/) || [0, 0])[1]),
+                            changes: Math.max(0, lines.length - 1)
+                        });
+                    }
+                }
+            }
+            property Process diff: Process {
+                command: ["git", "--no-optional-locks", "-C", repo.modelData, "diff", "--shortstat", "HEAD"]
+                stdout: StdioCollector {
+                    onStreamFinished: root.store(repo.modelData, {
+                        added: Number((text.match(/(\d+) insertion/) || [0, 0])[1]),
+                        removed: Number((text.match(/(\d+) deletion/) || [0, 0])[1])
+                    })
                 }
             }
         }
     }
-    function pollGit() {
-        for (let i = 0; i < gitInst.count; i++) {
-            const p = gitInst.objectAt(i);
+
+    // ---------- servicios ----------
+    property var _states: ({})
+    function publishServices() {
+        services = serviceList().map(s => Object.assign(s, _states[s.id] ?? {installed: false, active: false}));
+    }
+    // Entradas válidas de la config (nombres de unidad sin caracteres raros).
+    function serviceList(): var {
+        return Array.from(Config.dashboard.services).map(id => id.match(/^(user|system):([\w@.-]+)$/)).filter(Boolean)
+            .map(m => ({id: m[0], user: m[1] === "user", unit: m[2]}));
+    }
+    function systemctl(service: var, args: var): var {
+        return ["systemctl", ...(service.user ? ["--user"] : []), ...args, service.unit];
+    }
+    function toggleService(service: var) {
+        // Las unidades del sistema piden la contraseña por el agente de polkit.
+        Quickshell.execDetached(systemctl(service, [service.active ? "stop" : "start"]));
+        refresh.restart();
+    }
+    Instantiator {
+        id: serviceInst
+        model: root.serviceList()
+        delegate: Process {
+            required property var modelData
+            command: root.systemctl(modelData, ["show", "--property=LoadState,ActiveState"])
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const next = Object.assign({}, root._states);
+                    next[modelData.id] = {installed: /LoadState=loaded/.test(text), active: /ActiveState=active/.test(text)};
+                    root._states = next;
+                    root.publishServices();
+                }
+            }
+        }
+    }
+
+    function poll() {
+        for (let i = 0; i < gitInst.count; i++)
+            gitInst.objectAt(i)?.poll();
+        for (let i = 0; i < serviceInst.count; i++) {
+            const p = serviceInst.objectAt(i);
             if (p && !p.running)
                 p.running = true;
         }
     }
-
-    // ---------- docker ----------
-    Process {
-        id: docker
-        command: ["docker", "ps", "--format", "{{.Names}}\t{{.Status}}\t{{.Ports}}"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.containers = text.split("\n").filter(l => l !== "").map(l => {
-                    const [name, status, ports] = l.split("\t");
-                    // "0.0.0.0:5432->5432/tcp, ..." -> ":5432"
-                    const port = (ports || "").match(/:(\d+)->/);
-                    return {
-                        name,
-                        status: status.startsWith("Up") ? "activo" : status,
-                        port: port ? ":" + port[1] : ""
-                    };
-                });
-            }
-        }
-        onExited: code => root.dockerOk = code === 0
+    Timer {
+        id: refresh
+        interval: 1500
+        onTriggered: root.poll()
     }
-
-    // ---------- ollama ----------
-    function pollOllama() {
-        const xhr = new XMLHttpRequest();
-        xhr.onreadystatechange = () => {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-            if (xhr.status === 200) {
-                const d = JSON.parse(xhr.responseText);
-                root.ollama = {
-                    running: true,
-                    models: (d.models || []).map(m => ({
-                                name: m.name,
-                                vram: (m.size_vram || 0) / 1e9
-                            }))
-                };
-            } else {
-                root.ollama = {
-                    running: false,
-                    models: []
-                };
-            }
-        };
-        xhr.open("GET", "http://127.0.0.1:11434/api/ps");
-        xhr.send();
-    }
-
     Timer {
         running: root.watching
         interval: 5000
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            root.pollGit();
-            if (!docker.running)
-                docker.running = true;
-            root.pollOllama();
-        }
+        onTriggered: root.poll()
     }
 
     // ---------- puertos serie ----------

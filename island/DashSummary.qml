@@ -68,7 +68,7 @@ ColumnLayout {
                         font.weight: Font.Bold
                     }
                     Text {
-                        text: wcard.w.ok ? Weather.describe(wcard.w.current.code) : "cargando…"
+                        text: wcard.w.ok ? Weather.describe(wcard.w.current.code) + "\n" + wcard.w.name : "cargando…"
                         color: Theme.muted
                         font.family: Theme.font.sans
                         font.pixelSize: 12
@@ -109,46 +109,24 @@ ColumnLayout {
         Layout.preferredHeight: 210
         spacing: 10
 
-        // Reloj vertical.
+        // Reloj vertical: Santiago y Shanghái.
         SummaryCard {
             entranceIndex: 2
-            Layout.preferredWidth: 64
+            Layout.preferredWidth: 80
             Layout.fillHeight: true
-            ColumnLayout {
+            CityClock { id: scl; zone: "America/Santiago"; now: clock.date }
+            CityClock { id: sha; zone: "Asia/Shanghai"; now: clock.date }
+            Column {
                 anchors.centerIn: parent
-                spacing: 4
+                width: parent.width
+                spacing: 8
+                CityBlock { anchors.horizontalCenter: parent.horizontalCenter; label: "Santiago"; city: scl }
                 Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatTime(clock.date, Config.general.clock24 ? "HH" : "hh")
-                    color: Theme.text
-                    font.family: Theme.font.sans
-                    font.pixelSize: 26
-                    font.weight: Font.Bold
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
                     text: "•••"
                     color: Theme.accent
                 }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatTime(clock.date, "mm")
-                    color: Theme.text
-                    font.family: Theme.font.sans
-                    font.pixelSize: 26
-                    font.weight: Font.Bold
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.topMargin: 8
-                    text: {
-                        const s = Qt.locale("es_ES").toString(clock.date, "ddd d");
-                        return s.charAt(0).toUpperCase() + s.slice(1);
-                    }
-                    color: Theme.muted
-                    font.family: Theme.font.sans
-                    font.pixelSize: 12
-                }
+                CityBlock { anchors.horizontalCenter: parent.horizontalCenter; label: "上海"; city: sha }
             }
         }
 

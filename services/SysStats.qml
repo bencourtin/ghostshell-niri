@@ -28,22 +28,46 @@ Singleton {
     property var gpu: null
     property real uptime: 0
     property real netDown: 0          // bytes/s recibidos
+    property real netUp: 0            // bytes/s enviados
+
+    // Últimos 60 s en %, para la pestaña Rendimiento (48 muestras).
+    property bool fast: false
+    property var history: ({cpu: [], gpu: [], vram: [], ram: []})
+    property double _sampled: 0
+    function record() {
+        const now = Date.now();
+        const old = now - _sampled > 10000 ? ({cpu: [], gpu: [], vram: [], ram: []}) : history;
+        _sampled = now;
+        const add = (list, v) => [...list, Math.max(0, Math.min(100, Math.round(v)))].slice(-48);
+        history = {
+            cpu: add(old.cpu, cpu),
+            gpu: add(old.gpu, gpu?.util ?? 0),
+            vram: add(old.vram, gpu ? gpu.memUsed * 100 / gpu.memTotal : 0),
+            ram: add(old.ram, ramTotal > 0 ? ramUsed * 100 / ramTotal : 0)
+        };
+    }
     property var _net: null
 
     FileView {
         id: net
         path: "/proc/net/dev"
         onLoaded: {
-            let rx = 0;
+            let rx = 0, tx = 0;
             for (const line of text().split("\n").slice(2)) {
                 const [name, rest] = line.split(":");
                 if (rest && !/^\s*(lo|docker|veth|br-|virbr)/.test(name))
-                    rx += Number(rest.trim().split(/\s+/)[0]);
+{
+                    const f = rest.trim().split(/\s+/);
+                    rx += Number(f[0]);
+                    tx += Number(f[8]);
+                }
             }
             const now = Date.now();
-            if (root._net && now > root._net.at)
+            if (root._net && now > root._net.at) {
                 root.netDown = Math.max(0, (rx - root._net.rx) * 1000 / (now - root._net.at));
-            root._net = {rx, at: now};
+                root.netUp = Math.max(0, (tx - root._net.tx) * 1000 / (now - root._net.at));
+            }
+            root._net = {rx, tx, at: now};
         }
     }
 
@@ -103,7 +127,7 @@ Singleton {
     }
     Process {
         id: smi
-        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu", "--format=csv,noheader,nounits"]
+        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw", "--format=csv,noheader,nounits"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const p = text.trim().split(",").map(x => x.trim());
@@ -113,8 +137,10 @@ Singleton {
                         util: parseInt(p[1]),
                         memUsed: parseInt(p[2]),
                         memTotal: parseInt(p[3]),
-                        temp: Math.round(parseFloat(p[4]))
+                        temp: Math.round(parseFloat(p[4])),
+                        power: Math.round(parseFloat(p[5])) || 0
                     };
+                root.record();
             }
         }
     }
@@ -132,7 +158,7 @@ Singleton {
 
     Timer {
         running: root.watchers > 0
-        interval: 2000
+        interval: root.fast ? 1250 : 2000
         repeat: true
         triggeredOnStart: true
         onTriggered: root.poll()
