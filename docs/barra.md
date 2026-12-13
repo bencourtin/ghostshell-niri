@@ -57,11 +57,13 @@ ventana para que el ancho anime en vez de recrearse.
 "Suena" = `MprisPlayer.isPlaying`. Si hay varios, gana el último que empezó.
 
 ### Bandeja
-- **Clic izquierdo** en una app: menú propio con "Mostrar ventana"
-  (`activate()`) y "Salir". "Salir" no existe en el protocolo de la bandeja:
-  se busca en el menú D-Bus de la app una entrada que empiece por
-  quit/exit/salir/cerrar/close. Si no hay, el botón queda deshabilitado.
-- **Clic derecho**: menú completo de la app (nativo de Qt).
+- **Clic izquierdo** en una app: la activa (`activate()`). Si la app solo
+  tiene menú (`onlyMenu`), abre el menú.
+- **Clic derecho**: menú completo de la app con el estilo del shell
+  (`bar/TrayMenu.qml` y `TrayMenuEntries.qml`): casillas, iconos y submenús
+  desplegables. Las entradas son las de la app, sin traducir; solo se quitan
+  las marcas de atajo (`_`). Las que cierran la app van en "warm". Se cierra con
+  un clic fuera o Esc.
 - **Clic medio**: acción secundaria.
 - Punto "warm": la app pide atención (`Status.NeedsAttention`).
 - El mando de juegos permanece atenuado hasta implementar su menú.

@@ -1,13 +1,9 @@
-// TrayMenu: menú de una app de la bandeja ("Mostrar ventana" / "Salir").
+// TrayMenu: menú completo de una app de la bandeja, con el estilo del shell.
 //
 // Es un PopupWindow anclado al ícono, con el mismo vidrio que las islas.
+// Cabecera con nombre y estado, y debajo las entradas que entrega la app
+// (TrayMenuEntries). Si no caben, se desplaza.
 // grabFocus: un clic fuera del menú (o Esc) lo cierra.
-//
-// "Salir" no existe en el protocolo de la bandeja (StatusNotifierItem): cada
-// app lo pone en su propio menú D-Bus. Lo buscamos ahí por el texto
-// ("Quit Discord", "Exit Steam", "Salir"...). Si la app no lo ofrece, el
-// botón queda deshabilitado en vez de matar el proceso a ciegas.
-// Clic derecho en el ícono abre el menú completo de la app.
 
 import QtQuick
 import QtQuick.Layouts
@@ -35,8 +31,8 @@ PopupWindow {
     visible: open && item !== null && anchorItem !== null
     grabFocus: true
     color: "transparent"
-    implicitWidth: 210
-    implicitHeight: col.implicitHeight + 12
+    implicitWidth: 264
+    implicitHeight: Math.min(720, col.implicitHeight + 12)
 
     // Desenfoque detrás del menú, con su forma redondeada.
     BackgroundEffect.blurRegion: Region {
@@ -46,17 +42,6 @@ PopupWindow {
 
     onVisibleChanged: if (!visible)
         open = false
-
-    // Entradas del menú D-Bus de la app (para encontrar "Salir").
-    QsMenuOpener {
-        id: opener
-        menu: root.item?.menu ?? null
-    }
-    readonly property var quitEntry: {
-        const entries = opener.children?.values ?? [];
-        const re = /^(quit|exit|salir)\b/i;
-        return entries.find(e => !e.isSeparator && re.test(e.text.replace(/&/g, "").trim())) ?? null;
-    }
 
     readonly property string title: item ? (item.tooltipTitle || item.title || item.id) : ""
     readonly property string status: {
@@ -74,57 +59,53 @@ PopupWindow {
         shadow: false
     }
 
-    ColumnLayout {
-        id: col
-        anchors {
-            left: parent.left
-            right: parent.right
-            top: parent.top
-            margins: 6
-        }
-        spacing: 4
+    Flickable {
+        anchors.fill: parent
+        anchors.margins: 6
+        contentHeight: col.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
 
-        // Cabecera: nombre y estado.
         ColumnLayout {
-            Layout.margins: 8
-            Layout.fillWidth: true
-            spacing: 3
-            Text {
-                Layout.fillWidth: true
-                text: root.title
-                elide: Text.ElideRight
-                color: Theme.text
-                font.family: Theme.font.sans
-                font.pixelSize: Theme.font.title
-                font.weight: Font.Bold
-            }
-            Text {
-                Layout.fillWidth: true
-                text: root.status
-                elide: Text.ElideRight
-                maximumLineCount: 2
-                wrapMode: Text.Wrap
-                color: Theme.muted
-                font.family: Theme.font.sans
-                font.pixelSize: Theme.font.small + 1
-            }
-        }
+            id: col
+            width: parent.width
+            spacing: 0
 
-        MenuButton {
-            text: "Mostrar ventana"
-            filled: true
-            onClicked: {
-                root.item.activate();
-                root.open = false;
+            // Cabecera: nombre y estado.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                Layout.topMargin: 6
+                Layout.bottomMargin: 8
+                spacing: 10
+                Text {
+                    Layout.fillWidth: true
+                    text: root.title
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font.family: Theme.font.sans
+                    font.pixelSize: Theme.font.body
+                    font.weight: Font.Bold
+                }
+                Text {
+                    Layout.maximumWidth: 130
+                    text: root.status
+                    elide: Text.ElideRight
+                    color: Theme.muted
+                    font.family: Theme.font.sans
+                    font.pixelSize: Theme.font.small
+                }
             }
-        }
-        MenuButton {
-            text: root.quitEntry ? "Salir" : "Salir (la app no lo ofrece)"
-            textColor: Theme.warm
-            available: root.quitEntry !== null
-            onClicked: {
-                root.quitEntry.triggered();
-                root.open = false;
+
+            // Se recrea al cambiar de app: los submenús empiezan plegados.
+            Loader {
+                Layout.fillWidth: true
+                active: root.visible
+                sourceComponent: TrayMenuEntries {
+                    menu: root.item?.menu ?? null
+                    onDone: root.open = false
+                }
             }
         }
     }

@@ -2,8 +2,8 @@
 //
 // Bandeja: Quickshell.Services.SystemTray hace de "host" StatusNotifierItem,
 // así que Steam, Discord, Spotify... aparecen solos.
-//   clic izquierdo -> menú propio (Mostrar ventana / Salir), como el mockup
-//   clic derecho   -> menú completo de la app
+//   clic izquierdo -> activa la app (o abre el menú si solo tiene menú)
+//   clic derecho   -> menú de la app con el estilo del shell (TrayMenu)
 //   clic medio     -> acción secundaria de la app
 // Un punto "warm" marca las apps que piden atención.
 //
@@ -19,7 +19,7 @@ import qs.components
 Island {
     id: root
 
-    // La ventana de la barra: el menú nativo de las apps se ubica relativo a ella.
+    // La ventana de la barra: los paneles se abren en su monitor.
     required property var barWindow
 
     leftPadding: 6
@@ -102,22 +102,16 @@ Island {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
                         const it = slot.modelData;
+                        const same = menu.open && menu.item === it;
+                        menu.open = false;
                         if (mouse.button === Qt.MiddleButton) {
                             it.secondaryActivate();
-                        } else if (mouse.button === Qt.RightButton) {
-                            menu.open = false;
-                            if (it.hasMenu) {
-                                const p = slot.mapToItem(null, Config.barEdge === "left" ? slot.width : 0, Config.barEdge === "top" ? slot.height : 0);
-                                it.display(root.barWindow, p.x, p.y);
-                            }
-                        } else {
-                            const same = menu.open && menu.item === it;
-                            menu.open = false;
-                            if (!same) {
-                                menu.item = it;
-                                menu.anchorItem = slot;
-                                menu.open = true;
-                            }
+                        } else if (mouse.button === Qt.LeftButton && !it.onlyMenu) {
+                            it.activate();
+                        } else if (!same && it.hasMenu) {
+                            menu.item = it;
+                            menu.anchorItem = slot;
+                            menu.open = true;
                         }
                     }
                     onWheel: wheel => slot.modelData.scroll(wheel.angleDelta.y, false)
