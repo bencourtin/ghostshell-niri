@@ -9,7 +9,7 @@ pragma Singleton
 //   Media.active   el que está sonando (si hay varios, el último que empezó);
 //                  null si ninguno suena. La isla central lo usa para decidir
 //                  entre "reproduciendo" y el reloj, igual que el mockup.
-//   Media.players  lista completa.
+//   Media.players  lista completa (sin playerctld).
 //   Media.selected el que muestra el dashboard: el elegido a mano en la
 //                  pestaña Media (selectedId) o, si no, el activo, o el primero.
 
@@ -20,19 +20,24 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    readonly property var players: Mpris.players.values
-    // id único del último reproductor que pasó a "reproduciendo".
+    // playerctld solo reexpone a otro reproductor: saldría duplicado.
+    readonly property var players: Mpris.players.values.filter(p => !isProxy(p))
+    function isProxy(p): bool {
+        return p.dbusName === "org.mpris.MediaPlayer2.playerctld";
+    }
+    // dbusName del último reproductor que pasó a "reproduciendo".
     property string lastStarted: ""
 
     readonly property MprisPlayer active: {
         const playing = players.filter(p => p.isPlaying);
         if (playing.length === 0)
             return null;
-        return playing.find(p => p.uniqueId === lastStarted) ?? playing[0];
+        // El elegido a mano manda mientras suene (como el mockup).
+        return playing.find(p => p.dbusName === selectedId) ?? playing.find(p => p.dbusName === lastStarted) ?? playing[0];
     }
 
     property string selectedId: ""
-    readonly property MprisPlayer selected: players.find(p => p.uniqueId === selectedId) ?? active ?? players[0] ?? null
+    readonly property MprisPlayer selected: players.find(p => p.dbusName === selectedId) ?? active ?? players[0] ?? null
 
     // "1:38" a partir de segundos.
     function fmt(sec: real): string {
@@ -50,8 +55,8 @@ Singleton {
             required property MprisPlayer modelData
             target: modelData
             function onIsPlayingChanged() {
-                if (modelData.isPlaying)
-                    root.lastStarted = modelData.uniqueId;
+                if (modelData.isPlaying && !root.isProxy(modelData))
+                    root.lastStarted = modelData.dbusName;
             }
         }
     }

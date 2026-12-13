@@ -4,7 +4,7 @@
 //              con los niveles reales de cava (solo corre con esta pestaña
 //              abierta y algo sonando)
 //   centro     título, artista, álbum, anterior/reproducir/siguiente,
-//              progreso, traer ventana, elegir reproductor, cerrar reproductor
+//              progreso, traer ventana, menú de reproductores, cerrar
 //   derecha    GIF opcional (Config.dashboard.gif)
 
 import QtQuick
@@ -22,6 +22,8 @@ RowLayout {
     // Algunos reproductores (Firefox) no informan la duración: sin ella no hay
     // barra de progreso real, así que se oculta en vez de inventarla.
     readonly property bool hasLength: (p?.lengthSupported ?? false) && p.length > 0
+
+    property bool menuOpen: false
 
     // Cava solo mientras esta pestaña existe y suena algo.
     Binding {
@@ -192,8 +194,9 @@ RowLayout {
                     IslandState.closeDash();
                 }
             }
-            // Selector de reproductor: cicla entre los que hay.
+            // Selector de reproductor: abre la lista hacia arriba.
             Rectangle {
+                id: chip
                 implicitWidth: 110
                 implicitHeight: Theme.size.hit
                 radius: 14
@@ -221,7 +224,7 @@ RowLayout {
                     }
                     Text {
                         visible: Media.players.length > 1
-                        text: "⇄"
+                        text: root.menuOpen ? "▾" : "▴"
                         color: Theme.muted
                         font.pixelSize: 12
                     }
@@ -232,10 +235,67 @@ RowLayout {
                     hoverEnabled: true
                     enabled: Media.players.length > 1
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        const list = Media.players;
-                        const i = list.indexOf(root.p);
-                        Media.selectedId = list[(i + 1) % list.length].uniqueId;
+                    onClicked: root.menuOpen = !root.menuOpen
+                }
+                Rectangle {
+                    visible: root.menuOpen && Media.players.length > 1
+                    width: chip.width
+                    height: entries.implicitHeight + 8
+                    y: -height - 4
+                    z: 3
+                    radius: 14
+                    color: Theme.surface2
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.overlay, 0.18)
+                    Column {
+                        id: entries
+                        x: 4
+                        y: 4
+                        width: parent.width - 8
+                        Repeater {
+                            model: root.menuOpen ? Media.players : []
+                            delegate: Rectangle {
+                                id: entry
+                                required property var modelData
+                                readonly property bool current: modelData === root.p
+                                width: entries.width
+                                height: Theme.size.hit
+                                radius: 10
+                                color: Theme.alpha(Theme.accent, current ? 0.18 : (pick.containsMouse ? 0.1 : 0))
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 8
+                                    anchors.rightMargin: 8
+                                    spacing: 8
+                                    Rectangle {
+                                        implicitWidth: 7
+                                        implicitHeight: 7
+                                        radius: 4
+                                        color: entry.modelData.isPlaying ? Theme.accent : Theme.muted
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: entry.modelData.identity
+                                        textFormat: Text.PlainText
+                                        elide: Text.ElideRight
+                                        color: Theme.text
+                                        font.family: Theme.font.sans
+                                        font.pixelSize: Theme.font.body
+                                        font.weight: Font.Medium
+                                    }
+                                }
+                                MouseArea {
+                                    id: pick
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        Media.selectedId = entry.modelData.dbusName;
+                                        root.menuOpen = false;
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
