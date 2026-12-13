@@ -19,7 +19,7 @@ mode=light
 scheme=tonal-spot
 contrast=0
 source=wallpaper
-wallpaper="$HOME/.config/hypr/current_wallpaper"
+wallpaper="$HOME/.config/niri/current_wallpaper"
 color='#5ee6d0'
 
 die() { echo "theme.sh: $*" >&2; exit 2; }

@@ -98,7 +98,7 @@ Singleton {
             property JsonObject theme: JsonObject {
                 // "wallpaper": el color sale de la imagen; "color": de seedColor.
                 property string source: "wallpaper"
-                property string wallpaper: Quickshell.env("HOME") + "/.config/hypr/current_wallpaper"
+                property string wallpaper: Quickshell.env("HOME") + "/.config/niri/current_wallpaper"
                 property string seedColor: "#5ee6d0"
                 // Claro por defecto (handoff); oscuro opcional.
                 property string mode: "light"
@@ -155,7 +155,7 @@ Singleton {
             property JsonObject wallpaper: JsonObject {
                 property string dir: Quickshell.env("HOME") + "/Pictures/wallpapers"
                 // Script que aplica el fondo (el del rice: awww + matugen del rice).
-                property string setCommand: Quickshell.env("HOME") + "/.config/hypr/scripts/wallpaper.sh"
+                property string setCommand: Quickshell.env("HOME") + "/.config/niri/scripts/wallpaper.sh"
                 property string auto: "no"           // no | hour | day
             }
 
