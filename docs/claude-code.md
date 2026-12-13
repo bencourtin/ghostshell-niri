@@ -3,7 +3,7 @@
 | Vista | Cuándo | Botones |
 |---|---|---|
 | Permiso | Claude Code va a preguntar | Ver en terminal · Rechazar · Permitir |
-| Trabajando | 3 s al enviar un mensaje; después, el punto junto a la isla | ✕ |
+| Trabajando | 3 s al enviar un mensaje; después, el punto en su isla redonda, junto a la central | ✕ |
 | Terminó | turnos de 20 s o más (no con No molestar) | Descartar · Ir a la terminal |
 | Pregunta | `AskUserQuestion` o plan: solo se responde en la terminal | igual |
 

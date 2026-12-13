@@ -127,8 +127,8 @@ PanelWindow {
         Region { item: center; radius: region.rounded ? center.radius : 0 }
         Region { item: center.hasPill ? center.updatePill : null; radius: region.rounded ? Theme.size.islandRadius : 0 }
         Region { item: center.hasPrivacy ? center.privacyPill : null; radius: region.rounded ? Theme.size.islandRadius : 0 }
-        // El punto de "Claude Code trabajando", a la izquierda de la central.
-        Region { x: ClaudeCode.working.length ? center.x - 28 : 0; y: center.y; width: ClaudeCode.working.length ? 28 : 0; height: ClaudeCode.working.length ? 44 : 0 }
+        // La isla de "Claude Code trabajando", a la izquierda de la central.
+        Region { item: center.hasDot ? center.claudePill : null; radius: region.rounded ? Theme.size.islandRadius : 0 }
     }
     mask: BarRegion {}
     BackgroundEffect.blurRegion: Theme.blurOn ? glassRegion : null

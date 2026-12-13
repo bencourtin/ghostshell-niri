@@ -107,10 +107,12 @@ Item {
     // con la barra vertical). La barra la incluye en su máscara y le reserva sitio.
     readonly property bool hasPill: Updates.pending && state_ === "idle"
     readonly property Item updatePill: pill
-    readonly property real dotSpace: ClaudeCode.working.length > 0 && !Config.verticalBar ? 28 : 0
+    readonly property bool hasDot: state_ === "idle" && ClaudeCode.working.length > 0 && !Config.verticalBar
+    readonly property Item claudePill: claude
+    readonly property real dotSpace: hasDot ? Theme.size.hit + Theme.size.gap : 0
     // El mismo sitio a cada lado, para que la isla siga centrada entre las alas.
     readonly property real sideSpace: Config.verticalBar ? 0 : Math.max(
-        hasPill ? pill.width + Theme.size.gap : 0,
+        (hasPill ? pill.width + Theme.size.gap : 0) + dotSpace,
         hasPrivacy ? privacy.width + Theme.size.gap : 0)
 
     // Puntos de privacidad, a la derecha de la isla (debajo con la barra
@@ -186,14 +188,20 @@ Item {
         }
     }
 
-    // Punto mientras Claude Code trabaja: clic = ver qué hace.
+    // Punto mientras Claude Code trabaja, en su propia isla redonda: clic = ver
+    // qué hace. La barra la incluye en su máscara, como las otras píldoras.
     Item {
+        id: claude
         z: 1
-        visible: root.state_ === "idle" && ClaudeCode.working.length > 0 && !Config.verticalBar
-        anchors.right: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 44
+        visible: root.hasDot
+        width: Theme.size.hit
+        height: Theme.size.hit
+        x: -width - Theme.size.gap
+        y: (root.height - height) / 2
+        Glass {
+            anchors.fill: parent
+            radius: height / 2
+        }
         Rectangle {
             anchors.centerIn: parent
             width: 10
