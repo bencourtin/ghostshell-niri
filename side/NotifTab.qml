@@ -21,7 +21,10 @@ ColumnLayout {
     // Grupos desplegados (por nombre de app).
     property var open: []
 
-    Component.onCompleted: Notifs.markRead()
+    Component.onCompleted: {
+        Notifs.markRead();
+        SysStats.refreshUptime();
+    }
 
     // Reloj para refrescar los "hace X min" cada minuto.
     SystemClock {
@@ -85,7 +88,9 @@ ColumnLayout {
             implicitHeight: Theme.size.hit
             implicitWidth: dndText.implicitWidth + 28
             radius: 22
-            color: Notifs.dnd ? Theme.accent : Theme.alpha(Theme.overlay, dndMa.containsMouse ? 0.14 : 0.08)
+            color: Notifs.dnd ? Theme.alpha(Theme.warm, 0.22) : Theme.alpha(Theme.overlay, dndMa.containsMouse ? 0.08 : 0)
+            border.width: 1
+            border.color: Notifs.dnd ? Theme.warm : Theme.alpha(Theme.overlay, 0.18)
             Behavior on color {
                 ColorAnimation {
                     duration: Theme.anim.fast
@@ -94,8 +99,8 @@ ColumnLayout {
             Text {
                 id: dndText
                 anchors.centerIn: parent
-                text: "No molestar: " + (Notifs.dnd ? "sí" : "no")
-                color: Notifs.dnd ? Theme.accentFg : Theme.text
+                text: "No molestar: " + (GameMode.active ? "modo juego" : (Notifs.dnd ? "sí" : "no"))
+                color: Theme.text
                 font.family: Theme.font.sans
                 font.pixelSize: Theme.font.body
                 font.weight: Font.Medium
@@ -104,7 +109,8 @@ ColumnLayout {
                 id: dndMa
                 anchors.fill: parent
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                enabled: !GameMode.active
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: Notifs.toggleDnd()
             }
         }
@@ -146,6 +152,16 @@ ColumnLayout {
         spacing: 8
         model: Notifs.groups
         boundsBehavior: Flickable.StopAtBounds
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 12
+            visible: Notifs.list.length === 0
+            text: "Sin avisos pendientes"
+            color: Theme.muted
+            font.family: Theme.font.sans
+            font.pixelSize: Theme.font.body
+        }
 
         // Animaciones al entrar/salir grupos.
         add: Transition {
@@ -296,15 +312,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    Text {
-        Layout.fillWidth: true
-        visible: Notifs.list.length === 0
-        horizontalAlignment: Text.AlignHCenter
-        text: "Sin avisos pendientes"
-        color: Theme.muted
-        font.family: Theme.font.sans
-        font.pixelSize: Theme.font.body
     }
 }

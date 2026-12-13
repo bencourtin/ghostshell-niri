@@ -15,6 +15,8 @@ Flow {
     property bool multi: false
     property var disabled: []
     property string disabledTip: ""
+    property int chipRadius: 14
+    property int chipPadding: 14    // a cada lado del texto
     signal picked(var value)
 
     spacing: 8
@@ -27,8 +29,8 @@ Flow {
             readonly property bool on: root.multi ? (root.current ?? []).indexOf(modelData[0]) >= 0 : root.current === modelData[0]
             readonly property bool ok: root.disabled.indexOf(modelData[0]) < 0
             implicitHeight: Theme.size.hit
-            implicitWidth: label.implicitWidth + 28
-            radius: 14
+            implicitWidth: label.implicitWidth + 2 * root.chipPadding
+            radius: root.chipRadius
             opacity: ok ? 1 : 0.45
             color: on ? Theme.accent : Theme.alpha(Theme.overlay, ma.containsMouse && ok ? 0.08 : 0)
             border.width: 1

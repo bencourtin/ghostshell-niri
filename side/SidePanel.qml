@@ -1,7 +1,7 @@
 // SidePanel: panel lateral izquierdo (360 px) con pestañas
 //   Avisos · Apps · Clima · Chat IA
 // Se abre desde los botones de la isla de apps; Panels.sideTab dice cuál.
-// Chat IA: Claude y ChatGPT por sus CLI (hito 6).
+// Chat IA: Claude y ChatGPT por sus CLI.
 
 import QtQuick
 import QtQuick.Layouts
@@ -12,7 +12,7 @@ ColumnLayout {
     id: root
     spacing: 8
 
-    readonly property var tabs: [["info", "Avisos", true], ["apps", "Apps", true], ["clima", "Clima", true], ["chat", "Chat IA", true]]
+    readonly property var tabs: [["info", "Avisos"], ["apps", "Apps"], ["clima", "Clima"], ["chat", "Chat IA"]]
     // Pestaña mostrada: se conserva al cerrar, para no cambiar durante la animación.
     property string tab: Panels.sideTab || "info"
     Connections {
@@ -33,12 +33,10 @@ ColumnLayout {
                 id: t
                 required property var modelData
                 readonly property bool on: root.tab === modelData[0]
-                readonly property bool ok: modelData[2]
                 Layout.fillWidth: true
                 implicitHeight: Theme.size.hit
                 radius: 22
-                color: on ? Theme.alpha(Theme.accent, 0.2) : Theme.alpha(Theme.overlay, ma.containsMouse && ok ? 0.08 : 0)
-                opacity: ok ? 1 : 0.45
+                color: on ? Theme.alpha(Theme.accent, 0.2) : Theme.alpha(Theme.overlay, ma.containsMouse ? 0.08 : 0)
                 Behavior on color {
                     ColorAnimation {
                         duration: Theme.anim.fast
@@ -56,19 +54,8 @@ ColumnLayout {
                     id: ma
                     anchors.fill: parent
                     hoverEnabled: true
-                    cursorShape: t.ok ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: if (t.ok)
-                        Panels.open("side:" + t.modelData[0], Panels.output)
-                }
-                Timer {
-                    id: d
-                    interval: 500
-                    running: ma.containsMouse && !t.ok
-                }
-                Tooltip {
-                    target: t
-                    text: "Chat IA · llega en el hito 6"
-                    shown: ma.containsMouse && !t.ok && !d.running
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Panels.open("side:" + t.modelData[0], Panels.output)
                 }
             }
         }

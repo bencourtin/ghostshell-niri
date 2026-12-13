@@ -11,7 +11,7 @@ import qs.components
 
 ColumnLayout {
     id: root
-    spacing: 12
+    spacing: 8
 
     property string category: "Todas"
     readonly property var groups: Apps.groups(input.text).filter(g => category === "Todas" || g.name === category)
@@ -67,6 +67,9 @@ ColumnLayout {
         Layout.fillWidth: true
         options: ["Todas", ...Apps.categories].map(name => [name, name])
         current: root.category
+        spacing: 4
+        chipRadius: 22
+        chipPadding: 13
         onPicked: value => root.category = value
     }
     ListView {
@@ -80,59 +83,95 @@ ColumnLayout {
             id: group
             required property var modelData
             width: ListView.view.width
-            Text {
-                text: group.modelData.name
-                color: Theme.muted
-                font.family: Theme.font.sans
-                font.bold: true
+            readonly property color tint: Apps.categoryColor(modelData.name)
+            spacing: 6
+
+            // Encabezado: punto de color, nombre, línea y cantidad.
+            RowLayout {
+                x: 4
+                width: group.width - 8
+                height: 22
+                spacing: 8
+                Rectangle {
+                    implicitWidth: 8
+                    implicitHeight: 8
+                    radius: 4
+                    color: group.tint
+                }
+                Text {
+                    text: group.modelData.name
+                    color: Theme.text
+                    font.family: Theme.font.sans
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Theme.alpha(Theme.overlay, 0.12)
+                }
+                Text {
+                    text: group.modelData.apps.length
+                    color: Theme.muted
+                    font.family: Theme.font.mono
+                    font.pixelSize: 11
+                }
             }
             Grid {
+                id: grid
                 width: parent.width
                 columns: 4
+                spacing: 8
                 Repeater {
                     model: group.modelData.apps
-                    delegate: Item {
+                    delegate: Rectangle {
                         id: cell
                         required property var modelData
-                        width: group.width / 4
-                        height: 88
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 6
-                            radius: 16
-                            color: Theme.alpha(Theme.overlay, ma.containsMouse ? 0.15 : 0.08)
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: Theme.anim.fast
-                                }
+                        width: (grid.width - 3 * grid.spacing) / 4
+                        height: 80
+                        radius: 16
+                        color: Theme.alpha(Theme.overlay, ma.containsMouse ? 0.15 : 0.07)
+                        scale: ma.pressed ? 0.94 : 1
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theme.anim.fast
                             }
-                            ColumnLayout {
-                                anchors.centerIn: parent
-                                width: parent.width - 8
-                                spacing: 6
+                        }
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            width: parent.width - 8
+                            spacing: 6
+                            // El ícono sobre una ficha del color de la categoría.
+                            Rectangle {
+                                Layout.alignment: Qt.AlignHCenter
+                                implicitWidth: 36
+                                implicitHeight: 36
+                                radius: 12
+                                color: Theme.alpha(group.tint, 0.22)
                                 IconImage {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    implicitSize: 30
+                                    anchors.centerIn: parent
+                                    implicitSize: 28
                                     source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
                                     asynchronous: true
                                 }
-                                Text {
-                                    Layout.fillWidth: true
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: cell.modelData.name
-                                    elide: Text.ElideRight
-                                    color: Theme.text
-                                    font.family: Theme.font.sans
-                                    font.pixelSize: 12
-                                }
                             }
-                            MouseArea {
-                                id: ma
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.launch(cell.modelData)
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                text: cell.modelData.name
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: Theme.text
+                                font.family: Theme.font.sans
+                                font.pixelSize: 11
                             }
+                        }
+                        MouseArea {
+                            id: ma
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.launch(cell.modelData)
                         }
                     }
                 }
@@ -141,7 +180,7 @@ ColumnLayout {
         Text {
             anchors.centerIn: parent
             visible: root.groups.length === 0
-            text: "Sin aplicaciones"
+            text: "Sin resultados"
             color: Theme.muted
             font.family: Theme.font.sans
         }

@@ -22,6 +22,12 @@ Singleton {
 
     readonly property var categories: ["Dev", "Electrónica", "Juegos", "Social", "Media", "Sistema"]
 
+    // Color de cada categoría (mockup); Dev usa el acento del tema.
+    readonly property var categoryColors: ({"Electrónica": "#0f7a63", "Juegos": "#b4552d", "Social": "#3b63c4", "Media": "#8a4fa8", "Sistema": "#6b6f75"})
+    function categoryColor(name: string): color {
+        return categoryColors[name] ?? Theme.accent;
+    }
+
     function category(entry): string {
         const overrides = Config.appCategories ?? {};
         const override = overrides[entry.id] ?? overrides[entry.id + ".desktop"];
