@@ -43,9 +43,12 @@ Singleton {
         sortField: FolderListModel.Name
     }
 
+    property string _next: ""   // pedido mientras se aplicaba otro
     function apply(path: string) {
-        if (applying)
+        if (applying) {
+            _next = path;
             return;
+        }
         applying = true;
         setter.command = [Config.wallpaper.setCommand, path];
         setter.running = true;
@@ -61,6 +64,11 @@ Singleton {
             root.applying = false;
             root.refreshCurrent();
             Theme.regenerate();
+            if (root._next !== "") {
+                const path = root._next;
+                root._next = "";
+                root.apply(path);
+            }
         }
     }
 

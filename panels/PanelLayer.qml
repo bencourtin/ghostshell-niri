@@ -93,6 +93,7 @@ PanelWindow {
     // ---------- desenfoque detrás de los paneles ----------
     BackgroundEffect.blurRegion: Region {
         Region { item: Theme.blurOn && launcher.active ? launcher : null; radius: 28 }
+        Region { item: Theme.blurOn && walls.active ? walls : null; radius: 28 }
         Region {
             item: Theme.blurOn && rightCard.opacity > 0 ? rightCard : null
             radius: rightCard.radius
@@ -100,6 +101,22 @@ PanelWindow {
         Region {
             item: Theme.blurOn && sideCard.opacity > 0 ? sideCard : null
             radius: sideCard.radius
+        }
+    }
+
+    // ---------- selector de fondos (abajo, centrado) ----------
+    Loader {
+        id: walls
+        active: win.kind === "walls"
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(900, parent.width - 32)
+        height: item ? item.implicitHeight : 0
+        y: parent.height - height - (win.bottomBar ? 12 : 24)
+        z: 1
+        sourceComponent: Component { WallPicker {} }
+        onLoaded: {
+            item.focusPicker();
+            Motion.stagger(item);
         }
     }
 

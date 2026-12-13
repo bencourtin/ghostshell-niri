@@ -21,6 +21,12 @@ ColumnLayout {
     Section {
         title: "Opciones"
         OptionRow {
+            name: "Selector rápido y Wallhaven"
+            value: "abrir"
+            tooltip: "También: > fondos en el lanzador"
+            onClicked: Panels.open("walls", Panels.output)
+        }
+        OptionRow {
             name: "Carpeta"
             value: Config.wallpaper.dir.replace(Session.user ? "/home/" + Session.user : "", "~")
             available: false

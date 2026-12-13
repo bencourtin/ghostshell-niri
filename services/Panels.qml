@@ -23,9 +23,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var names: ["games", "game", "vram", "mixer", "launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
+    readonly property var names: ["walls", "games", "game", "vram", "mixer", "launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
     // Lado del panel abierto: "right" (tarjetas), "side" (panel lateral) o "dash".
-    readonly property string kind: current.startsWith("side:") ? "side" : (islandViews.includes(current) || current === "dash" || current === "settings" || current === "launcher" ? current : (current ? "right" : ""))
+    readonly property string kind: current.startsWith("side:") ? "side" : (islandViews.includes(current) || current === "dash" || current === "settings" || current === "launcher" || current === "walls" ? current : (current ? "right" : ""))
     readonly property string sideTab: current.startsWith("side:") ? current.slice(5) : ""
     // Vistas que abren dentro de la isla central.
     readonly property var islandViews: ["mixer", "game", "vram"]

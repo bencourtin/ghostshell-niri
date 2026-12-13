@@ -19,6 +19,7 @@ Singleton {
         {name: "bloquear", target: "lock"},
         {name: "ajustes", target: "settings"},
         {name: "avisos", target: "side:info"},
+        {name: "fondos", target: "walls"},
         {name: "modo juego", target: "game"},
         {name: "perfil normal", target: "profile:normal"},
         {name: "perfil programar", target: "profile:dev"},
