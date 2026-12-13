@@ -52,14 +52,14 @@ su valor local mientras se arrastra, así no salta.
 |---|---|---|
 | Red (3) | solo muestra estado | apagar la red desde aquí te dejaría sin conexión |
 | Bluetooth (2) | enciende/apaga el adaptador | atenuado si no hay adaptador o el servicio está apagado |
-| Cafeína (1) | inhibe la inactividad (`IdleInhibitor`, protocolo idle-inhibit) | hoy no hay daemon de inactividad: no tiene efecto visible |
+| Cafeína (1) | inhibe la inactividad (`IdleInhibitor`, protocolo idle-inhibit) | el bloqueo y la suspensión por inactividad del shell la respetan |
 | Micrófono (1) | silenciar micrófono | |
 | Sonido (2) | silenciar salida | |
 | Apariencia (3) | claro ↔ oscuro (regenera con matugen) | |
-| No molestar (1) | — | atenuado hasta el hito 4 (notificaciones) |
+| No molestar (1) | silencia avisos no críticos | con el modo juego activo está forzado |
 | Luz nocturna (5) | `wlsunset -t 4000 -T 4001` | con día y noche casi iguales, el tono no depende de la hora |
 
-Cabecera: editar accesos y ajustes atenuados (hito 5); recargar shell
+Cabecera: editar accesos sin implementar; ajustes; recargar shell
 (`Quickshell.reload`); apagado abre el menú de apagado.
 
 IPC de los interruptores (para atajos):

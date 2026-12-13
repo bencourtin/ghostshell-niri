@@ -50,7 +50,7 @@ ColumnLayout {
         HeaderButton {
             icon: "pencil"
             available: false
-            tooltip: "Editar accesos · llega con Ajustes (hito 5)"
+            tooltip: "Editar accesos · todavía no implementado"
         }
         HeaderButton {
             icon: "reload"
@@ -109,7 +109,7 @@ ColumnLayout {
             on: Network.kind !== "none"
             // Solo estado: apagar la red desde aquí te dejaría sin conexión.
             clickable: false
-            tooltip: "Red: " + (Network.name || "sin conexión") + " · la gestión de redes llega con Ajustes"
+            tooltip: "Red: " + (Network.name || "sin conexión") + " · solo informa"
         }
         Tile {
             Layout.preferredWidth: root.span(2)
@@ -168,8 +168,11 @@ ColumnLayout {
             wide: false
             glyph: Notifs.dnd ? "󰂛" : "󰂚"
             name: "No molestar"
-            sub: Notifs.dnd ? "sí" : "no"
+            sub: GameMode.active ? "por el modo juego" : (Notifs.dnd ? "sí" : "no")
             on: Notifs.dnd
+            // El modo juego lo fuerza: se controla desde el menú de juego.
+            clickable: !GameMode.active
+            tooltip: "No molestar: " + sub
             onClicked: Notifs.toggleDnd()
         }
         Tile {
