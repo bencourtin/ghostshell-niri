@@ -38,6 +38,7 @@ services/Brightness.qml brillo del monitor por DDC/CI (ddcutil)
 services/Interruptions.qml qué se cortaría al reiniciar o apagar
 services/WallPickerState.qml  selector de fondos y Wallhaven
 services/FileTray.qml  bandeja de archivos
+services/Binds.qml     atajos de niri para la chuleta (con scripts/niri-binds.py)
 services/Profiles.qml  perfiles (normal, programar, electrónica, jugar)
 services/ClaudeCode.qml  Claude Code: estado y permisos (con scripts/claude-hook.py)
 services/Games.qml     juegos de Steam
@@ -59,6 +60,7 @@ services/Display.qml   escala de los monitores (niri msg output)
 services/Wallpapers.qml fondos de la carpeta y cómo aplicarlos
 scripts/hf-rm.sh       borra un modelo de Hugging Face y sus pesos exclusivos
 scripts/serial-monitor.py monitor serie (sin dependencias)
+scripts/niri-binds.py  lee los binds de la config de niri (solo lectura)
 scripts/nostdin.sh     ejecuta un comando con stdin cerrado (para codex exec)
 services/Chat.qml      chat con Claude (claude -p) y ChatGPT (codex exec) (+ IPC "chat")
 cava/config            config de cava (salida raw para el visualizador)

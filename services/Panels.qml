@@ -4,7 +4,7 @@ pragma Singleton
 // Panels: qué panel flotante está abierto (uno a la vez).
 //
 //   Panels.current   "" | "control" | "power" | "dash" | "side:info" |
-//                    "side:apps" | "side:clima"
+//                    "side:apps" | "side:clima" | "walls" | "keys" (chuleta)
 //   Panels.output    monitor donde se muestra
 //   Panels.toggle(name, output)  abrir/cerrar; si había otro abierto, lo reemplaza
 //   Panels.open(name, output)    abrir (sin alternar)
@@ -23,9 +23,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var names: ["walls", "games", "game", "vram", "mixer", "launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
+    readonly property var names: ["keys", "walls", "games", "game", "vram", "mixer", "launcher", "control", "power", "dash", "side:info", "side:apps", "side:clima", "side:chat", "settings"]
     // Lado del panel abierto: "right" (tarjetas), "side" (panel lateral) o "dash".
-    readonly property string kind: current.startsWith("side:") ? "side" : (islandViews.includes(current) || current === "dash" || current === "settings" || current === "launcher" || current === "walls" ? current : (current ? "right" : ""))
+    readonly property string kind: current.startsWith("side:") ? "side" : (islandViews.includes(current) || current === "dash" || current === "settings" || current === "launcher" || current === "walls" || current === "keys" ? current : (current ? "right" : ""))
     readonly property string sideTab: current.startsWith("side:") ? current.slice(5) : ""
     // Vistas que abren dentro de la isla central.
     readonly property var islandViews: ["mixer", "game", "vram"]

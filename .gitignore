@@ -2,3 +2,4 @@
 colors.json.out
 *.qslog
 .qmlls.ini
+__pycache__/

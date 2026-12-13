@@ -18,6 +18,7 @@ Singleton {
     readonly property var commands: [
         {name: "bloquear", target: "lock"},
         {name: "ajustes", target: "settings"},
+        {name: "atajos", target: "keys"},
         {name: "avisos", target: "side:info"},
         {name: "fondos", target: "walls"},
         {name: "modo juego", target: "game"},

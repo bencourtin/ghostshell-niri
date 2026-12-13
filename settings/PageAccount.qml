@@ -125,10 +125,8 @@ ColumnLayout {
                 OptionRow {
                     name: "Mapa de atajos"
                     value: "abrir"
-                    onClicked: {
-                        Panels.close();
-                        Niri.action("show-hotkey-overlay");
-                    }
+                    tooltip: "También: > atajos en el lanzador"
+                    onClicked: Panels.open("keys", Panels.output)
                 }
             }
         }

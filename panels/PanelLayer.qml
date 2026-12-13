@@ -94,6 +94,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         Region { item: Theme.blurOn && launcher.active ? launcher : null; radius: 28 }
         Region { item: Theme.blurOn && walls.active ? walls : null; radius: 28 }
+        Region { item: Theme.blurOn && keys.active ? keys : null; radius: 28 }
         Region {
             item: Theme.blurOn && rightCard.opacity > 0 ? rightCard : null
             radius: rightCard.radius
@@ -122,7 +123,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        visible: win.kind === "launcher"
+        visible: win.kind === "launcher" || win.kind === "keys"
         color: Qt.rgba(0.08, 0.06, 0.03, 0.38)
     }
 
@@ -146,6 +147,21 @@ PanelWindow {
                 IslandState.dashTab = tabs[(i + 1) % 4];
             else if (event.key === Qt.Key_Left)
                 IslandState.dashTab = tabs[(i + 3) % 4];
+        }
+    }
+
+    // ---------- chuleta de atajos (centrada) ----------
+    Loader {
+        id: keys
+        active: win.kind === "keys"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (parent.height - height) / 2
+        width: Math.min(980, parent.width - 32)
+        height: Math.min(item ? item.implicitHeight : 0, parent.height - 32)
+        sourceComponent: Component { KeysPanel {} }
+        onLoaded: {
+            item.focusSearch();
+            Motion.stagger(item);
         }
     }
 
