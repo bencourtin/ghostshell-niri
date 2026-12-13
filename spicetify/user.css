@@ -1,5 +1,4 @@
-/* NiriGlass: punto de partida, SIN probar contra un cliente real.
-   Verificar los selectores con las DevTools de tu version. */
+/* NiriGlass: paneles redondeados. Probado con Spotify 1.3.4 y Spicetify 2.46.4. */
 :root { --ng-radius: 24px; --ng-line: rgba(var(--spice-rgb-button), .18); }
 
 .Root__nav-bar,

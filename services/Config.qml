@@ -107,6 +107,7 @@ Singleton {
                 property real contrast: 0
                 // "Aplicar tema a": plantillas opcionales de matugen.
                 property bool applyObsidian: true
+                property bool applySpotify: false   // requiere preparar Spicetify (docs/tema.md)
             }
 
             // ---------- Vidrio de las islas ----------

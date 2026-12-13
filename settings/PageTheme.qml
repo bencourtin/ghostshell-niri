@@ -129,13 +129,14 @@ ColumnLayout {
             Layout.fillWidth: true
             options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"], ["spotify", "Spotify"], ["obsidian", "Obsidian"]]
             multi: true
-            // Quickshell va siempre; Obsidian se enciende y apaga (no instala nada).
-            current: Config.theme.applyObsidian ? ["qs", "obsidian"] : ["qs"]
-            disabled: ["niri", "term", "gtk", "qt", "ff", "spotify"]
-            disabledTips: ({spotify: "Llega con el tema de Spicetify (todavía no está instalado)"})
+            // Quickshell va siempre; Obsidian y Spotify se encienden y apagan (no instalan nada).
+            current: ["qs", Config.theme.applyObsidian ? "obsidian" : "", Config.theme.applySpotify ? "spotify" : ""]
+            disabled: ["niri", "term", "gtk", "qt", "ff"]
             onPicked: value => {
                 if (value === "obsidian")
                     Config.theme.applyObsidian = !Config.theme.applyObsidian;
+                else if (value === "spotify")
+                    Config.theme.applySpotify = !Config.theme.applySpotify;
             }
             disabledTip: "Escribiría en la configuración de otra app (p. ej. ~/.config/niri/colors.kdl): pendiente de tu aprobación"
         }

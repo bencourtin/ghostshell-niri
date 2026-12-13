@@ -15,7 +15,6 @@ Flow {
     property bool multi: false
     property var disabled: []
     property string disabledTip: ""
-    property var disabledTips: ({})   // valor -> texto propio (si no, disabledTip)
     property int chipRadius: 14
     property int chipPadding: 14    // a cada lado del texto
     signal picked(var value)
@@ -65,7 +64,7 @@ Flow {
             }
             Tooltip {
                 target: chip
-                text: root.disabledTips[chip.modelData[0]] ?? root.disabledTip
+                text: root.disabledTip
                 shown: ma.containsMouse && !chip.ok && !d.running
             }
         }

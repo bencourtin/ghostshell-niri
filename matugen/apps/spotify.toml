@@ -1,0 +1,11 @@
+# Plantilla opcional de Spotify (Spicetify, tema NiriGlass): scripts/theme.sh la
+# corre solo si su interruptor está encendido. Preparar el tema la primera vez es
+# aparte (docs/tema.md): aquí solo se escriben colores y se refresca.
+
+[config]
+
+[templates.spotify]
+input_path  = '../templates/spotify-color.ini'
+output_path = '~/.config/spicetify/Themes/NiriGlass/color.ini'
+# -n: no reiniciar el cliente.
+post_hook   = 'spicetify -n refresh >/dev/null 2>&1 || true'

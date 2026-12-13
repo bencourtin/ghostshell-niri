@@ -116,4 +116,23 @@ se aplican sin reiniciar. El archivo está en el `.gitignore` de la bóveda.
 
 El interruptor **Obsidian** de Ajustes → Tema → "Aplicar tema a" decide si se
 genera. Apagarlo no borra el fragmento: se queda con los últimos colores hasta
-que lo desactives en Obsidian. El de **Spotify** sigue deshabilitado.
+que lo desactives en Obsidian. El de **Spotify** funciona igual (apagado por defecto).
+
+## Spotify (Spicetify, tema NiriGlass)
+
+Preparación, una sola vez (parchea los archivos del cliente):
+
+```sh
+mkdir -p ~/.config/spicetify/Themes/NiriGlass
+cp spicetify/user.css ~/.config/spicetify/Themes/NiriGlass/
+scripts/theme.sh --apps spotify          # genera color.ini
+spicetify config current_theme NiriGlass color_scheme matugen
+spicetify backup apply
+```
+
+Después, el interruptor **Spotify** regenera `color.ini` y corre
+`spicetify -n refresh`; un cliente abierto toma los colores al reiniciarlo.
+
+- Volver al cliente original: `spicetify restore`.
+- Tras una actualización de Spotify: `spicetify restore backup apply`.
+- El matugen del rice sigue escribiendo colores para `Hazy`, que ya no se usan.
