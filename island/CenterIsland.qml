@@ -23,8 +23,9 @@ Item {
     id: root
 
     property string output
-    readonly property bool mixerOpen: Panels.current === "mixer" && (!Panels.output || Panels.output === output)
-    readonly property string state_: mixerOpen ? "mixer" : IslandState.state
+    // Mezclador, modo juego y VRAM: se abren en la isla de este monitor.
+    readonly property bool viewOpen: Panels.islandViews.includes(Panels.current) && (!Panels.output || Panels.output === output)
+    readonly property string state_: viewOpen ? Panels.current : IslandState.state
     readonly property var size: IslandState.sizes[state_]
 
     implicitWidth: size[0]
@@ -65,7 +66,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.mixerOpen && root.state_ !== "dash" && root.state_ !== "vol"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -108,6 +109,10 @@ Item {
                     return notifComp;
                 case "mixer":
                     return mixerComp;
+                case "game":
+                    return gameComp;
+                case "vram":
+                    return vramComp;
                 case "vol":
                     return volComp;
                 case "media":
@@ -173,6 +178,8 @@ Item {
         NotifView {}
     }
     Component { id: mixerComp; MixerView {} }
+    Component { id: gameComp; GameView {} }
+    Component { id: vramComp; VramView {} }
     Component {
         id: volComp
         VolumeView {}

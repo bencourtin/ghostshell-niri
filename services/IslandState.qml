@@ -39,6 +39,8 @@ Singleton {
             dash: [560, 400, 26],
             notif: [380, 110, 28],
             mixer: [420, 328, 28],
+            game: [380, 200, 28],
+            vram: [380, 226, 28],
             vol: [300, 44, 22],
             media: [420, 110, 30],
             serial: [360, 120, 26]
@@ -95,7 +97,7 @@ Singleton {
     }
     function next() {
         const pending = queue.filter(canShow);
-        const waiting = Panels.current === "mixer";
+        const waiting = Panels.islandViews.includes(Panels.current);
         queue = waiting ? pending : pending.slice(1);
         flash = "";
         payload = null;
@@ -124,7 +126,7 @@ Singleton {
             if (Panels.current !== "dash" && root.dashOpen)
                 root.dashOpen = false;
             // Abierto desde otro lado (p. ej. IPC "panels toggle dash").
-            if (Panels.current === "mixer" && root.flash === "notif") {
+            if (Panels.islandViews.includes(Panels.current) && root.flash === "notif") {
                 timer.stop();
                 root.queue = [root.payload, ...root.queue];
                 root.flash = "";
@@ -135,7 +137,7 @@ Singleton {
                 root.payload = null;
                 root.flash = "";
                 root.dashOpen = true;
-            } else if (Panels.current !== "mixer" && root.queue.length && root.flash !== "notif") {
+            } else if (!Panels.islandViews.includes(Panels.current) && root.queue.length && root.flash !== "notif") {
                 root.dismiss();
             }
         }
@@ -149,7 +151,7 @@ Singleton {
         function onIncoming(n) {
             if (root.dashOpen)
                 return;
-            if (Panels.current === "mixer" || (root.flash === "notif" && root.payload !== n)) {
+            if (Panels.islandViews.includes(Panels.current) || (root.flash === "notif" && root.payload !== n)) {
                 if (!root.queue.includes(n)) root.queue = root.queue.concat([n]);
                 return;
             }
@@ -168,11 +170,11 @@ Singleton {
     Connections {
         target: Audio
         function onPercentChanged() {
-            if (root._armed && Panels.current !== "mixer")
+            if (root._armed && !Panels.islandViews.includes(Panels.current))
                 root.show("vol", null);
         }
         function onMutedChanged() {
-            if (root._armed && Panels.current !== "mixer")
+            if (root._armed && !Panels.islandViews.includes(Panels.current))
                 root.show("vol", null);
         }
     }

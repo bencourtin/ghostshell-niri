@@ -40,7 +40,7 @@ PopupWindow {
 
     // Desenfoque detrás del menú, con su forma redondeada.
     BackgroundEffect.blurRegion: Region {
-        item: Config.glass.blur > 0 ? card : null
+        item: Theme.blurOn ? card : null
         radius: 18
     }
 

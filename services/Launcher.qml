@@ -8,6 +8,7 @@ Singleton {
         {name: "bloquear", target: "lock"},
         {name: "ajustes", target: "settings"},
         {name: "avisos", target: "side:info"},
+        {name: "modo juego", target: "game"},
         {name: "energía", target: "power"}
     ]
 

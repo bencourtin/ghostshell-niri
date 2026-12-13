@@ -36,6 +36,9 @@ services/Network.qml   estado de red (NetworkManager)
 services/Sensors.qml   temperatura de la CPU
 services/Brightness.qml brillo del monitor por DDC/CI (ddcutil)
 services/Interruptions.qml qué se cortaría al reiniciar o apagar
+services/Games.qml     juegos de Steam
+services/GameMode.qml  modo juego (+ IPC "game")
+services/Vram.qml      VRAM y modelos de Ollama
 services/Toggles.qml   cafeína y luz nocturna (wlsunset)
 services/Panels.qml    qué panel está abierto (+ IPC "panels")
 services/IslandState.qml estado de la isla dinámica (+ IPC "island")
@@ -86,6 +89,8 @@ docs/                  notas de diseño y del pipeline
 5. ✅ Notificaciones
 6. ✅ Volumen (mezclador por app)
 7. ✅ Menú de apagado
+
+Backlog hecho: menú de juegos ([docs/juegos.md](docs/juegos.md)).
 
 Los hitos anteriores (tags `m1`–`m6`, de `HANDOFF.md`) cubren además centro de
 control, dashboard, clima, Ajustes y chat IA. Notas de diseño:

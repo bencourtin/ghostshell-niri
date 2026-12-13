@@ -44,6 +44,7 @@ Singleton {
     readonly property alias storage: adapter.storage
     property alias appCategories: adapter.appCategories
     readonly property alias ai: adapter.ai
+    readonly property alias games: adapter.games
 
     readonly property string barEdge: ["top", "bottom", "left", "right"].includes(bar.edge) ? bar.edge : "top"
     readonly property bool verticalBar: barEdge === "left" || barEdge === "right"
@@ -167,6 +168,11 @@ Singleton {
             property JsonObject storage: JsonObject {
                 // Dónde buscar modelos de IA (además de Ollama por su API).
                 property string hfHub: Quickshell.env("HOME") + "/.cache/huggingface/hub"
+            }
+
+            // ---------- Juegos ----------
+            property JsonObject games: JsonObject {
+                property string pinned: "236390"    // appid que va primero (War Thunder)
             }
 
             // ---------- Chat IA (hito 6) ----------

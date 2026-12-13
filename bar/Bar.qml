@@ -127,7 +127,7 @@ PanelWindow {
         Region { item: center; radius: region.rounded ? center.radius : 0 }
     }
     mask: BarRegion {}
-    BackgroundEffect.blurRegion: Config.glass.blur > 0 ? glassRegion : null
+    BackgroundEffect.blurRegion: Theme.blurOn ? glassRegion : null
     BarRegion { id: glassRegion; rounded: true }
 
     IdleInhibitor { window: bar; enabled: Toggles.caffeine }

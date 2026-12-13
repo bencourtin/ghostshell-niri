@@ -24,8 +24,8 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    readonly property bool dnd: Config.general.doNotDisturb
-    function toggleDnd() { Config.general.doNotDisturb = !dnd; }
+    readonly property bool dnd: Config.general.doNotDisturb || GameMode.active
+    function toggleDnd() { Config.general.doNotDisturb = !Config.general.doNotDisturb; }
 
     property var arrivals: ({})
     readonly property int unread: list.filter(n => arrivals[n.id]?.unread).length

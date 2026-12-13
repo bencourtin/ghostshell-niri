@@ -25,6 +25,8 @@ ShellRoot {
     readonly property var _theme: Theme
     // Igual con Idle: bloqueo/suspensión por inactividad (Ajustes > Pantalla y audio).
     readonly property var _idle: Idle
+    // Registra su IPC desde el arranque.
+    readonly property var _game: GameMode
 
     // Una barra por pantalla; Variants crea y destruye al conectar monitores.
     Variants {

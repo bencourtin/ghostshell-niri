@@ -71,9 +71,10 @@ PanelWindow {
     function atStart(name: string): bool {
         return Config.barOrder.indexOf(name) < Config.barOrder.indexOf("center");
     }
-    readonly property var expandedSize: kind === "mixer" ? IslandState.sizes.mixer : IslandState.sizes.dash
+    readonly property bool islandView: Panels.islandViews.includes(kind)
+    readonly property var expandedSize: islandView ? IslandState.sizes[kind] : IslandState.sizes.dash
     readonly property real holeH: expandedSize[1] - Theme.size.bar
-    mask: kind === "dash" || kind === "mixer" ? dashMask : null
+    mask: kind === "dash" || islandView ? dashMask : null
     Region {
         id: dashMask
         x: 0
@@ -91,13 +92,13 @@ PanelWindow {
 
     // ---------- desenfoque detrás de los paneles ----------
     BackgroundEffect.blurRegion: Region {
-        Region { item: Config.glass.blur > 0 && launcher.active ? launcher : null; radius: 28 }
+        Region { item: Theme.blurOn && launcher.active ? launcher : null; radius: 28 }
         Region {
-            item: Config.glass.blur > 0 && rightCard.opacity > 0 ? rightCard : null
+            item: Theme.blurOn && rightCard.opacity > 0 ? rightCard : null
             radius: rightCard.radius
         }
         Region {
-            item: Config.glass.blur > 0 && sideCard.opacity > 0 ? sideCard : null
+            item: Theme.blurOn && sideCard.opacity > 0 ? sideCard : null
             radius: sideCard.radius
         }
     }
@@ -160,11 +161,14 @@ PanelWindow {
 
         readonly property bool on: win.kind === "right"
         readonly property bool isPower: win.rightPanel === "power"
+        readonly property bool isGames: win.rightPanel === "games"
+        // El menú de juego cae bajo la bandeja, no bajo la isla de sistema.
+        readonly property real inset: isGames && !Config.verticalBar && win.atStart("system") === win.atStart("tray") ? 102 : 0
         radius: 24
         // Mockup: right 16, top 68 = 8 px bajo la barra.
-        width: isPower ? 300 : 340
-        height: rightContent.implicitHeight + (isPower ? 24 : 28)
-        x: (Config.verticalBar ? !win.rightBar : win.atStart("system")) ? Theme.size.margin : win.width - width - Theme.size.margin
+        width: isPower || isGames ? 300 : 340
+        height: rightContent.implicitHeight + (isPower ? 24 : (isGames ? 20 : 28))
+        x: (Config.verticalBar ? !win.rightBar : win.atStart(isGames ? "tray" : "system")) ? Theme.size.margin + inset : win.width - width - Theme.size.margin - inset
         y: (Config.verticalBar ? !win.atStart("system") : win.bottomBar) ? win.height - height - 8 - offsetY : 8 + offsetY
 
         // Entrada del mockup (.in): opacidad, 4 px y 97 %.
@@ -218,9 +222,9 @@ PanelWindow {
 
         Loader {
             id: rightContent
-            x: rightCard.isPower ? 12 : 14
-            y: rightCard.isPower ? 12 : 14
-            sourceComponent: win.rightPanel === "power" ? powerComp : (win.rightPanel === "control" ? controlComp : null)
+            x: rightCard.isPower ? 12 : (rightCard.isGames ? 10 : 14)
+            y: rightCard.isPower ? 12 : (rightCard.isGames ? 10 : 14)
+            sourceComponent: ({power: powerComp, control: controlComp, games: gamesComp})[win.rightPanel] ?? null
         }
     }
 
@@ -337,6 +341,10 @@ PanelWindow {
     Component {
         id: controlComp
         ControlCenter {}
+    }
+    Component {
+        id: gamesComp
+        GameMenu {}
     }
     Component {
         id: powerComp

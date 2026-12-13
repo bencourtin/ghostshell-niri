@@ -144,9 +144,10 @@ Island {
     }
 
     BarButton {
-        available: false
         visualSize: 30
-        tooltip: "Menú de juegos pendiente"
+        tooltip: GameMode.active ? "Juego y VRAM · modo juego activo" : "Juego y VRAM"
+        background: GameMode.active ? Theme.alpha(Theme.accent, 0.4) : Theme.alpha(Theme.overlay, hovered || Panels.current === "games" ? 0.14 : 0)
+        onClicked: Panels.toggle("games", root.barWindow.screen.name)
         Icon { anchors.centerIn: parent; name: "gamepad" }
     }
 

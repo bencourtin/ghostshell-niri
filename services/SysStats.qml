@@ -27,6 +27,25 @@ Singleton {
     property real disk: 0
     property var gpu: null
     property real uptime: 0
+    property real netDown: 0          // bytes/s recibidos
+    property var _net: null
+
+    FileView {
+        id: net
+        path: "/proc/net/dev"
+        onLoaded: {
+            let rx = 0;
+            for (const line of text().split("\n").slice(2)) {
+                const [name, rest] = line.split(":");
+                if (rest && !/^\s*(lo|docker|veth|br-|virbr)/.test(name))
+                    rx += Number(rest.trim().split(/\s+/)[0]);
+            }
+            const now = Date.now();
+            if (root._net && now > root._net.at)
+                root.netDown = Math.max(0, (rx - root._net.rx) * 1000 / (now - root._net.at));
+            root._net = {rx, at: now};
+        }
+    }
 
     function upText(): string {
         const m = Math.floor(uptime / 60);
@@ -104,6 +123,7 @@ Singleton {
         stat.reload();
         mem.reload();
         up.reload();
+        net.reload();
         if (!df.running)
             df.running = true;
         if (!smi.running)
