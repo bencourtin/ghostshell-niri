@@ -17,6 +17,7 @@ Singleton {
 
     readonly property var commands: [
         {name: "bloquear", target: "lock"},
+        {name: "actualizaciones", target: "updates"},
         {name: "ajustes", target: "settings"},
         {name: "atajos", target: "keys"},
         {name: "avisos", target: "side:info"},

@@ -106,6 +106,48 @@ Item {
         }
     }
 
+    // Píldora de actualizaciones pendientes, a la izquierda de la isla (encima
+    // con la barra vertical). La barra la incluye en su máscara y le reserva sitio.
+    readonly property bool hasPill: Updates.pending && state_ === "idle"
+    readonly property Item updatePill: pill
+    readonly property real dotSpace: ClaudeCode.working.length > 0 && !Config.verticalBar ? 28 : 0
+    readonly property real sideSpace: hasPill && !Config.verticalBar ? pill.width + Theme.size.gap : 0
+    Item {
+        id: pill
+        visible: root.hasPill
+        width: Config.verticalBar ? Theme.size.bar : caption.implicitWidth + 36
+        height: Theme.size.hit
+        x: Config.verticalBar ? (root.width - width) / 2 : -width - Theme.size.gap - root.dotSpace
+        y: Config.verticalBar ? -height - 8 : (root.height - height) / 2
+        Glass {
+            anchors.fill: parent
+            radius: height / 2
+        }
+        Rectangle {
+            x: Config.verticalBar ? (parent.width - width - caption.implicitWidth - 5) / 2 : 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8
+            height: 8
+            radius: 4
+            color: Theme.warm
+        }
+        Text {
+            id: caption
+            x: Config.verticalBar ? (parent.width - implicitWidth + 13) / 2 : 26
+            anchors.verticalCenter: parent.verticalCenter
+            text: Updates.count
+            color: Theme.text
+            font.family: Theme.font.mono
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Panels.open("updates", root.output)
+        }
+    }
+
     // Punto mientras Claude Code trabaja: clic = ver qué hace.
     Item {
         z: 1
@@ -152,6 +194,8 @@ Item {
                     return gameComp;
                 case "vram":
                     return vramComp;
+                case "updates":
+                    return updatesComp;
                 case "vol":
                     return volComp;
                 case "media":
@@ -225,6 +269,7 @@ Item {
     Component { id: ccComp; ClaudeView {} }
     Component { id: filesComp; FilesView { output: root.output } }
     Component { id: vramComp; VramView {} }
+    Component { id: updatesComp; UpdatesView {} }
     Component {
         id: volComp
         VolumeView {}

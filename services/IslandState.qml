@@ -47,6 +47,7 @@ Singleton {
             mixer: [420, 328, 28],
             game: [380, 200, 28],
             vram: [380, 226, 28],
+            updates: [400, Updates.viewHeight, 28],
             vol: [300, 44, 22],
             media: [420, 110, 30],
             serial: [360, 120, 26],

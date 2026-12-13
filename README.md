@@ -39,6 +39,7 @@ services/Interruptions.qml qué se cortaría al reiniciar o apagar
 services/WallPickerState.qml  selector de fondos y Wallhaven
 services/FileTray.qml  bandeja de archivos
 services/Binds.qml     atajos de niri para la chuleta (con scripts/niri-binds.py)
+services/Updates.qml   actualizaciones pendientes (checkupdates y paru)
 services/Profiles.qml  perfiles (normal, programar, electrónica, jugar)
 services/ClaudeCode.qml  Claude Code: estado y permisos (con scripts/claude-hook.py)
 services/Games.qml     juegos de Steam

@@ -43,7 +43,7 @@ PanelWindow {
             return pos;
         }
         readonly property real extent: Math.max(0, offset(names.length) - Theme.size.gap)
-        readonly property real span: Math.min(extent, Math.max(0, (bar.length - (bar.vertical ? center.height : center.width)) / 2 - bar.margin - Theme.size.gap))
+        readonly property real span: Math.min(extent, Math.max(0, (bar.length - (bar.vertical ? center.height : center.width + 2 * center.sideSpace)) / 2 - bar.margin - Theme.size.gap))
         readonly property real along: trailing ? bar.length - bar.margin - span : bar.margin
         x: bar.vertical ? (bar.farEdge ? bar.width - width - bar.margin : bar.margin) : along
         y: bar.vertical ? along : (bar.farEdge ? bar.height - height - bar.margin : bar.margin)
@@ -125,6 +125,7 @@ PanelWindow {
         IslandRegion { name: "tray"; rounded: region.rounded }
         IslandRegion { name: "system"; rounded: region.rounded }
         Region { item: center; radius: region.rounded ? center.radius : 0 }
+        Region { item: center.hasPill ? center.updatePill : null; radius: region.rounded ? Theme.size.islandRadius : 0 }
         // El punto de "Claude Code trabajando", a la izquierda de la central.
         Region { x: ClaudeCode.working.length ? center.x - 28 : 0; y: center.y; width: ClaudeCode.working.length ? 28 : 0; height: ClaudeCode.working.length ? 44 : 0 }
     }
