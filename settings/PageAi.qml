@@ -71,6 +71,24 @@ ColumnLayout {
     }
 
     Section {
+        title: "Icono del chat"
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            ChipGroup {
+                Layout.fillWidth: true
+                options: preview.variants
+                current: preview.shown
+                onPicked: value => Config.ai.icon = value
+            }
+            AiIcon {
+                id: preview
+                variant: Config.ai.icon
+            }
+        }
+    }
+
+    Section {
         title: "Proveedores"
         Repeater {
             model: Chat.providers

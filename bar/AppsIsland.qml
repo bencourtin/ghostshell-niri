@@ -85,15 +85,26 @@ Island {
         }
     }
 
-    // Botón de IA: con el segundo acento ("warm"), como en el mockup.
+    // Botón de IA: con el segundo acento ("warm"); con el chat abierto, relleno
+    // con el acento (y la órbita gira un cuarto de vuelta).
     BarButton {
+        id: ai
+        readonly property bool open: Panels.current === "side:chat"
         tooltip: "Chat IA · " + Chat.current.name + (Chat.busy ? " · respondiendo…" : "")
-        background: Theme.alpha(Theme.warm, Panels.current === "side:chat" ? 0.34 : (hovered ? 0.28 : 0.2))
+        background: open ? Theme.accent : Theme.alpha(Theme.warm, hovered ? 0.28 : 0.18)
         onClicked: Panels.toggle("side:chat", root.output)
-        Icon {
+        AiIcon {
             anchors.centerIn: parent
-            name: "chat"
-            color: Theme.warm
+            variant: Config.ai.icon
+            color: ai.open ? Theme.accentFg : Theme.warm
+            rotation: ai.open && variant === "orbit" ? 90 : 0
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: Theme.anim.spring
+                    easing.type: Easing.OutBack
+                    easing.overshoot: 1.6
+                }
+            }
         }
     }
 }

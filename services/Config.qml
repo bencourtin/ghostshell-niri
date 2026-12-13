@@ -187,6 +187,7 @@ Singleton {
                 // Herramientas de las CLI: "off" (ninguna) | "readonly" (solo leer).
                 property string tools: "off"
                 property bool history: true          // guardar la conversación en este equipo
+                property string icon: "bubble"       // botón de IA: bubble | orbit | han | core
             }
 
             // ---------- Dashboard (hito 4) ----------
