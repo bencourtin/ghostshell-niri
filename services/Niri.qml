@@ -11,6 +11,7 @@ pragma Singleton
 //   Niri.workspaces             escritorios, ordenados por monitor e índice
 //   Niri.windows                id -> ventana (objeto tal cual lo da niri)
 //   Niri.focusedWindowId        id de la ventana con foco, o -1
+//   Niri.layoutName             distribución de teclado activa
 //   Niri.windowsOn(output)      ventanas del escritorio visible de un monitor,
 //                               en el orden del layout (columna, fila)
 //   Niri.focusWindow(id)        enfocar una ventana
@@ -32,6 +33,11 @@ Singleton {
     property int focusedWindowId: -1
     readonly property var focusedWindow: windows[focusedWindowId] ?? null
     property bool overviewOpen: false
+
+    // Distribuciones de teclado (input > xkb en la config de niri).
+    property var layoutNames: []
+    property int layoutIdx: 0
+    readonly property string layoutName: layoutNames[layoutIdx] ?? ""
 
     // ---------- consultas ----------
     // Escritorio visible (activo) de un monitor.
@@ -165,6 +171,13 @@ Singleton {
                 windows = map;
                 break;
             }
+        case "KeyboardLayoutsChanged":
+            layoutNames = d.keyboard_layouts.names;
+            layoutIdx = d.keyboard_layouts.current_idx;
+            break;
+        case "KeyboardLayoutSwitched":
+            layoutIdx = d.idx;
+            break;
         case "OverviewOpenedOrClosed":
             overviewOpen = d.is_open;
             break;

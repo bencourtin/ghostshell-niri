@@ -1,4 +1,4 @@
-// TrayIsland: isla 4 (apps en segundo plano, juegos y volumen).
+// TrayIsland: isla 4 (apps en segundo plano, juegos, teclado y volumen).
 //
 // Bandeja: Quickshell.Services.SystemTray hace de "host" StatusNotifierItem,
 // así que Steam, Discord, Spotify... aparecen solos.
@@ -147,6 +147,31 @@ Island {
         visualSize: 30
         tooltip: "Menú de juegos pendiente"
         Icon { anchors.centerIn: parent; name: "gamepad" }
+    }
+
+    // ---------- distribución de teclado ----------
+    // Clic = siguiente (igual que Mod+Espacio). Con una sola no se muestra.
+    BarButton {
+        id: layoutButton
+        // Nombres largos de xkb a etiqueta corta; otros: dos primeras letras.
+        readonly property var short_: ({"English (US)": "US", "Spanish (Latin American)": "LATAM"})
+        readonly property string code: short_[Niri.layoutName] ?? Niri.layoutName.slice(0, 2).toUpperCase()
+        visible: Niri.layoutNames.length > 1
+        visualSize: 30
+        visualWidth: Config.verticalBar ? visualSize : layoutText.implicitWidth + 14
+        background: Theme.alpha(Theme.overlay, hovered ? 0.12 : 0)
+        tooltip: "Teclado: " + Niri.layoutName + " · clic para cambiar"
+        onClicked: Niri.action("switch-layout", "next")
+        Text {
+            id: layoutText
+            anchors.centerIn: parent
+            // En barra vertical caben pocas letras.
+            text: Config.verticalBar ? layoutButton.code.slice(0, 2) : layoutButton.code
+            color: Theme.text
+            font.family: Theme.font.mono
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
     }
 
     // ---------- volumen ----------

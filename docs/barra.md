@@ -151,3 +151,10 @@ La isla central mide 400 px en reposo, con música o sin ella.
 lateral se desliza y los bloques de cada contenido entran uno tras otro (45 ms).
 Ajustes > Avanzado > Animaciones las apaga.
 
+
+## Distribución de teclado
+
+En la isla de la bandeja, junto al volumen: `US` / `LATAM` (en barra vertical,
+dos letras). Clic = siguiente, igual que Mod+Espacio. Los datos llegan por el
+event-stream de niri (`KeyboardLayoutsChanged` y `KeyboardLayoutSwitched`).
+Con una sola distribución no se muestra.
