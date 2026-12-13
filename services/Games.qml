@@ -38,7 +38,7 @@ Singleton {
         Quickshell.execDetached(["steam", "-applaunch", id]);
         starting = id;
         clear.restart();
-        GameMode.set(true);
+        GameMode.expectGame();
     }
     Timer {
         id: clear

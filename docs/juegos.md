@@ -14,8 +14,10 @@ El botón de mando de la bandeja abre el menú. Clic en un juego = lanzarlo
 
 **Modo juego:** apaga desenfoque y animaciones, silencia avisos (menos los
 críticos) y descarga los modelos de Ollama. No modifica tus ajustes guardados.
-**No se apaga solo** al cerrar el juego: el botón de mando queda resaltado
-mientras está activo. También: `> modo juego` en el lanzador y
+**Se apaga solo** unos 10 s después de cerrar el juego (se detecta por el
+proceso `reaper` de Steam). Si lo lanzas desde el menú y no llega a abrirse, se
+apaga a los 5 minutos. Activado a mano y sin juego, se queda encendido. El
+botón de mando queda resaltado mientras está activo. También: `> modo juego` en el lanzador y
 `qs ipc -p ~/proyectos/niri-shell call game toggle`.
 
 **VRAM:** `nvidia-smi pmon` por proceso; un proceso es «Juego» si su entorno
