@@ -140,6 +140,56 @@ Singleton {
         onTriggered: root.seconds++
     }
 
+    // Repetición: un búfer en RAM con los últimos 30 s de la pantalla; solo se
+    // escribe a disco al pedirlo. Apagado al iniciar el shell.
+    readonly property bool replaying: replay.running
+    readonly property int replaySeconds: 30
+    property bool replayStopping: false
+    function note(title: string, body: string) {
+        Quickshell.execDetached(["notify-send", "-a", "Captura", title, body]);
+    }
+    function toggleReplay() {
+        if (replay.running) {
+            replayStopping = true;
+            replay.signal(2); // SIGINT: termina y descarta el búfer
+            return;
+        }
+        replayStopping = false;
+        replayDir.running = true;
+    }
+    // SIGUSR1: gpu-screen-recorder guarda el búfer e imprime la ruta.
+    function saveReplay() {
+        if (replay.running)
+            replay.signal(10);
+        else
+            note("La repetición está apagada", "Actívala con Mod+F9");
+    }
+    Process {
+        id: replayDir
+        command: ["mkdir", "-p", Quickshell.env("HOME") + "/Videos/Replays"]
+        onExited: replay.running = true
+    }
+    Process {
+        id: replay
+        command: ["setpriv", "--pdeathsig", "INT", "gpu-screen-recorder",
+            "-w", "screen", "-f", "60", "-a", "default_output", "-c", "mp4",
+            "-r", String(root.replaySeconds), "-o", Quickshell.env("HOME") + "/Videos/Replays"]
+        onStarted: root.note("Repetición activada", "Mod+Shift+F1 guarda los últimos " + root.replaySeconds + " s")
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.startsWith("/"))
+                    Quickshell.execDetached(root.script.concat(["saved", line]));
+            }
+        }
+        stderr: StdioCollector { id: replayErr }
+        onExited: code => {
+            if (root.replayStopping)
+                root.note("Repetición desactivada", "");
+            else
+                root.note("La repetición falló", replayErr.text.trim().split("\n").pop().slice(0, 200));
+        }
+    }
+
     Process {
         id: which
         command: ["which", "tesseract", "gpu-screen-recorder"]
@@ -153,6 +203,14 @@ Singleton {
 
     IpcHandler {
         target: "capture"
+        function replayToggle(): string {
+            root.toggleReplay();
+            return "ok";
+        }
+        function replaySave(): string {
+            root.saveReplay();
+            return root.replaying ? "ok" : "la repetición está apagada";
+        }
         function stop(): string {
             if (!root.recording)
                 return "no se está grabando";

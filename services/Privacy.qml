@@ -41,7 +41,7 @@ Singleton {
 
     readonly property bool mic: micApps.length > 0
     readonly property bool camera: cameraApps.length > 0
-    readonly property bool screen: casts.length > 0
+    readonly property bool screen: casts.length > 0 || Capture.replaying
     readonly property bool active: mic || camera || screen
 
     // Quién recibe la transmisión: el programa enlazado al nodo que publica niri.
@@ -51,11 +51,15 @@ Singleton {
             return appName(link.target);
         return cast.kind === "WlrScreencopy" ? "captura directa (wlroots)" : "una aplicación";
     }
-    readonly property string screenApps: unique(casts.map(c => castApp(c)))
+    // La repetición graba sin pasar por niri: se añade a mano.
+    readonly property string screenApps: unique(casts.map(c => castApp(c))
+        .concat(Capture.replaying ? ["repetición (30 s)"] : []))
 
     // Cortar: niri solo puede detener las transmisiones de PipeWire.
-    readonly property bool canStopScreen: casts.some(c => c.kind === "PipeWire")
+    readonly property bool canStopScreen: Capture.replaying || casts.some(c => c.kind === "PipeWire")
     function stopScreen() {
+        if (Capture.replaying)
+            Capture.toggleReplay();
         for (const id of new Set(casts.filter(c => c.kind === "PipeWire").map(c => c.session_id)))
             Niri.action("stop-cast", "--session-id", id);
     }
