@@ -150,10 +150,10 @@ PanelWindow {
 
         readonly property bool on: win.kind === "right"
         readonly property bool isPower: win.rightPanel === "power"
-        radius: isPower ? 18 : 24
+        radius: 24
         // Mockup: right 16, top 68 = 8 px bajo la barra.
-        width: isPower ? 250 : 340
-        height: rightContent.implicitHeight + (isPower ? 12 : 28)
+        width: isPower ? 300 : 340
+        height: rightContent.implicitHeight + (isPower ? 24 : 28)
         x: (Config.verticalBar ? !win.rightBar : win.atStart("system")) ? Theme.size.margin : win.width - width - Theme.size.margin
         y: (Config.verticalBar ? !win.atStart("system") : win.bottomBar) ? win.height - height - 8 - offsetY : 8 + offsetY
 
@@ -206,8 +206,8 @@ PanelWindow {
 
         Loader {
             id: rightContent
-            x: rightCard.isPower ? 6 : 14
-            y: rightCard.isPower ? 6 : 14
+            x: rightCard.isPower ? 12 : 14
+            y: rightCard.isPower ? 12 : 14
             sourceComponent: win.rightPanel === "power" ? powerComp : (win.rightPanel === "control" ? controlComp : null)
         }
     }

@@ -34,6 +34,11 @@ Singleton {
         return h > 0 ? `${h} h ${m % 60} min` : `${m} min`;
     }
 
+    // Lectura suelta, para quien solo quiere el tiempo encendido.
+    function refreshUptime() {
+        up.reload();
+    }
+
     // CPU: guardamos el total y el ocioso anteriores.
     property var _prev: null
 

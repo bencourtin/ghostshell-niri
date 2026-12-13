@@ -35,6 +35,7 @@ services/Audio.qml     volumen de la salida por defecto (PipeWire)
 services/Network.qml   estado de red (NetworkManager)
 services/Sensors.qml   temperatura de la CPU
 services/Brightness.qml brillo del monitor por DDC/CI (ddcutil)
+services/Interruptions.qml qué se cortaría al reiniciar o apagar
 services/Toggles.qml   cafeína y luz nocturna (wlsunset)
 services/Panels.qml    qué panel está abierto (+ IPC "panels")
 services/IslandState.qml estado de la isla dinámica (+ IPC "island")
@@ -84,7 +85,7 @@ docs/                  notas de diseño y del pipeline
 4. ✅ Lanzador y categorías
 5. ✅ Notificaciones
 6. ✅ Volumen (mezclador por app)
-7. ⬜ Menú de apagado
+7. ✅ Menú de apagado
 
 Los hitos anteriores (tags `m1`–`m6`, de `HANDOFF.md`) cubren además centro de
 control, dashboard, clima, Ajustes y chat IA. Notas de diseño:

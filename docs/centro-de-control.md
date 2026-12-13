@@ -68,7 +68,9 @@ qs ipc -p ~/proyectos/niri-shell call toggles caffeine
 qs ipc -p ~/proyectos/niri-shell call toggles nightLight
 ```
 
-## Menú de apagado
+## Menú de apagado (punto 7 de v1)
+
+Dos vistas, como el mockup: una cuadrícula 3 + 2 y una confirmación.
 
 | Acción | Comando | Confirmación |
 |---|---|---|
@@ -78,8 +80,18 @@ qs ipc -p ~/proyectos/niri-shell call toggles nightLight
 | Reiniciar | `systemctl reboot` | sí |
 | Apagar | `systemctl poweroff` | sí |
 
-Confirmar = primer clic convierte la fila en "¿Apagar? Clic para confirmar";
-el segundo ejecuta. Cerrar o cambiar de panel cancela la confirmación.
+La confirmación lista lo que se interrumpiría (`services/Interruptions.qml`):
+flasheos y paquetes (en negrita), compilaciones, Claude Code y Codex,
+contenedores Docker (no al cerrar sesión), el chat del shell, la música y las
+ventanas abiertas. Se consulta solo al abrirla. No detecta cambios sin guardar
+y solo conoce los programas de su lista.
+
+El botón que ejecuta queda deshabilitado hasta que termina la revisión y pasan
+600 ms: así un doble clic en la lista no llega a confirmar. No hay atajo de
+Intro. Esc o un clic fuera cancelan.
+
+«Apagar al terminar la descarga» está en el mockup y no está implementado: se
+muestra deshabilitado.
 
 ## Trampas encontradas
 
