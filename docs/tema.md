@@ -104,3 +104,12 @@ qs ipc -p ~/proyectos/niri-shell/preview.qml call theme setBlur 22
 
 Cero retira la región de desenfoque. Un valor positivo la activa y niri decide
 la intensidad global. Si tenías otro valor, restáuralo al terminar.
+
+## Obsidian
+
+`matugen/templates/obsidian.css` genera
+`<bóveda>/.obsidian/snippets/matugen-shell.css` (una entrada por bóveda en
+`matugen/config.toml`; hoy `~/Notas/obsidian-git-notes`). Trae claro y oscuro:
+la app elige según su propio modo. Se activa una sola vez en Obsidian, en
+Ajustes → Apariencia → Fragmentos CSS → `matugen-shell`; los cambios de color
+se aplican sin reiniciar. El archivo está en el `.gitignore` de la bóveda.

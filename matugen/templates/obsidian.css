@@ -1,0 +1,46 @@
+/* Generado por matugen (niri-shell) — no editar: se reescribe al cambiar el tema. */
+.theme-dark {
+  --background-primary: {{colors.surface.dark.hex}};
+  --background-primary-alt: {{colors.surface_container_low.dark.hex}};
+  --background-secondary: {{colors.surface_container.dark.hex}};
+  --background-secondary-alt: {{colors.surface_container_high.dark.hex}};
+  --background-modifier-border: {{colors.outline_variant.dark.hex}};
+  --text-normal: {{colors.on_surface.dark.hex}};
+  --text-muted: {{colors.on_surface_variant.dark.hex}};
+  --text-faint: {{colors.outline.dark.hex}};
+  --text-accent: {{colors.primary.dark.hex}};
+  --text-accent-hover: {{colors.primary.dark.hex}};
+  --interactive-accent: {{colors.primary.dark.hex}};
+  --interactive-accent-hover: {{colors.primary.dark.hex}};
+  --text-on-accent: {{colors.on_primary.dark.hex}};
+  --titlebar-background: {{colors.surface_container.dark.hex}};
+  --titlebar-background-focused: {{colors.surface_container.dark.hex}};
+  --background-modifier-hover: color-mix(in srgb, {{colors.primary.dark.hex}} 14%, transparent);
+}
+
+.theme-light {
+  --background-primary: {{colors.surface.light.hex}};
+  --background-primary-alt: {{colors.surface_container_low.light.hex}};
+  --background-secondary: {{colors.surface_container.light.hex}};
+  --background-secondary-alt: {{colors.surface_container_high.light.hex}};
+  --background-modifier-border: {{colors.outline_variant.light.hex}};
+  --text-normal: {{colors.on_surface.light.hex}};
+  --text-muted: {{colors.on_surface_variant.light.hex}};
+  --text-faint: {{colors.outline.light.hex}};
+  --text-accent: {{colors.primary.light.hex}};
+  --text-accent-hover: {{colors.primary.light.hex}};
+  --interactive-accent: {{colors.primary.light.hex}};
+  --interactive-accent-hover: {{colors.primary.light.hex}};
+  --text-on-accent: {{colors.on_primary.light.hex}};
+  --titlebar-background: {{colors.surface_container.light.hex}};
+  --titlebar-background-focused: {{colors.surface_container.light.hex}};
+  --background-modifier-hover: color-mix(in srgb, {{colors.primary.light.hex}} 14%, transparent);
+}
+
+body { --radius-s: 8px; --radius-m: 14px; --radius-l: 24px; --checkbox-radius: 7px; }
+
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split,
+.workspace-split.mod-root { --tab-radius: 14px; }
+
+.callout, .markdown-rendered pre, .cm-s-obsidian .HyperMD-codeblock-begin { border-radius: 16px; }
