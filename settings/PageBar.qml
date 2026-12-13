@@ -49,20 +49,17 @@ ColumnLayout {
             current: Config.barEdge
             onPicked: value => Config.bar.edge = value
         }
-        Repeater {
-            model: Config.barOrder
-            delegate: OptionRow {
-                required property int index
-                required property string modelData
-                name: (index + 1) + ". " + ({windows: "Ventanas", apps: "Apps", center: "Isla central", tray: "Bandeja", system: "Sistema"})[modelData]
-                value: index === 0 ? "Mover al final" : "Mover antes"
-                onClicked: {
-                    const order = Config.barOrder.slice();
-                    const [name] = order.splice(index, 1);
-                    order.splice(index === 0 ? order.length : index - 1, 0, name);
-                    Config.bar.order = order;
-                }
-            }
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: "Arrastra para reordenar o cambiar de lado, o usa las flechas."
+            color: Theme.muted
+            font.family: Theme.font.sans
+            font.pixelSize: 12
+        }
+        BarEditor {
+            id: editor
+            Layout.fillWidth: true
         }
         OptionRow {
             name: "Auto-ocultar"

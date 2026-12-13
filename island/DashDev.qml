@@ -22,7 +22,8 @@ Flickable {
     readonly property var rows: {
         const r = [];
         for (const g of DevInfo.repos)
-            r.push([`git · ${g.name} (${g.branch})`, g.changes === 0 ? "limpio" : g.changes + (g.changes === 1 ? " cambio" : " cambios"), g.changes > 0]);
+            r.push(g.ok ? [`git · ${g.name} (${g.branch})`, g.changes === 0 ? "limpio" : g.changes + (g.changes === 1 ? " cambio" : " cambios"), g.changes > 0]
+                : [`git · ${g.name}`, "no es un repo", false]);
         const gpu = SysStats.gpu;
         r.push([gpu ? "gpu · " + gpu.name : "gpu", gpu ? `${gpu.util}% · ${(gpu.memUsed / 1024).toFixed(1)}/${(gpu.memTotal / 1024).toFixed(0)} GB · ${gpu.temp}°C` : "—", false]);
         if (!DevInfo.dockerOk)

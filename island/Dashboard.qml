@@ -91,6 +91,9 @@ Item {
             onLoaded: {
                 item.opacity = 0;
                 fade.restart();
+                // Resumen ya escalona sus tarjetas.
+                if (IslandState.dashTab !== "sum")
+                    Motion.stagger(item);
             }
         }
     }

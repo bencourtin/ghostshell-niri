@@ -73,16 +73,31 @@ Singleton {
         return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name));
     }
 
+    // Nombre corto según el tipo de salida (como el mockup). Si dos quedan con
+    // el mismo nombre, se les agrega el del dispositivo.
+    readonly property var phonesPattern: /headphone|headset|auricular|aud[ií]fono|earbud/i
+    function outputKind(node, portName: string): string {
+        const info = AudioPorts.bySink[node.name];
+        const port = info?.ports.find(p => p.name === portName);
+        const route = [portName, port?.type, port?.description].join(" ");
+        const device = [info?.form, node.name, label(node)].join(" ");
+        if (phonesPattern.test(route)) return "Audífonos";
+        if (/hdmi|displayport/i.test(route + " " + node.name)) return "HDMI";
+        if (/speaker|lineout/i.test(route)) return "Parlantes";
+        if (phonesPattern.test(device)) return "Audífonos";
+        if (/iec958|spdif/i.test(route + " " + node.name)) return "Digital";
+        return "Parlantes";
+    }
     readonly property var outputs: {
         const options = [];
         for (const node of sinks) {
-            const info = AudioPorts.bySink[node.name];
-            if (info?.ports.length) {
-                for (const port of info.ports)
-                    options.push({node, port: port.name, name: port.description || label(node)});
-            } else options.push({node, port: "", name: label(node)});
+            const ports = AudioPorts.bySink[node.name]?.ports ?? [];
+            for (const port of ports.length ? ports.map(p => p.name) : [""])
+                options.push({node, port, kind: outputKind(node, port)});
         }
-        return options;
+        const count = {};
+        for (const o of options) count[o.kind] = (count[o.kind] ?? 0) + 1;
+        return options.map(o => Object.assign(o, {name: count[o.kind] > 1 ? o.kind + " · " + label(o.node) : o.kind}));
     }
     function selected(option): bool {
         return !!sink && option.node === sink && (!option.port || AudioPorts.bySink[sink.name]?.active === option.port);

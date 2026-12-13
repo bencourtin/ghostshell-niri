@@ -49,8 +49,9 @@ Singleton {
     readonly property bool verticalBar: barEdge === "left" || barEdge === "right"
     readonly property var barOrder: {
         const defaults = ["windows", "apps", "center", "tray", "system"];
-        const order = Array.from(bar.order);
-        return order.length === defaults.length && defaults.every(id => order.includes(id)) ? order : defaults;
+        // Una isla ausente está quitada. La central y la de sistema son fijas.
+        const order = Array.from(bar.order).filter((id, i, all) => defaults.includes(id) && all.indexOf(id) === i);
+        return order.includes("center") && order.includes("system") ? order : defaults;
     }
 
     // true cuando ya hay valores reales (leídos o recién creados).

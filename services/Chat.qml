@@ -385,6 +385,9 @@ Singleton {
     function saveHistory() {
         mkdir.running = true;
     }
+    // La carpeta de trabajo debe existir antes del primer mensaje: si no, la
+    // CLI no llega a arrancar en una instalación nueva.
+    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.workDir])
     Process {
         id: mkdir
         command: ["mkdir", "-p", root.workDir]

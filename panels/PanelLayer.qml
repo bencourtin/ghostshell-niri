@@ -139,7 +139,17 @@ PanelWindow {
         width: Math.min(640, parent.width - 24)
         height: Math.min(item ? item.implicitHeight : 0, parent.height - 24)
         sourceComponent: Component { LauncherPanel {} }
-        onLoaded: item.focusSearch()
+        onLoaded: {
+            item.focusSearch();
+            if (Theme.anim.scale > 0)
+                launcherPop.restart();
+            Motion.stagger(item);
+        }
+        ParallelAnimation {
+            id: launcherPop
+            NumberAnimation { target: launcher; property: "scale"; from: 0.86; to: 1; duration: Theme.anim.spring; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+            NumberAnimation { target: launcher; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
+        }
     }
 
     // =====================================================================
@@ -158,11 +168,11 @@ PanelWindow {
         y: (Config.verticalBar ? !win.atStart("system") : win.bottomBar) ? win.height - height - 8 - offsetY : 8 + offsetY
 
         // Entrada del mockup (.in): opacidad, 4 px y 97 %.
-        property real offsetY: on ? 0 : -4
+        property real offsetY: on ? 0 : -10
         opacity: on ? 1 : 0
         visible: opacity > 0
-        scale: on ? 1 : 0.97
-        transformOrigin: Item.TopRight
+        scale: on ? 1 : 0.86
+        transformOrigin: win.bottomBar ? Item.BottomRight : Item.TopRight
         Behavior on opacity {
             NumberAnimation {
                 duration: rightCard.on ? Theme.anim.enter : Theme.anim.fast
@@ -171,14 +181,16 @@ PanelWindow {
         }
         Behavior on offsetY {
             NumberAnimation {
-                duration: Theme.anim.enter
-                easing.type: Easing.OutCubic
+                duration: Theme.anim.spring
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.6
             }
         }
         Behavior on scale {
             NumberAnimation {
-                duration: Theme.anim.enter
-                easing.type: Easing.OutCubic
+                duration: Theme.anim.spring
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.6
             }
         }
         // Al pasar de centro de control a apagado, el tamaño cambia suave.
@@ -226,7 +238,7 @@ PanelWindow {
         y: win.bottomBar ? 80 : 10
         height: win.height - 10 - 80
 
-        property real offsetX: on ? 0 : -12
+        property real offsetX: on ? 0 : -40
         opacity: on ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
@@ -237,8 +249,9 @@ PanelWindow {
         }
         Behavior on offsetX {
             NumberAnimation {
-                duration: Theme.anim.enter
-                easing.type: Easing.OutCubic
+                duration: Theme.anim.spring
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.1
             }
         }
 

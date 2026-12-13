@@ -106,7 +106,7 @@ Glass {
                         }
                         Text {
                             visible: row.modelData.kind !== "app"
-                            text: row.modelData.kind === "calc" ? "=" : row.modelData.kind === "window" ? "▣" : ">"
+                            text: row.modelData.kind === "calc" ? "=" : row.modelData.kind === "window" ? "▣" : row.modelData.kind === "chat" ? "✦" : ">"
                             color: Theme.accent
                             font.family: Theme.font.mono
                         }

@@ -156,12 +156,34 @@ Singleton {
         }
     }
     property bool _serialFirst: true
-    Timer {
+    // Se vuelve a listar solo cuando udev avisa de un cambio en tty.
+    // stdbuf: que las líneas lleguen al momento aunque la salida sea un tubo.
+    Process {
+        id: udev
         running: true
-        interval: 2000
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!ls.running)
-            ls.running = true
+        command: ["stdbuf", "-oL", "udevadm", "monitor", "--udev", "--subsystem-match=tty"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (/ (add|remove) .*tty/.test(line))
+                    rescan.restart();
+            }
+        }
+        onExited: udevRetry.start()
     }
+    Timer {
+        id: udevRetry
+        interval: 5000
+        onTriggered: udev.running = true
+    }
+    Timer {
+        id: rescan
+        interval: 300
+        onTriggered: {
+            if (ls.running)
+                rescan.restart();
+            else
+                ls.running = true;
+        }
+    }
+    Component.onCompleted: ls.running = true
 }

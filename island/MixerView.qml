@@ -89,6 +89,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Flickable {
+                id: strip
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.size.hit
                 contentWidth: chips.width
@@ -104,7 +105,8 @@ Item {
                             id: choice
                             required property var modelData
                             readonly property bool selected: Audio.selected(modelData)
-                            width: Math.min(180, title.implicitWidth + 24)
+                            // Reparten el ancho por igual; si son muchas, se desplazan.
+                            width: Math.max(96, (strip.width - chips.spacing * (Audio.outputs.length - 1)) / Audio.outputs.length)
                             height: Theme.size.hit
                             radius: 14
                             color: selected ? Theme.accent : "transparent"

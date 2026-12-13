@@ -68,6 +68,7 @@ PanelWindow {
 
     WindowsIsland {
         id: windows
+        visible: Config.barOrder.includes("windows")
         parent: bar.wing("windows").contentItem
         x: bar.vertical ? 0 : bar.offset("windows")
         y: bar.vertical ? bar.offset("windows") : 0
@@ -75,6 +76,7 @@ PanelWindow {
     }
     AppsIsland {
         id: apps
+        visible: Config.barOrder.includes("apps")
         parent: bar.wing("apps").contentItem
         x: bar.vertical ? 0 : bar.offset("apps")
         y: bar.vertical ? bar.offset("apps") : 0
@@ -82,6 +84,7 @@ PanelWindow {
     }
     TrayIsland {
         id: tray
+        visible: Config.barOrder.includes("tray")
         parent: bar.wing("tray").contentItem
         x: bar.vertical ? 0 : bar.offset("tray")
         y: bar.vertical ? bar.offset("tray") : 0
@@ -109,7 +112,7 @@ PanelWindow {
     component IslandRegion: Region {
         required property string name
         property bool rounded: false
-        item: bar.islands[name]
+        item: Config.barOrder.includes(name) ? bar.islands[name] : null
         radius: rounded ? Theme.size.islandRadius : 0
         Region { item: bar.wing(parentRegion.name); intersection: Intersection.Intersect }
         id: parentRegion

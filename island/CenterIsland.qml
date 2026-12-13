@@ -118,7 +118,12 @@ Item {
                     return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
                 }
             }
-            onLoaded: enter.restart()
+            onLoaded: {
+                enter.restart();
+                // El reposo no se escalona; el dashboard lo hace por pestaña.
+                if (root.state_ !== "idle" && root.state_ !== "dash")
+                    Motion.stagger(item);
+            }
         }
     }
 

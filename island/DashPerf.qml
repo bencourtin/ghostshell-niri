@@ -7,6 +7,7 @@ import qs.services
 import qs.components
 
 ColumnLayout {
+    id: root
     spacing: 10
 
     readonly property var rows: [
@@ -17,9 +18,11 @@ ColumnLayout {
     ]
 
     Repeater {
-        model: parent.rows
+        // Modelo fijo: las tarjetas no se recrean en cada muestra, solo cambian.
+        model: 4
         delegate: Card {
-            required property var modelData
+            required property int index
+            readonly property var modelData: root.rows[index]
             Layout.fillWidth: true
             Layout.fillHeight: true
             ColumnLayout {

@@ -54,7 +54,7 @@ PopupWindow {
     }
     readonly property var quitEntry: {
         const entries = opener.children?.values ?? [];
-        const re = /^(quit|exit|salir|cerrar|close|terminar)\b/i;
+        const re = /^(quit|exit|salir)\b/i;
         return entries.find(e => !e.isSeparator && re.test(e.text.replace(/&/g, "").trim())) ?? null;
     }
 

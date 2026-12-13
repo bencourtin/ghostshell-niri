@@ -64,11 +64,21 @@ Singleton {
                 delete remaining[id];
                 arrivals = remaining;
             });
+            // Un reemplazo (replaces_id) no crea otra notificación: cambia el
+            // texto de esta. Se vuelve a anunciar; callLater junta los cambios.
+            const bump = () => root.refresh(n);
+            n.summaryChanged.connect(() => Qt.callLater(bump));
+            n.bodyChanged.connect(() => Qt.callLater(bump));
         }
-        const restored = n.lastGeneration;
-        const seen = Panels.current === "side:info";
+        announce(n, n.lastGeneration);
+    }
+    function refresh(n) {
+        if (n && n.tracked)
+            announce(n, false);
+    }
+    function announce(n, restored: bool) {
         const updated = Object.assign({}, arrivals);
-        updated[id] = {time: Date.now(), unread: !restored && !seen};
+        updated[n.id] = {time: Date.now(), unread: !restored && Panels.current !== "side:info"};
         arrivals = updated;
         if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical))
             incoming(n);

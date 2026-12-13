@@ -101,6 +101,7 @@ Singleton {
         readonly property int normal: 250 * scale
         readonly property int slow: 400 * scale
         readonly property int enter: 320 * scale // .in del mockup: .32s
+        readonly property int spring: 550 * scale // menús y panel lateral con rebote
         // Curvas Material 3 para Easing.BezierSpline (los dos últimos 1,1 son obligatorios).
         readonly property var standard: [0.2, 0, 0, 1, 1, 1]
         readonly property var emphasizedIn: [0.05, 0.7, 0.1, 1, 1, 1]

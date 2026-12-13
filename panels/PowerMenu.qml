@@ -43,6 +43,7 @@ ColumnLayout {
         asking = id;
         Interruptions.scan();
         arm.restart();
+        Motion.stagger(root);
     }
     Timer {
         id: arm
@@ -55,11 +56,16 @@ ColumnLayout {
         target: Panels
         function onCurrentChanged() {
             root.asking = "";
-            if (Panels.current === "power")
+            if (Panels.current === "power") {
                 SysStats.refreshUptime();
+                Motion.stagger(root);
+            }
         }
     }
-    Component.onCompleted: SysStats.refreshUptime()
+    Component.onCompleted: {
+        SysStats.refreshUptime();
+        Motion.stagger(root);
+    }
 
     function run(id: string) {
         Panels.close();

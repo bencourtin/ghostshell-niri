@@ -175,9 +175,12 @@ ColumnLayout {
                 anchors.leftMargin: 6
                 anchors.rightMargin: 6
                 Repeater {
-                    model: [["cpu", SysStats.cpu, Theme.accent], ["ram", SysStats.ramTotal > 0 ? SysStats.ramUsed / SysStats.ramTotal * 100 : 0, Theme.colors.secondary], ["dsk", SysStats.disk, Theme.warm]]
+                    id: meters
+                    readonly property var rows: [["cpu", SysStats.cpu, Theme.accent], ["ram", SysStats.ramTotal > 0 ? SysStats.ramUsed / SysStats.ramTotal * 100 : 0, Theme.colors.secondary], ["dsk", SysStats.disk, Theme.warm]]
+                    model: 3
                     delegate: ColumnLayout {
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: meters.rows[index]
                         Layout.fillHeight: true
                         spacing: 6
                         Rectangle {

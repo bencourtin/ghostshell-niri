@@ -137,3 +137,17 @@ mucho más barato.
   archivos propios en `components/` (MenuButton, Separator).
 - **zsh**: no usar una variable llamada `path` en scripts de prueba: es el
   arreglo ligado a `PATH` y deja de encontrar comandos.
+
+## Editor de la barra y entrada animada
+
+**Ajustes > Barra e islas** (`settings/BarEditor.qml`): dos zonas, a cada lado
+de la isla central. Cada isla se mueve con ◀ ▶ o arrastrando su nombre, y se
+quita con ×; las quitadas reaparecen como «+ Nombre». La isla de sistema no se
+puede quitar. Se guarda en `bar.order`: una isla ausente está quitada.
+
+La isla central mide 400 px en reposo, con música o sin ella.
+
+**Animaciones** (`services/Motion.qml`): los menús caen con rebote, el panel
+lateral se desliza y los bloques de cada contenido entran uno tras otro (45 ms).
+Ajustes > Avanzado > Animaciones las apaga.
+

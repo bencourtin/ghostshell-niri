@@ -93,6 +93,7 @@ ColumnLayout {
         onLoaded: {
             item.opacity = 0;
             fade.restart();
+            Motion.stagger(item);
         }
     }
     NumberAnimation {

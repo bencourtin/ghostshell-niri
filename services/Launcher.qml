@@ -18,17 +18,24 @@ Singleton {
                 .map(c => ({kind: "command", group: "Comandos", name: "> " + c.name, target: c.target}));
         const value = Calculator.result(q);
         if (value !== null)
-            return [{kind: "calc", group: "Calculadora · Intro para copiar", name: q + " = " + value, value}];
+            return [{kind: "calc", group: "Calculadora · Intro para copiar", name: q + " = " + value, value}, askRow(query)];
 
         const rows = [];
         for (const w of Object.values(Niri.windows)) {
-            if (q && ((w.title || "") + " " + (w.app_id || "")).toLowerCase().includes(q))
+            if (((w.title || "") + " " + (w.app_id || "")).toLowerCase().includes(q))
                 rows.push({kind: "window", group: "Ventanas", name: w.title || w.app_id, id: w.id});
         }
         for (const group of Apps.groups(q))
             for (const app of group.apps)
                 rows.push({kind: "app", group: group.name, name: app.name, app});
+        if (q)
+            rows.push(askRow(query));
         return rows;
+    }
+
+    function askRow(query: string): var {
+        const text = query.trim();
+        return {kind: "chat", group: "Chat IA", name: "Preguntar a la IA: " + text, text};
     }
 
     function activate(row) {
@@ -36,6 +43,11 @@ Singleton {
         const output = Panels.output;
         if (row.kind === "command" && row.target !== "lock") {
             Panels.open(row.target, output);
+            return;
+        }
+        if (row.kind === "chat") {
+            Panels.open("side:chat", output);
+            Chat.send(row.text);
             return;
         }
         Panels.close();
