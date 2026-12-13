@@ -56,6 +56,10 @@ Singleton {
     // true cuando ya hay valores reales (leídos o recién creados).
     property bool ready: false
 
+    function save() {
+        file.writeAdapter();
+    }
+
     FileView {
         id: file
         path: root.path
@@ -69,7 +73,10 @@ Singleton {
         atomicWrites: true
 
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        // Se escribe una sola vez al terminar el bloque que cambió los valores.
+        // Si se escribiera en cada asignación, la recarga por watchChanges
+        // pisaría los cambios a medias (así se corrompían las coordenadas).
+        onAdapterUpdated: Qt.callLater(root.save)
         onLoaded: root.ready = true
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {

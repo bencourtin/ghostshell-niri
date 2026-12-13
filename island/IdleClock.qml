@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.services
 import qs.components
 
@@ -9,38 +8,8 @@ Item {
     id: root
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    // GNU date consulta tzdata para el mismo instante en ambas ciudades.
-    component CityClock: Process {
-        id: city
-        required property string zone
-        property date civil: new Date(NaN)
-        readonly property string instant: "@" + Math.floor(clock.date.getTime() / 60000) * 60
-        environment: ({TZ: zone})
-        function update() {
-            if (!running) {
-                command = ["date", "--date", instant, "+%Y %m %d %H %M"];
-                running = true;
-            }
-        }
-        Component.onCompleted: update()
-        onInstantChanged: if (zone) update()
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = text.trim().split(" ").map(Number);
-                if (parts.length === 5)
-                    city.civil = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4]));
-            }
-        }
-        readonly property string time: {
-            if (isNaN(civil.getTime())) return "…";
-            const hours = civil.getUTCHours();
-            const minutes = String(civil.getUTCMinutes()).padStart(2, "0");
-            return Config.general.clock24 ? String(hours).padStart(2, "0") + ":" + minutes
-                : (hours % 12 || 12) + ":" + minutes + (hours < 12 ? "a" : "p");
-        }
-    }
-    CityClock { id: scl; zone: "America/Santiago" }
-    CityClock { id: sha; zone: "Asia/Shanghai" }
+    CityClock { id: scl; zone: "America/Santiago"; now: clock.date }
+    CityClock { id: sha; zone: "Asia/Shanghai"; now: clock.date }
 
     component City: Column {
         required property string label

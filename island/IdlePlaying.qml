@@ -2,10 +2,21 @@
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.components
 
 Item {
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    CityClock { id: scl; zone: "America/Santiago"; now: clock.date }
+    CityClock { id: sha; zone: "Asia/Shanghai"; now: clock.date }
+
+    component CityLine: Text {
+        Layout.alignment: Qt.AlignRight
+        font.family: Theme.font.mono
+        font.pixelSize: 10
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 8
@@ -28,6 +39,12 @@ Item {
             font.family: Theme.font.sans
             font.pixelSize: Theme.font.body
             font.weight: Font.Bold
+        }
+
+        ColumnLayout {
+            spacing: 0
+            CityLine { text: scl.time + " SCL"; color: Theme.text }
+            CityLine { text: sha.time + " 上海"; color: Theme.muted }
         }
 
         // 5 barras que suben y bajan (no es audio real: eso es la pestaña Media).
