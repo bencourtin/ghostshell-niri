@@ -16,6 +16,11 @@ import Quickshell.Io
 // etc.). du se lanza solo al abrir la sección (scan()), uno tras otro, y
 // puede tardar unos segundos con bibliotecas grandes (Steam).
 //
+// Entornos virtuales: cada carpeta con pyvenv.cfg dentro del home (sin contar
+// cachés, juegos ni node_modules). Solo se listan. Lo que ocupan se resta de
+// "Proyectos" para no contarlo dos veces. Es el tamaño aparente: en btrfs varios
+// entornos pueden compartir datos, así que borrar uno puede liberar menos.
+//
 // Modelos de IA: cada carpeta models--* del hub de Hugging Face y cada modelo
 // de Ollama (API local). Se pueden borrar, siempre con confirmación (la pide
 // la interfaz): Hugging Face = scripts/hf-rm.sh; Ollama = `ollama rm`.
@@ -31,6 +36,7 @@ Singleton {
     property var sizes: ({})      // ruta -> bytes
     property var hfModels: []     // [{name, path}]
     property var ollamaModels: [] // [{name, bytes}]
+    property var venvs: []        // [path]
 
     // Carpetas por categoría (las que no existen se ignoran).
     readonly property var groups: [
@@ -52,7 +58,12 @@ Singleton {
         {
             id: "dev",
             name: "Proyectos",
-            items: [[home + "/proyectos", "repos"], [home + "/Projects", "repos y entornos virtuales"], [home + "/cachyos-hyprland-rice", "el rice"]]
+            items: [[home + "/proyectos", "repos"], [home + "/Projects", "repos"], [home + "/cachyos-hyprland-rice", "el rice"]]
+        },
+        {
+            id: "venv",
+            name: "Entornos virtuales",
+            items: []
         },
         {
             id: "media",
@@ -99,11 +110,20 @@ Singleton {
                             kind: "ollama",
                             deletable: true
                         })));
+            } else if (g.id === "venv") {
+                items = venvs.map(p => ({
+                            name: p.replace(home, "~"),
+                            where: "Python",
+                            bytes: sizes[p] ?? -1,
+                            path: p,
+                            kind: "dir",
+                            deletable: false
+                        })).sort((a, b) => b.bytes - a.bytes);
             } else {
                 items = g.items.filter(([p]) => (sizes[p] ?? 0) !== 0).map(([p, where]) => ({
                             name: p.replace(home, "~"),
                             where,
-                            bytes: g.id === "cache" && p === home + "/.cache" ? Math.max(0, (sizes[p] ?? 0) - hfTotal) : (sizes[p] ?? -1),
+                            bytes: g.id === "cache" && p === home + "/.cache" ? Math.max(0, (sizes[p] ?? 0) - hfTotal) : g.id === "dev" && sizes[p] !== undefined ? Math.max(0, sizes[p] - venvBytesIn(p)) : (sizes[p] ?? -1),
                             path: p,
                             kind: "dir",
                             deletable: false
@@ -133,6 +153,20 @@ Singleton {
         return out;
     }
 
+    // Lo que ocupan los entornos que están dentro de una carpeta.
+    function venvBytesIn(dir: string): real {
+        return venvs.filter(v => v.startsWith(dir + "/")).reduce((t, v) => t + (sizes[v] ?? 0), 0);
+    }
+
+    // Todo lo que hay que medir: categorías, entornos y modelos.
+    function allPaths(): var {
+        const paths = [];
+        for (const g of groups)
+            for (const [p] of g.items)
+                paths.push(p);
+        return paths.concat(venvs, hfModels.map(m => m.path));
+    }
+
     // ---------- medir ----------
     property var _queue: []
     function scan() {
@@ -140,7 +174,7 @@ Singleton {
             return;
         scanning = true;
         df.running = true;
-        hfList.running = true;
+        venvList.running = true;
         pollOllama();
     }
     function measure(paths) {
@@ -171,6 +205,20 @@ Singleton {
         }
     }
 
+    // Entornos virtuales: se buscan primero; al terminar sigue hfList. Errores de
+    // permisos aparte, find entrega lo que sí pudo leer.
+    Process {
+        id: venvList
+        command: ["find", root.home, "(", "-name", ".cache", "-o", "-name", "node_modules", "-o", "-name", ".git", "-o", "-name", "Trash", "-o", "-name", "Steam", "-o", "-name", "Games", ")", "-prune", "-o", "-type", "f", "-name", "pyvenv.cfg", "-printf", "%h\\n"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.venvs = text.split("\n").filter(l => l !== "").sort();
+                hfList.running = true;
+            }
+        }
+        stderr: StdioCollector {}
+    }
+
     // Modelos de Hugging Face: carpetas models--autor--nombre del hub.
     Process {
         id: hfList
@@ -181,21 +229,15 @@ Singleton {
                             path: p,
                             name: p.split("/").pop().replace(/^models--/, "").replace(/--/g, "/")
                         }));
-                // Medir todo: categorías + cada modelo.
-                const paths = [];
-                for (const g of root.groups)
-                    for (const [p] of g.items)
-                        paths.push(p);
-                for (const m of root.hfModels)
-                    paths.push(m.path);
-                root.measure(paths);
+                root.measure(root.allPaths());
             }
         }
-        // Sin hub (no existe la carpeta): medir igual las categorías.
+        // Sin hub (no existe la carpeta): medir igual lo demás.
         onExited: code => {
-            if (code !== 0)
-                // (QML no tiene flatMap.)
-                root.measure(root.groups.reduce((all, g) => all.concat(g.items.map(i => i[0])), []));
+            if (code !== 0) {
+                root.hfModels = [];
+                root.measure(root.allPaths());
+            }
         }
     }
 

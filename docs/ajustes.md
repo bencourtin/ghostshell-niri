@@ -20,7 +20,7 @@ Todo se guarda en `~/.config/niri-shell/config.json` al instante.
 | **General** | formato 24/12 h, unidades (°C/km/h ↔ °F/mph en Open-Meteo), ciudad principal (intercambia con la segunda), duración de avisos (5 s, 10 s, hasta cerrar) | idioma, iniciar con niri (editar `config.kdl`) |
 | **Fondo** | todos los fondos de `wallpaper.dir` (clic = aplicar con el script del rice y regenerar el tema), cambio automático cada hora o día | carpeta (en config.json), transición (la fija el script), un fondo por monitor (hay uno) |
 | **Tema** | origen (fondo o color manual + 6 semillas), modo, esquema, contraste, paleta real, comando de matugen | aplicar a niri/terminal/GTK/Qt/Firefox (escribiría en configs de otras apps) |
-| **Almacenamiento** | disco por categorías con barra, detalle plegable, **modelos de IA con tamaño y borrado con confirmación**, volver a medir | — |
+| **Almacenamiento** | disco por categorías con barra, detalle plegable, lista de entornos virtuales, **modelos de IA con tamaño y borrado con confirmación**, volver a medir | — |
 | **Barra e islas** | opacidad, desenfoque (0 = apagado), isla central (con música / solo hora), fecha 中文/español, temperatura, bandeja | posición, auto-ocultar (no implementados) |
 | **Chat IA** | — | todo: llega en el hito 6 |
 | **Pantalla y audio** | salida y entrada de audio (siguiente dispositivo), escala por monitor (en caliente), luz nocturna manual/al atardecer, bloquear y suspender por inactividad | — |
@@ -43,7 +43,9 @@ Todo se guarda en `~/.config/niri-shell/config.json` al instante.
 ## Almacenamiento
 
 `services/Storage.qml` mide con `df` el disco y con `du -sb` cada carpeta,
-una tras otra, solo al abrir la sección. "Otros" = usado − lo clasificado
+una tras otra, solo al abrir la sección. "Entornos virtuales" lista cada
+carpeta con `pyvenv.cfg` del home (solo lectura) y su tamaño se resta de
+"Proyectos"; es el tamaño aparente, sin descontar datos compartidos en btrfs. "Otros" = usado − lo clasificado
 (incluye instantáneas de btrfs y lo que no cae en ninguna categoría).
 
 ### Modelos de Hugging Face: los pesos no están donde parece

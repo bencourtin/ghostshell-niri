@@ -6,7 +6,8 @@ import qs.components
 // PageStorage: disco principal y en qué se usa.
 //   Barra       usado por categoría (colores) + libre
 //   Categorías  plegables; "Modelos de IA" lista cada modelo con su tamaño y
-//               un botón Eliminar que pide confirmación (segundo clic)
+//               un botón Eliminar que pide confirmación (segundo clic);
+//               "Entornos virtuales" lista cada venv, del más grande al menor
 //   Abajo       recalcular
 
 ColumnLayout {
@@ -25,6 +26,7 @@ ColumnLayout {
                 games: Theme.colors.tertiary,
                 ai: Theme.accent,
                 dev: Theme.colors.primaryContainer,
+                venv: Theme.colors.tertiaryContainer,
                 media: Theme.warm,
                 cache: Theme.danger,
                 other: Theme.outline
