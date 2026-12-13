@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Notas: tema Obsidian</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.95}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+.pill{height:44px;border-radius:22px;padding:0 16px}
+.ib{width:44px;height:44px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.row:hover{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<main style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between">
+    <span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">14:32</span>
+  </div>
+
+  <nav aria-label="Archivos" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:14px;top:76px;bottom:14px;width:260px;padding:14px;display:flex;flex-direction:column;gap:2px">
+    <strong style="font-size:13px;padding:6px 12px 10px">Bóveda personal</strong>
+    <sc-for list="{{tree}}" as="f" hint-placeholder-count="8"><button class="row" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}"><span aria-hidden="true" style="width:14px;color:var(--mut)">{{f.mark}}</span>{{f.name}}</button></sc-for>
+    <span style="flex:1"></span>
+    <div role="group" aria-label="Paleta de demostración" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:38px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+    <button class="pill" onClick="{{toggleMode}}" style="background:var(--soft)">{{modeLabel}}</button>
+  </nav>
+
+  <article style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:288px;top:76px;bottom:14px;right:354px;display:flex;flex-direction:column">
+    <div role="tablist" style="display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line)"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button class="pill" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button></sc-for></div>
+    <div style="padding:26px 56px;display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.6">
+      <h1 style="margin:0;font-size:36px;line-height:1.15">{{noteTitle}}</h1>
+      <div style="display:flex;gap:8px"><span style="padding:2px 12px;border-radius:14px;background:var(--soft);color:var(--ac);font-size:12px">#shell</span><span style="padding:2px 12px;border-radius:14px;background:var(--soft);color:var(--ac);font-size:12px">#quickshell</span></div>
+      <p style="margin:0">El greeter reutiliza la paleta de <span style="color:var(--ac);text-decoration:underline">Matugen</span> y el estilo de la <span style="color:var(--ac);text-decoration:underline">pantalla de bloqueo</span>.</p>
+      <h2 style="margin:6px 0 0;font-size:22px">Pendientes</h2>
+      <div><sc-for list="{{todos}}" as="x" hint-placeholder-count="4"><button onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="width:100%;height:44px;padding:0;display:flex;align-items:center;gap:12px;font-size:15px;text-align:left"><span aria-hidden="true" style="{{x.box}}">{{x.tick}}</span><span style="{{x.text}}">{{x.label}}</span></button></sc-for></div>
+      <aside style="border-radius:16px;padding:12px 18px;background:var(--soft);border-left:4px solid var(--ac)"><strong style="display:block;color:var(--ac)">Antes de activarlo</strong>Probar el modo preview y confirmar el acceso por TTY.</aside>
+      <pre class="m" style="margin:0;border-radius:16px;padding:14px 18px;background:var(--base);font-size:13px;line-height:1.7"><span style="color:var(--mut)"># vista previa sin greetd</span>
+<span style="color:var(--ac)">qs</span> -p ./greeter</pre>
+    </div>
+  </article>
+
+  <aside aria-label="Contexto de la nota" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;right:14px;top:76px;bottom:14px;width:326px;padding:18px;display:flex;flex-direction:column;gap:10px">
+    <strong style="font-size:12px;color:var(--mut)">ESQUEMA</strong>
+    <span style="font-size:13px">{{noteTitle}}</span><span style="font-size:13px;padding-left:14px;color:var(--mut)">Pendientes</span>
+    <strong style="font-size:12px;color:var(--mut);margin-top:12px">ENLACES ENTRANTES</strong>
+    <div style="border-radius:16px;background:var(--soft);padding:10px 14px;font-size:13px"><strong style="display:block">Diario 2026-12-13</strong><span style="color:var(--mut)">…seguir con el greeter…</span></div>
+    <strong style="font-size:12px;color:var(--mut);margin-top:12px">GRAFO LOCAL</strong>
+    <svg aria-label="Grafo de notas enlazadas" role="img" viewBox="0 0 290 220" style="width:100%">
+      <g stroke="var(--line)" stroke-width="2"><path d="M145 110L60 50M145 110L235 62M145 110L70 175M145 110L220 170M235 62L220 170"></path></g>
+      <circle cx="145" cy="110" r="13" fill="var(--ac)"></circle><g fill="var(--mut)"><circle cx="60" cy="50" r="8"></circle><circle cx="235" cy="62" r="8"></circle><circle cx="70" cy="175" r="8"></circle><circle cx="220" cy="170" r="8"></circle></g>
+      <g fill="var(--tx)" font-size="11" text-anchor="middle"><text x="145" y="138">Greeter</text><text x="60" y="35">Matugen</text><text x="235" y="47">Bloqueo</text><text x="70" y="197">niri</text><text x="220" y="192">Quickshell</text></g>
+    </svg>
+  </aside>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['noche','#5ee6d0','#00695c'],['violeta','#c3b0ff','#5b45a8'],['bosque','#9be08a','#2f6b22'],['atardecer','#ffb08a','#9a4a12'],['oceano','#74d4ff','#00658a'],['arena','#e3c54a','#6f5d00']];
+const TREE = [['▾','Proyectos',0],['','Greeter',1],['','Shell niri',1],['▾','Electrónica',0],['','ESP32 sensores',1],['▾','Chino',0],['','HSK vocabulario',1],['▸','Diario',0]];
+const TODOS = ['Modo preview sin greetd','Selector de sesión','Exportar fondo y colores','Plan de recuperación por TTY'];
+class Component extends DCLogic {
+  state = { pal: 5, dark: false, note: 'Greeter', done: [true, true, false, false] };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const ac = PALS[st.pal][st.dark ? 1 : 2];
+    const vars = st.dark
+      ? '--tx:#e8f0f4;--mut:#aebdc6;--on:#08140f;--card:color-mix(in srgb,' + ac + ' 7%,#10171e);--base:color-mix(in srgb,' + ac + ' 6%,#080c11)'
+      : '--tx:#1f1b13;--mut:#5b5446;--on:#fff;--card:color-mix(in srgb,' + ac + ' 4%,#fdf9ef);--base:color-mix(in srgb,' + ac + ' 22%,#d9d2c0)';
+    return {
+      root: vars + ';--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 25%,transparent);--soft:color-mix(in srgb,' + ac + ' 14%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:var(--base)',
+      noteTitle: st.note,
+      tree: TREE.map(([mark, name, leaf]) => ({ mark, name, on: st.note === name, pick: () => leaf && set({ note: name }), style: 'display:flex;align-items:center;gap:8px;min-height:44px;border-radius:14px;text-align:left;padding:0 ' + (leaf ? '26px' : '10px') + ';' + (st.note === name ? 'background:var(--soft);color:var(--ac);font-weight:700' : '') })),
+      tabs: ['Greeter','Shell niri'].map((name) => ({ name, on: st.note === name, pick: () => set({ note: name }), style: st.note === name ? 'background:var(--soft);font-weight:700' : 'color:var(--mut)' })),
+      todos: TODOS.map((label, n) => ({ label, on: st.done[n], tick: st.done[n] ? '✓' : '', pick: () => set({ done: st.done.map((v, m) => m === n ? !v : v) }),
+        box: 'width:20px;height:20px;flex:none;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;' + (st.done[n] ? 'background:var(--ac);color:var(--on)' : 'border:2px solid var(--mut)'),
+        text: st.done[n] ? 'text-decoration:line-through;color:var(--mut)' : '' })),
+      dots: PALS.map(([name, d, l], n) => ({ name, on: st.pal === n, pick: () => set({ pal: n }), style: 'display:block;width:22px;height:22px;border-radius:11px;box-sizing:border-box;background:' + (st.dark ? d : l) + ';border:' + (st.pal === n ? '3px solid var(--tx)' : '0') })),
+      toggleMode: () => set({ dark: !st.dark }), modeLabel: st.dark ? 'Modo claro' : 'Modo oscuro'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* NiriGlass: punto de partida, SIN probar contra un cliente real.
+   Verificar los selectores con las DevTools de tu version. */
+:root { --ng-radius: 24px; --ng-line: rgba(var(--spice-rgb-button), .18); }
+
+.Root__nav-bar,
+.Root__main-view,
+.Root__right-sidebar,
+.Root__now-playing-bar {
+  border-radius: var(--ng-radius) !important;
+  border: 1px solid var(--ng-line);
+  overflow: hidden;
+}
+
+body, button, input { font-family: "Space Grotesk", var(--fallback-fonts, sans-serif) !important; }
+
+.Root__now-playing-bar { margin: 0 8px 8px; background: var(--spice-player); }

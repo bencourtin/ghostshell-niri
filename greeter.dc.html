@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio de sesión (greeter)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#6f5d00;--on:#fff;--tx:#1f1b13;--mut:#5b5446;--line:rgba(92,74,16,.16);--soft:rgba(92,74,16,.09);--warm:#8a4b00;--err:#ba1a1a}
+body{margin:0}
+button{font-family:'Space Grotesk',sans-serif;color:var(--tx);cursor:pointer;transition:scale .18s ease}
+button:active{scale:.95}
+input{font:500 15px 'Space Grotesk',sans-serif;color:var(--tx)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.g{background:rgba(253,248,236,.84);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.m{font-family:'JetBrains Mono',monospace}
+.pop{animation:pop .5s linear(0,.2 7%,.6 16%,.93 26%,1.08 36%,1.075 44%,1.015 58%,.99 70%,1.003 85%,1) both}
+.shake{animation:shake .4s ease}
+@keyframes pop{from{opacity:0;translate:0 -10px;scale:.9}30%{opacity:1}}
+@keyframes shake{20%{translate:-10px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}}
+@keyframes spin{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}button{transition:none}}
+</style>
+</helmet>
+<main style="width:1440px;height:900px;position:relative;overflow:hidden;font-family:'Space Grotesk',sans-serif;color:var(--tx);background:linear-gradient(rgba(20,16,8,.2),rgba(20,16,8,.45)),radial-gradient(62% 67% at 15% 10%,#8a7a3a 0%,transparent 70%),radial-gradient(55% 78% at 90% 85%,#8a5a3b 0%,transparent 70%),#2a261a">
+
+  <div class="g m" style="position:absolute;left:14px;top:14px;height:48px;border-radius:24px;padding:0 20px;display:flex;align-items:center;gap:12px;font-size:12px"><strong>niri</strong><span style="color:var(--mut)">{{host}}</span></div>
+
+  <div style="position:absolute;left:0;right:0;top:14px;display:flex;justify-content:center;pointer-events:none"><div class="g pop" role="status" style="{{islandStyle}}"><span aria-hidden="true" style="{{dot}}"></span><span>{{status}}</span></div></div>
+
+  <div class="g" role="group" aria-label="Sistema" style="position:absolute;right:14px;top:14px;height:52px;border-radius:26px;padding:0 4px;display:flex;align-items:center;gap:4px">
+    <button onClick="{{nextKb}}" aria-label="Cambiar distribución de teclado" class="m" style="height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--soft);font-size:12px;font-weight:600">{{kb}}</button>
+    <sc-for list="{{sys}}" as="b" hint-placeholder-count="3"><button onClick="{{b.pick}}" aria-label="{{b.label}}" title="{{b.label}}" style="{{b.style}}"><sc-if value="{{b.sleep}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if><sc-if value="{{b.reboot}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"></path></svg></sc-if><sc-if value="{{b.off}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M7 6a8 8 0 1 0 10 0"></path></svg></sc-if><sc-if value="{{b.ask}}"><span>{{b.confirm}}</span></sc-if></button></sc-for>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;top:78px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)">
+    <span style="font-size:120px;font-weight:700;line-height:1">08:12</span>
+    <span lang="zh-CN" style="font-family:'Noto Sans SC',sans-serif;font-size:22px">12月13日 星期日</span>
+    <span class="m" style="font-size:13px;padding:7px 16px;border-radius:18px;background:rgba(255,255,255,.16)">Santiago 17° · 上海 19:12 6°</span>
+  </div>
+
+  <div style="position:absolute;left:520px;top:336px;width:400px">
+  <sc-if value="{{isStarting}}" hint-placeholder-val="{{ false }}">
+    <div class="g pop" style="border-radius:28px;padding:36px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+      <span aria-hidden="true" style="width:56px;height:56px;border-radius:28px;border:4px solid var(--line);border-top-color:var(--ac);animation:spin .9s linear infinite"></span>
+      <strong style="font-size:18px">Iniciando {{sessName}}</strong>
+      <span class="m" style="font-size:12px;color:var(--mut)">{{sessCmd}}</span>
+      <button onClick="{{reset}}" style="height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;font-weight:500">Volver (demo)</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+    <div class="g {{cardAnim}}" style="border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:stretch;gap:12px">
+      <div role="group" aria-label="Usuario" style="display:flex;justify-content:center;gap:22px">
+        <sc-for list="{{users}}" as="u" hint-placeholder-count="2"><button onClick="{{u.pick}}" aria-pressed="{{u.on}}" style="border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:76px"><span aria-hidden="true" style="{{u.av}}">{{u.letter}}</span><span style="{{u.name}}">{{u.label}}</span></button></sc-for>
+      </div>
+      <sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}"><input aria-label="Nombre de usuario" placeholder="Nombre de usuario" value="{{other}}" onChange="{{typeUser}}" style="height:48px;box-sizing:border-box;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.6);padding:0 20px"></sc-if>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="{{fieldStyle}}"><input aria-label="Contraseña" type="{{pwType}}" placeholder="Contraseña" autocomplete="off" value="{{pw}}" onChange="{{typePw}}" onKeyDown="{{key}}" style="flex:1;min-width:0;height:44px;border:0;background:transparent;padding:0 0 0 18px"><button onClick="{{toggleEye}}" aria-label="Mostrar u ocultar contraseña" aria-pressed="{{show}}" style="width:44px;height:44px;flex:none;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6S2 12 2 12z"></path><circle cx="12" cy="12" r="2.500"></circle></svg></button></div>
+        <button onClick="{{submit}}" aria-label="Entrar" style="width:48px;height:48px;flex:none;border-radius:24px;border:0;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </div>
+      <button onClick="{{toggleMenu}}" aria-expanded="{{menu}}" style="height:48px;border-radius:16px;border:0;background:var(--soft);display:flex;align-items:center;gap:10px;padding:0 16px;text-align:left"><span style="font-size:12px;color:var(--mut)">Sesión</span><strong style="flex:1;font-size:13px">{{sessName}}</strong><span aria-hidden="true">{{chev}}</span></button>
+      <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+        <div class="pop" style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{sessions}}" as="s" hint-placeholder-count="4"><button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="{{s.style}}"><strong style="font-size:13px">{{s.name}}</strong><span class="m" style="font-size:11px;color:var(--mut)">{{s.cmd}}</span></button></sc-for>
+          <sc-if value="{{isCustom}}" hint-placeholder-val="{{ false }}"><input aria-label="Comando de sesión" class="m" value="{{custom}}" onChange="{{typeCmd}}" style="height:44px;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.6);padding:0 14px;font-size:12px"></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  </div>
+
+  <div class="g" role="group" aria-label="Estados de demostración" style="position:absolute;left:50%;translate:-50% 0;bottom:14px;border-radius:28px;padding:5px;display:flex;gap:4px;align-items:center;white-space:nowrap">
+    <span class="m" style="font-size:11px;color:var(--mut);padding:0 10px">demo: “mal” falla</span>
+    <sc-for list="{{demo}}" as="d" hint-placeholder-count="5"><button onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="{{d.style}}">{{d.label}}</button></sc-for>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const SESSIONS = [['niri','Niri','niri-session'],['steam','Steam gamescope (ej.)','gamescope -e -- steam'],['tty','Terminal','$SHELL -l'],['custom','Comando personalizado','']];
+const BASE = { phase: 'form', user: 0, other: '', pw: '', show: false, caps: false, err: 0, sess: 0, menu: false, custom: 'niri-session', kb: 0, ask: '', note: '' };
+class Component extends DCLogic {
+  state = { ...BASE };
+  submit() {
+    const st = this.state;
+    if (st.phase !== 'form') return;
+    if (st.user === 1 && !st.other.trim()) return this.setState({ note: 'Escribe un usuario' });
+    if (!st.pw) return this.setState({ note: 'Escribe tu contraseña' });
+    if (st.pw === 'mal') return this.setState({ pw: '', err: st.err + 1, note: '' });
+    this.setState({ phase: 'auth', note: '' });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ phase: 'start', pw: '', err: 0 }), 900);
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const reset = () => { clearTimeout(this.t); set({ ...BASE }); };
+    const failed = st.err > 0 && !st.pw && st.phase === 'form';
+    const [status, color] = st.phase === 'auth' ? ['Autenticando…', 'var(--ac)'] : st.phase === 'start' ? ['Sesión autorizada', '#2f6b22']
+      : st.ask ? ['Haz clic otra vez para confirmar', 'var(--warm)'] : st.note ? [st.note, 'var(--warm)']
+      : failed ? ['Contraseña incorrecta · intento ' + st.err, 'var(--err)'] : st.caps ? ['Bloq Mayús activado', 'var(--warm)'] : ['Bienvenido de vuelta', 'var(--ac)'];
+    const sess = SESSIONS[st.sess];
+    const round = 'height:44px;min-width:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px Space Grotesk,sans-serif;';
+    const sys = [['sleep','Suspender'],['reboot','Reiniciar'],['off','Apagar']].map(([id, label]) => {
+      const ask = st.ask === id;
+      return { label, confirm: '¿' + label + '?', ask, sleep: id === 'sleep', reboot: id === 'reboot', off: id === 'off',
+        pick: () => id === 'sleep' ? set({ ask: '', note: 'Suspendiendo (demo)' }) : ask ? set({ ask: '', note: label + ' (demo)' }) : set({ ask: id, note: '' }),
+        style: round + (ask ? 'padding:0 14px;background:var(--warm);color:#fff' : id === 'off' ? 'background:rgba(255,180,84,.25);color:var(--warm)' : 'background:var(--soft)') };
+    });
+    const users = [['B','benjamin'],['+','Otro']].map(([letter, label], n) => ({ letter, label, on: st.user === n,
+      pick: () => set({ user: n, pw: '', err: 0, note: '' }),
+      av: 'width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;box-sizing:border-box;' + (n === 0 ? 'background:linear-gradient(135deg,#8a7a3a,#8a5a3b);color:#fff;' : 'background:var(--soft);') + 'border:3px solid ' + (st.user === n ? 'var(--ac)' : 'transparent'),
+      name: 'font-size:13px;font-weight:' + (st.user === n ? '700' : '400') }));
+    const sessions = SESSIONS.map(([id, name, cmd], n) => ({ name, cmd: cmd || 'escribir', on: st.sess === n,
+      pick: () => set({ sess: n, menu: id === 'custom' }),
+      style: 'min-height:44px;border-radius:14px;border:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;text-align:left;background:' + (st.sess === n ? 'var(--soft)' : 'transparent') }));
+    const demo = [
+      ['Normal', st.phase === 'form' && !failed && !st.caps && st.user === 0, reset],
+      ['Error', failed, () => set({ ...BASE, err: 1 })],
+      ['Bloq Mayús', st.caps, () => set({ ...BASE, caps: true })],
+      ['Otro usuario', st.user === 1, () => set({ ...BASE, user: 1 })],
+      ['Iniciando', st.phase === 'start', () => set({ ...BASE, phase: 'start' })]
+    ].map(([label, on, pick]) => ({ label, on, pick: () => { clearTimeout(this.t); pick(); },
+      style: 'height:44px;padding:0 14px;border-radius:22px;border:0;font-size:12px;font-weight:500;' + (on ? 'background:var(--ac);color:var(--on)' : 'background:transparent') }));
+    return {
+      host: 'benjamin-pc', status, sys, users, sessions, demo, reset,
+      dot: 'width:10px;height:10px;border-radius:5px;flex:none;background:' + color,
+      islandStyle: 'height:48px;border-radius:24px;padding:0 22px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;pointer-events:auto',
+      kb: ['latam', 'us'][st.kb], nextKb: () => set({ kb: 1 - st.kb }),
+      isForm: st.phase !== 'start', isStarting: st.phase === 'start', isOther: st.user === 1,
+      cardAnim: failed ? (st.err % 2 ? 'shake' : 'pop') : '',
+      other: st.other, typeUser: (e) => set({ other: e.target.value, note: '' }),
+      pw: st.pw, typePw: (e) => set({ pw: e.target.value, note: '' }), pwType: st.show ? 'text' : 'password', show: st.show,
+      toggleEye: () => set({ show: !st.show }),
+      key: (e) => {
+        const caps = e.getModifierState ? e.getModifierState('CapsLock') : st.caps;
+        if (caps !== st.caps) set({ caps });
+        if (e.key === 'Enter') this.submit();
+      },
+      submit: () => this.submit(),
+      fieldStyle: 'flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;padding-right:2px;background:rgba(255,255,255,.6);border:2px solid ' + (failed ? 'var(--err)' : 'var(--line)'),
+      menu: st.menu, chev: st.menu ? '▴' : '▾', toggleMenu: () => set({ menu: !st.menu }),
+      sessName: sess[1], sessCmd: sess[2] || st.custom,
+      isCustom: sess[0] === 'custom', custom: st.custom, typeCmd: (e) => set({ custom: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

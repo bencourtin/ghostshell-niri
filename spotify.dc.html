@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Música: tema Spicetify</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.95}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+.pill{height:44px;border-radius:22px;padding:0 16px}
+.ib{width:44px;height:44px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.row:hover{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<main style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px">
+    <span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span>
+    <span style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;gap:10px;font-size:13px;min-width:300px;justify-content:center"><span aria-hidden="true" style="{{artSm}}"></span><strong>{{title}}</strong><span style="color:var(--mut)">{{artist}}</span></span>
+    <span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">14:32</span>
+  </div>
+
+  <nav aria-label="Biblioteca" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:14px;top:76px;bottom:118px;width:270px;padding:14px;display:flex;flex-direction:column;gap:6px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="3"><button class="pill row" onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+    <strong style="font-size:12px;color:var(--mut);padding:14px 16px 4px">TUS LISTAS</strong>
+    <sc-for list="{{lists}}" as="l" hint-placeholder-count="5"><button class="row" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="{{l.style}}"><span aria-hidden="true" style="{{l.art}}"></span><span style="text-align:left"><strong style="display:block;font-size:13px">{{l.name}}</strong><span style="font-size:11px;color:var(--mut)">{{l.sub}}</span></span></button></sc-for>
+  </nav>
+
+  <section aria-label="Lista" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:298px;top:76px;bottom:118px;right:354px;display:flex;flex-direction:column">
+    <header style="display:flex;gap:22px;align-items:flex-end;padding:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 28%,transparent),transparent)">
+      <span aria-hidden="true" style="{{hero}}"></span>
+      <div style="min-width:0"><span style="font-size:12px;color:var(--mut)">Lista</span><h1 style="margin:2px 0 8px;font-size:46px;line-height:1.05">{{listName}}</h1><span style="font-size:13px;color:var(--mut)">6 canciones · 24 min</span>
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="pill" onClick="{{toggle}}" style="background:var(--ac);color:var(--on);font-weight:700">{{playLabel}}</button><button class="ib" aria-label="Aleatorio" aria-pressed="{{shuffle}}" onClick="{{toggleShuffle}}" style="{{shufStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-2 4-4M14 9c1-1 2-2 3-2h3M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg></button></div></div>
+    </header>
+    <div style="padding:6px 14px;display:flex;flex-direction:column;gap:2px">
+      <sc-for list="{{tracks}}" as="t" hint-placeholder-count="6"><button class="row" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="{{t.style}}"><span class="m" style="width:28px;font-size:12px">{{t.n}}</span><span style="flex:1;text-align:left;min-width:0"><strong style="display:block;font-size:14px">{{t.title}}</strong><span style="font-size:12px;color:var(--mut)">{{t.artist}}</span></span><span style="width:220px;text-align:left;font-size:12px;color:var(--mut)">{{t.album}}</span><span class="m" style="font-size:12px;color:var(--mut)">{{t.len}}</span></button></sc-for>
+    </div>
+  </section>
+
+  <aside aria-label="Reproduciendo" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;right:14px;top:76px;bottom:118px;width:326px;padding:18px;display:flex;flex-direction:column;gap:12px">
+    <span aria-hidden="true" style="{{artBig}}"></span>
+    <div><strong style="display:block;font-size:20px">{{title}}</strong><span style="color:var(--mut);font-size:13px">{{artist}}</span></div>
+    <strong style="font-size:12px;color:var(--mut);margin-top:8px">A CONTINUACIÓN</strong>
+    <sc-for list="{{queue}}" as="q" hint-placeholder-count="3"><button class="row" onClick="{{q.pick}}" style="min-height:48px;border-radius:14px;padding:0 10px;text-align:left"><strong style="display:block">{{q.title}}</strong><span style="font-size:11px;color:var(--mut)">{{q.artist}}</span></button></sc-for>
+  </aside>
+
+  <footer style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:14px;right:14px;bottom:14px;height:92px;display:flex;align-items:center;gap:20px;padding:0 20px">
+    <div style="width:300px;display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="{{artMd}}"></span><span style="flex:1;min-width:0"><strong style="display:block;font-size:14px">{{title}}</strong><span style="font-size:12px;color:var(--mut)">{{artist}}</span></span><button class="ib" aria-label="Me gusta" aria-pressed="{{liked}}" onClick="{{toggleLike}}" style="{{likeStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6-8 11-8 11z"></path></svg></button></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="display:flex;align-items:center;gap:6px"><button class="ib" aria-label="Aleatorio" onClick="{{toggleShuffle}}" style="{{shufStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-2 4-4M14 9c1-1 2-2 3-2h3M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg></button><button class="ib" aria-label="Anterior" onClick="{{prev}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-9 6 9 6zM6 6v12"></path></svg></button><button class="ib" aria-label="Reproducir o pausar" onClick="{{toggle}}" style="background:var(--ac);color:var(--on)"><sc-if value="{{playing}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"></path></svg></sc-if><sc-if value="{{paused}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"></path></svg></sc-if></button><button class="ib" aria-label="Siguiente" onClick="{{next}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l9 6-9 6zM18 6v12"></path></svg></button><button class="ib" aria-label="Repetir" aria-pressed="{{repeat}}" onClick="{{toggleRepeat}}" style="{{repStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"></path></svg></button></div>
+      <div style="display:flex;align-items:center;gap:10px;width:100%;max-width:560px"><span class="m" style="font-size:11px">{{elapsed}}</span><input type="range" min="0" max="100" aria-label="Posición" value="{{pos}}" onChange="{{seek}}" style="flex:1;accent-color:var(--ac)"><span class="m" style="font-size:11px">{{len}}</span></div>
+    </div>
+    <div style="width:300px;display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+      <div role="group" aria-label="Paleta de demostración" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:40px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+      <button class="pill" onClick="{{toggleMode}}" style="background:var(--soft)">{{modeLabel}}</button>
+    </div>
+  </footer>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['noche','#5ee6d0','#00695c'],['violeta','#c3b0ff','#5b45a8'],['bosque','#9be08a','#2f6b22'],['atardecer','#ffb08a','#9a4a12'],['oceano','#74d4ff','#00658a'],['arena','#e3c54a','#6f5d00']];
+const TRACKS = [['Niebla en el puerto','Los Faros','Mareas','3:48'],['Circuito abierto','Ana Volt','Protoboard','4:05'],['夜车 (tren nocturno)','Lin & Co.','Estaciones','3:32'],['Cordillera','Sur Magnético','Altura','5:10'],['Compilando','Ana Volt','Protoboard','2:57'],['Última señal','Los Faros','Mareas','4:21']];
+const LISTS = [['Para programar','34 canciones'],['Ranked nocturno','21 canciones'],['Estudiando chino','18 canciones'],['Soldando','27 canciones'],['Favoritas','142 canciones']];
+const secs = (s) => { const [m, x] = s.split(':').map(Number); return m * 60 + x; };
+const fmt = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+class Component extends DCLogic {
+  state = { pal: 5, dark: false, tr: 0, playing: true, pos: 32, list: 0, nav: 0, shuffle: false, repeat: false, liked: {} };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const ac = PALS[st.pal][st.dark ? 1 : 2];
+    const t = TRACKS[st.tr];
+    const art = (n, size, r) => 'display:block;flex:none;width:' + size + ';height:' + size + ';border-radius:' + r + 'px;background:linear-gradient(' + (120 + n * 47) + 'deg,var(--ac),color-mix(in srgb,var(--ac) ' + (20 + (n * 13) % 40) + '%,#1b1710))';
+    const go = (n) => set({ tr: (n + TRACKS.length) % TRACKS.length, pos: 0, playing: true });
+    const tog = (on) => on ? 'color:var(--ac);background:var(--soft)' : '';
+    const vars = st.dark
+      ? '--tx:#e8f0f4;--mut:#aebdc6;--on:#08140f;--card:color-mix(in srgb,' + ac + ' 7%,#10171e);--base:color-mix(in srgb,' + ac + ' 6%,#080c11)'
+      : '--tx:#1f1b13;--mut:#5b5446;--on:#fff;--card:color-mix(in srgb,' + ac + ' 4%,#fdf9ef);--base:color-mix(in srgb,' + ac + ' 22%,#d9d2c0)';
+    return {
+      root: vars + ';--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 18%,transparent);--soft:color-mix(in srgb,' + ac + ' 14%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:var(--base)',
+      title: t[0], artist: t[1], len: t[3], elapsed: fmt(secs(t[3]) * st.pos / 100), pos: st.pos, seek: (e) => set({ pos: Number(e.target.value) }),
+      artSm: art(st.tr, '26px', 8), artMd: art(st.tr, '56px', 14), artBig: art(st.tr, '288px', 20), hero: art(st.list + 2, '168px', 20),
+      nav: ['Inicio','Buscar','Biblioteca'].map((label, n) => ({ label, on: st.nav === n, pick: () => set({ nav: n }), style: 'text-align:left;' + (st.nav === n ? 'background:var(--soft);color:var(--ac);font-weight:700' : '') })),
+      lists: LISTS.map(([name, sub], n) => ({ name, sub, on: st.list === n, pick: () => set({ list: n }), art: art(n + 2, '40px', 10), style: 'display:flex;align-items:center;gap:12px;height:54px;border-radius:16px;padding:0 8px;' + (st.list === n ? 'background:var(--soft)' : '') })),
+      listName: LISTS[st.list][0],
+      tracks: TRACKS.map(([title, artist, album, len], n) => ({ title, artist, album, len, n: st.tr === n ? '▶' : n + 1, on: st.tr === n, pick: () => go(n), style: 'display:flex;align-items:center;gap:10px;height:58px;border-radius:16px;padding:0 14px;' + (st.tr === n ? 'background:var(--soft);color:var(--ac)' : '') })),
+      queue: [1,2,3].map((k) => { const n = (st.tr + k) % TRACKS.length; return { title: TRACKS[n][0], artist: TRACKS[n][1], pick: () => go(n) }; }),
+      playing: st.playing, paused: !st.playing, playLabel: st.playing ? 'Pausar' : 'Reproducir', toggle: () => set({ playing: !st.playing }),
+      prev: () => go(st.tr - 1), next: () => go(st.tr + 1),
+      shuffle: st.shuffle, toggleShuffle: () => set({ shuffle: !st.shuffle }), shufStyle: tog(st.shuffle),
+      repeat: st.repeat, toggleRepeat: () => set({ repeat: !st.repeat }), repStyle: tog(st.repeat),
+      liked: !!st.liked[st.tr], toggleLike: () => set({ liked: { ...st.liked, [st.tr]: !st.liked[st.tr] } }), likeStyle: tog(st.liked[st.tr]),
+      dots: PALS.map(([name, d, l], n) => ({ name, on: st.pal === n, pick: () => set({ pal: n }), style: 'display:block;width:22px;height:22px;border-radius:11px;background:' + (st.dark ? d : l) + ';border:' + (st.pal === n ? '3px solid var(--tx)' : '0') + ';box-sizing:border-box' })),
+      toggleMode: () => set({ dark: !st.dark }), modeLabel: st.dark ? 'Modo claro' : 'Modo oscuro'
+    };
+  }
+}
+</script>
+</body>
+</html>
