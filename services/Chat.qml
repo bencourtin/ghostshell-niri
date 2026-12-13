@@ -47,20 +47,23 @@ Singleton {
             name: "Claude",
             bin: "claude",
             via: "claude -p",
-            models: [["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"], ["fable", "Fable"]]
+            color: "#b4552d",
+            models: [["opus", "Opus", "Trabajo complejo"], ["sonnet", "Sonnet", "Uso diario"], ["haiku", "Haiku", "Respuestas rápidas"], ["fable", "Fable", "Problemas difíciles"]]
         },
         {
             id: "gpt",
             name: "ChatGPT",
             bin: "codex",
             via: "codex exec",
-            models: [["", "por defecto de Codex"]].concat(codexModels.map(m => [m.slug, m.name]))
+            color: "#0f7a63",
+            models: [["", "Por defecto", "El que use Codex"]].concat(codexModels.map(m => [m.slug, m.name, m.desc]))
         },
         {
             id: "gemini",
             name: "Gemini",
             bin: "agy",
             via: "agy -p",
+            color: "#3b63c4",
             models: []
         },
         {
@@ -68,9 +71,23 @@ Singleton {
             name: "Local",
             bin: "ollama",
             via: "ollama",
+            color: "#6f5d00",
             models: []
         }
     ]
+    // Las descripciones de Codex vienen en inglés: se resumen.
+    function spanish(text: string): string {
+        if (/legacy|previous generation/i.test(text))
+            return "Generación anterior";
+        if (/affordable|simpler|easier/i.test(text))
+            return "Rápido y económico";
+        if (/everyday|go-to/i.test(text))
+            return "Uso diario";
+        if (/visual|computer use/i.test(text))
+            return "Visión y uso del equipo";
+        return text;
+    }
+
     // ---------- modelos de Codex ----------
     // Codex guarda la lista real (la de su selector) en ~/.codex/models_cache.json:
     // se muestran los de visibility "list", por prioridad, con sus niveles de esfuerzo.
@@ -85,6 +102,7 @@ Singleton {
                 root.codexModels = (JSON.parse(text()).models || []).filter(m => m.visibility === "list").sort((a, b) => a.priority - b.priority).map(m => ({
                             slug: m.slug,
                             name: m.display_name,
+                            desc: root.spanish(m.description || ""),
                             efforts: (m.supported_reasoning_levels || []).map(r => r.effort),
                             defaultEffort: m.default_reasoning_level
                         }));
@@ -98,12 +116,20 @@ Singleton {
     // Claude Code: --effort low|medium|high|xhigh|max (claude --help).
     // Codex: -c model_reasoning_effort=<nivel>, con los niveles de cada modelo.
     readonly property var effortNames: ({
-            low: "bajo",
-            medium: "medio",
-            high: "alto",
-            xhigh: "muy alto",
-            max: "máximo",
-            ultra: "ultra"
+            low: "Bajo",
+            medium: "Medio",
+            high: "Alto",
+            xhigh: "Extra",
+            max: "Máx",
+            ultra: "Ultra"
+        })
+    readonly property var effortHints: ({
+            low: "respuesta veloz",
+            medium: "equilibrado",
+            high: "razona más",
+            xhigh: "a fondo",
+            max: "sin ahorrar",
+            ultra: "el máximo del modelo"
         })
     readonly property var efforts: {
         if (Config.ai.provider === "claude")

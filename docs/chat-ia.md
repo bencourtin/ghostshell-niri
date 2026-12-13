@@ -69,3 +69,11 @@ qs ipc -p ~/proyectos/niri-shell call chat reset
   probar.
 - **`c` es un alias en el zsh del usuario**: las funciones de prueba necesitan
   otro nombre.
+
+## Diseño B «Cápsula» (backlog 11)
+
+El texto va arriba y debajo el botón «modelo · esfuerzo», que abre un
+desplegable con proveedor, modelo y el esfuerzo en barras. Otro clic en la
+barra elegida vuelve a «por defecto» (en el botón, «auto»). Los modelos y
+niveles de Codex salen de `~/.codex/models_cache.json`; sus descripciones se
+resumen en español. Adjuntar archivos llegará con la bandeja de archivos.
