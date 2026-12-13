@@ -66,7 +66,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -86,6 +86,23 @@ Item {
                 IslandState.openDash("dev");
                 break;
             }
+        }
+    }
+
+    // Arrastrar archivos sobre la isla abre la bandeja; soltarlos los añade.
+    DropArea {
+        anchors.fill: parent
+        z: 2
+        keys: ["text/uri-list"]
+        onEntered: drag => {
+            if (drag.hasUrls)
+                IslandState.filesOpen = true;
+        }
+        onDropped: drop => {
+            if (!drop.hasUrls)
+                return;
+            FileTray.add(drop.urls);
+            drop.accept(Qt.CopyAction);
         }
     }
 
@@ -143,6 +160,8 @@ Item {
                     return serialComp;
                 case "cc":
                     return ccComp;
+                case "files":
+                    return filesComp;
                 default:
                     return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
                 }
@@ -204,6 +223,7 @@ Item {
     Component { id: mixerComp; MixerView {} }
     Component { id: gameComp; GameView {} }
     Component { id: ccComp; ClaudeView {} }
+    Component { id: filesComp; FilesView { output: root.output } }
     Component { id: vramComp; VramView {} }
     Component {
         id: volComp

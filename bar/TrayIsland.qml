@@ -151,6 +151,25 @@ Island {
         Icon { anchors.centerIn: parent; name: "gamepad" }
     }
 
+    // ---------- bandeja de archivos ----------
+    BarButton {
+        visible: FileTray.files.length > 0
+        visualSize: 30
+        visualWidth: Config.verticalBar ? visualSize : filesText.implicitWidth + 14
+        background: Theme.alpha(Theme.overlay, hovered || IslandState.filesOpen ? 0.14 : 0)
+        tooltip: "Bandeja de archivos"
+        onClicked: IslandState.filesOpen = !IslandState.filesOpen
+        Text {
+            id: filesText
+            anchors.centerIn: parent
+            text: "⧉ " + FileTray.files.length
+            color: Theme.text
+            font.family: Theme.font.mono
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
+    }
+
     // ---------- distribución de teclado ----------
     // Clic = siguiente (igual que Mod+Espacio). Con una sola no se muestra.
     BarButton {

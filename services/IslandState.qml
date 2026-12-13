@@ -30,12 +30,15 @@ Singleton {
     property string dashTab: "sum"         // sum | media | perf | dev
     property string perfMetric: "cpu"      // cpu | gpu | vram | ram
     property bool dashOpen: false
+    // Bandeja de archivos: no es un panel (su capa a pantalla completa
+    // taparía la ventana a la que se quiere arrastrar).
+    property bool filesOpen: false
     property string flash: ""          // notif | vol | media | serial | ""
     property var payload: null             // datos del estado temporal
 
     // Un pedido de permiso de Claude Code tapa los avisos pasajeros; sus otras
     // vistas les ceden el lugar.
-    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : (flash || (ClaudeCode.view ? "cc" : "idle"))
+    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : filesOpen ? "files" : (flash || (ClaudeCode.view ? "cc" : "idle"))
 
     readonly property var sizes: ({
             idle: Config.verticalBar ? [44, 150, 22] : [400, 44, 22],
@@ -47,6 +50,7 @@ Singleton {
             vol: [300, 44, 22],
             media: [420, 110, 30],
             serial: [360, 120, 26],
+            files: [400, Math.min(348, 138 + FileTray.files.length * 54), 28],
             cc: [440, ClaudeCode.viewHeight, 26]
         })
     readonly property var size: sizes[state]

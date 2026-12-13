@@ -36,6 +36,7 @@ services/Network.qml   estado de red (NetworkManager)
 services/Sensors.qml   temperatura de la CPU
 services/Brightness.qml brillo del monitor por DDC/CI (ddcutil)
 services/Interruptions.qml qué se cortaría al reiniciar o apagar
+services/FileTray.qml  bandeja de archivos
 services/Profiles.qml  perfiles (normal, programar, electrónica, jugar)
 services/ClaudeCode.qml  Claude Code: estado y permisos (con scripts/claude-hook.py)
 services/Games.qml     juegos de Steam

@@ -138,6 +138,35 @@ Item {
                 }
                 spacing: 4
 
+                // Archivo adjunto desde la bandeja: clic para quitarlo.
+                Rectangle {
+                    visible: FileTray.attached !== null
+                    Layout.maximumWidth: box.width
+                    implicitWidth: chipText.implicitWidth + 24
+                    implicitHeight: Theme.size.hit
+                    radius: 14
+                    color: Theme.alpha(FileTray.attached?.kind === "none" ? Theme.danger : Theme.accent, 0.16)
+                    Text {
+                        id: chipText
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideMiddle
+                        textFormat: Text.PlainText
+                        text: "⧉ " + (FileTray.attached?.name ?? "") + (FileTray.attached?.reason ? " · " + FileTray.attached.reason : "") + "  ×"
+                        color: Theme.text
+                        font.family: Theme.font.mono
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: FileTray.detach()
+                    }
+                }
+
                 Flickable {
                     id: scroll
                     Layout.fillWidth: true

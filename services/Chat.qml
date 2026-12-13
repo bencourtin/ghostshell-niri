@@ -225,6 +225,17 @@ Singleton {
         if (text === "" || busy)
             return;
         const pid = Config.ai.provider;
+        const file = FileTray.attached;
+        if (file) {
+            const problem = file.kind === "none" ? file.name + " no se puede enviar: " + file.reason + "."
+                : file.kind === "reading" ? "Todavía estoy leyendo " + file.name + "."
+                : file.kind === "image" && pid !== "gpt" ? "Sin herramientas, Claude no puede abrir imágenes: usa ChatGPT o quita el adjunto."
+                : "";
+            if (problem) {
+                push({role: "assistant", text: problem, error: true, provider: pid});
+                return;
+            }
+        }
         if (!available(pid)) {
             push({
                 role: "assistant",
@@ -236,7 +247,7 @@ Singleton {
         }
         push({
             role: "user",
-            text,
+            text: file ? text + "\n\n⧉ " + file.name : text,
             provider: pid
         });
         push({
@@ -249,7 +260,16 @@ Singleton {
         busy = true;
         proc.provider = pid;
         // Con la entrada estándar cerrada: si no, codex exec espera leerla.
-        proc.command = [Quickshell.shellDir + "/scripts/nostdin.sh"].concat(pid === "gpt" ? codexCommand(text) : claudeCommand(text));
+        // Un mensaje que empiece por "-" no debe tomarse como opción de la CLI.
+        let prompt = text.startsWith("-") ? " " + text : text;
+        if (file?.kind === "text")
+            prompt += "\n\n--- Archivo adjunto: " + file.name + " ---\n" + file.content;
+        const command = pid === "gpt" ? codexCommand(prompt) : claudeCommand(prompt);
+        // codex: la imagen va como opción, antes del identificador y el mensaje.
+        if (file?.kind === "image")
+            command.splice(command.indexOf("--json"), 0, "--image=" + file.path);
+        FileTray.detach();
+        proc.command = [Quickshell.shellDir + "/scripts/nostdin.sh"].concat(command);
         proc.running = true;
     }
 
