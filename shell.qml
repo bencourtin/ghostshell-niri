@@ -27,6 +27,8 @@ ShellRoot {
     readonly property var _idle: Idle
     // Registra su IPC desde el arranque.
     readonly property var _game: GameMode
+    // Escucha a los hooks de Claude Code desde el arranque.
+    readonly property var _claude: ClaudeCode
 
     // Una barra por pantalla; Variants crea y destruye al conectar monitores.
     Variants {

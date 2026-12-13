@@ -32,7 +32,9 @@ Singleton {
     property string flash: ""          // notif | vol | media | serial | ""
     property var payload: null             // datos del estado temporal
 
-    readonly property string state: dashOpen ? "dash" : (flash || "idle")
+    // Un pedido de permiso de Claude Code tapa los avisos pasajeros; sus otras
+    // vistas les ceden el lugar.
+    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : (flash || (ClaudeCode.view ? "cc" : "idle"))
 
     readonly property var sizes: ({
             idle: Config.verticalBar ? [44, 150, 22] : [400, 44, 22],
@@ -43,7 +45,8 @@ Singleton {
             vram: [380, 226, 28],
             vol: [300, 44, 22],
             media: [420, 110, 30],
-            serial: [360, 120, 26]
+            serial: [360, 120, 26],
+            cc: [440, ClaudeCode.viewHeight, 26]
         })
     readonly property var size: sizes[state]
     // Reposo con música solo si Ajustes > Barra e islas > Isla central lo permite.

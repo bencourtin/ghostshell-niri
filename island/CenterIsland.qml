@@ -66,7 +66,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -86,6 +86,28 @@ Item {
                 IslandState.openDash("dev");
                 break;
             }
+        }
+    }
+
+    // Punto mientras Claude Code trabaja: clic = ver qué hace.
+    Item {
+        z: 1
+        visible: root.state_ === "idle" && ClaudeCode.working.length > 0 && !Config.verticalBar
+        anchors.right: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 28
+        height: 44
+        Rectangle {
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            radius: 5
+            color: Theme.warm
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: ClaudeCode.show("work", ClaudeCode.working[0], 8000)
         }
     }
 
@@ -119,6 +141,8 @@ Item {
                     return mediaComp;
                 case "serial":
                     return serialComp;
+                case "cc":
+                    return ccComp;
                 default:
                     return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
                 }
@@ -179,6 +203,7 @@ Item {
     }
     Component { id: mixerComp; MixerView {} }
     Component { id: gameComp; GameView {} }
+    Component { id: ccComp; ClaudeView {} }
     Component { id: vramComp; VramView {} }
     Component {
         id: volComp

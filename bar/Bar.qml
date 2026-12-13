@@ -125,6 +125,8 @@ PanelWindow {
         IslandRegion { name: "tray"; rounded: region.rounded }
         IslandRegion { name: "system"; rounded: region.rounded }
         Region { item: center; radius: region.rounded ? center.radius : 0 }
+        // El punto de "Claude Code trabajando", a la izquierda de la central.
+        Region { x: ClaudeCode.working.length ? center.x - 28 : 0; y: center.y; width: ClaudeCode.working.length ? 28 : 0; height: ClaudeCode.working.length ? 44 : 0 }
     }
     mask: BarRegion {}
     BackgroundEffect.blurRegion: Theme.blurOn ? glassRegion : null
