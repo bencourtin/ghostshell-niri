@@ -42,7 +42,10 @@ Singleton {
         if (value !== null)
             return [{kind: "calc", group: "Calculadora · Intro para copiar", name: q + " = " + value, value}, askRow(query)];
 
-        const rows = [];
+        // Los comandos también salen sin ">", desde tres letras y por el principio
+        // del nombre, para no llenar de comandos una búsqueda de apps.
+        const rows = q.length < 3 ? [] : commands.filter(c => c.name.startsWith(q))
+            .map(c => ({kind: "command", group: "Comandos", name: "> " + c.name, target: c.target}));
         for (const w of Object.values(Niri.windows)) {
             if (((w.title || "") + " " + (w.app_id || "")).toLowerCase().includes(q))
                 rows.push({kind: "window", group: "Ventanas", name: w.title || w.app_id, id: w.id});
