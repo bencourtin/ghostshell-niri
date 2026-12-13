@@ -115,9 +115,8 @@ Singleton {
         if (A)
             A.time.forEach((t, i) => aqiAt[t] = A.us_aqi[i]);
 
-        // Primera hora >= hora actual de la ciudad (current.time viene en hora local).
-        const nowKey = f.current.time.slice(0, 13) + ":00";
-        let start = H.time.findIndex(t => t >= nowKey);
+        // "Por hora" empieza en la próxima hora (current.time viene en hora local).
+        let start = H.time.findIndex(t => t > f.current.time);
         if (start < 0)
             start = 0;
         const hours = [];
@@ -174,11 +173,12 @@ Singleton {
         root.cities = copy;
     }
 
-    // Hora local de una ciudad (para mostrar la de Shanghái).
-    function localTime(city): string {
+    // Hora local de una ciudad en el instante `now` (se pasa un reloj para que
+    // el texto avance solo).
+    function localTime(city, now: date): string {
         if (!city?.ok)
             return "";
-        const d = new Date(Date.now() + city.offsetSec * 1000);
+        const d = new Date(now.getTime() + city.offsetSec * 1000);
         return d.toISOString().slice(11, 16);
     }
 
@@ -187,6 +187,15 @@ Singleton {
         running: true
         repeat: true
         triggeredOnStart: true
+        onTriggered: root.refresh()
+    }
+
+    // Al iniciar sesión la red puede no estar lista: mientras falte alguna
+    // ciudad, reintentar cada minuto en vez de esperar los 15.
+    Timer {
+        interval: 60 * 1000
+        running: root.cities.some(c => !c.ok)
+        repeat: true
         onTriggered: root.refresh()
     }
 

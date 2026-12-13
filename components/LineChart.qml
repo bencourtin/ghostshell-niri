@@ -14,6 +14,7 @@ Canvas {
     property var series: []
     property var colors: []
     property real lineWidth: 2
+    property bool dots: true
 
     onSeriesChanged: requestPaint()
     onColorsChanged: requestPaint()
@@ -59,7 +60,7 @@ Canvas {
             // Puntos en cada valor.
             ctx.fillStyle = String(colors[k] ?? Theme.accent);
             s.forEach((v, i) => {
-                if (v === null || v === undefined)
+                if (!root.dots || v === null || v === undefined)
                     return;
                 ctx.beginPath();
                 ctx.arc(colW * (i + 0.5), pad + (1 - (v - lo) / span) * (height - 2 * pad), 2.5, 0, 2 * Math.PI);

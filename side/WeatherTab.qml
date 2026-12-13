@@ -8,6 +8,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.components
 
@@ -57,6 +58,13 @@ Flickable {
         };
     }
 
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+    // Datos de hace más de una hora: avisarlo (sin red, p. ej.).
+    readonly property bool stale: ok && clock.date.getTime() - w.updated > 3600000
+
     function dayName(iso: string, i: int): string {
         if (i === 0)
             return "Hoy";
@@ -76,33 +84,47 @@ Flickable {
         // ---------- ciudad ----------
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
             Repeater {
-                model: Weather.cities
+                model: 2
                 delegate: Rectangle {
                     id: chip
-                    required property var modelData
                     required property int index
+                    readonly property var city: Weather.cities[index]
                     readonly property bool on: root.cityIdx === index
                     Layout.fillWidth: true
-                    implicitHeight: Theme.size.hit
-                    radius: 14
-                    color: on ? Theme.alpha(Theme.accent, 0.2) : Theme.alpha(Theme.overlay, cm.containsMouse ? 0.1 : 0.06)
-                    RowLayout {
-                        anchors.centerIn: parent
-                        spacing: 8
+                    Layout.preferredWidth: 1
+                    implicitHeight: info.implicitHeight + 20
+                    radius: 16
+                    color: on ? Theme.alpha(Theme.accent, 0.18) : Theme.alpha(Theme.overlay, cm.containsMouse ? 0.12 : 0.07)
+                    border.width: 1
+                    border.color: on ? Theme.accent : "transparent"
+                    Column {
+                        id: info
+                        x: 12
+                        y: 10
+                        width: parent.width - 24
+                        spacing: 2
                         Text {
-                            text: chip.modelData.name
-                            color: chip.on ? Theme.accent : Theme.text
+                            text: chip.city.name
+                            color: Theme.text
                             font.family: Theme.font.sans
-                            font.pixelSize: Theme.font.body
-                            font.weight: Font.Medium
+                            font.pixelSize: 12
+                            font.weight: Font.Bold
                         }
                         Text {
-                            visible: chip.modelData.ok
-                            text: chip.modelData.ok ? chip.modelData.current.temp + "° · " + Weather.localTime(chip.modelData) : ""
-                            color: Theme.muted
+                            text: chip.city.ok ? Weather.localTime(chip.city, clock.date) : "--:--"
+                            color: Theme.text
                             font.family: Theme.font.mono
+                            font.pixelSize: 20
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: chip.city.ok ? chip.city.current.temp + "° · " + Weather.describe(chip.city.current.code) : "cargando…"
+                            color: Theme.muted
+                            font.family: Theme.font.sans
                             font.pixelSize: 11
                         }
                     }
@@ -135,7 +157,7 @@ Flickable {
 
             // Lluvia: 14 gotas cayendo, cada una a su ritmo.
             Repeater {
-                model: hero.rain ? 14 : 0
+                model: hero.rain && Theme.anim.scale > 0 ? 14 : 0
                 delegate: Rectangle {
                     required property int index
                     x: (index * 67) % 330 + 8
@@ -143,12 +165,14 @@ Flickable {
                     height: 12
                     radius: 1
                     color: Qt.rgba(0.63, 0.8, 1, 0.55)
-                    NumberAnimation on y {
-                        from: -20
-                        to: 200
+                    // t recorre 0..1; el desfase reparte las gotas en la caída.
+                    property real t: 0
+                    y: -20 + ((t + (index % 7) / 7) % 1) * 220
+                    NumberAnimation on t {
+                        from: 0
+                        to: 1
                         duration: (900 + (index % 4) * 250) * Math.max(Theme.anim.scale, 0.01)
                         loops: Animation.Infinite
-                        running: Theme.anim.scale > 0
                     }
                 }
             }
@@ -173,7 +197,9 @@ Flickable {
                         font.weight: Font.Bold
                     }
                     Text {
-                        text: root.ok ? "act. " + Qt.formatTime(new Date(root.w.updated), "HH:mm") : "cargando…"
+                        text: !root.ok ? "cargando…"
+                            : root.stale ? "sin actualizar desde " + Qt.formatTime(new Date(root.w.updated), "HH:mm")
+                            : "hora local " + Weather.localTime(root.w, clock.date)
                         color: Qt.rgba(1, 1, 1, 0.75)
                         font.family: Theme.font.mono
                         font.pixelSize: 11
@@ -318,6 +344,7 @@ Flickable {
                     implicitHeight: 48
                     series: [root.series.top, root.series.low]
                     colors: [Theme.warm, Theme.accent]
+                    dots: false
                 }
                 Row {
                     id: lowRow
@@ -399,6 +426,7 @@ Flickable {
                     implicitHeight: 48
                     series: [root.series.hour]
                     colors: [Theme.warm]
+                    dots: false
                 }
             }
         }
