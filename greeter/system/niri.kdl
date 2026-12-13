@@ -1,0 +1,21 @@
+// niri mínimo para el greeter. Sin atajos: cambiar de TTY (Ctrl+Alt+F2) lo
+// trae niri incorporado.
+input {
+    keyboard {
+        xkb {
+            layout "us,latam"
+        }
+        numlock
+    }
+}
+
+output "DP-1" {
+    mode "1920x1080@143.981"
+    scale 1
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+spawn-at-startup "/usr/local/share/niri-greeter/run.sh"

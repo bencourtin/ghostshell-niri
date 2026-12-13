@@ -31,6 +31,8 @@ ShellRoot {
     readonly property var _claude: ClaudeCode
     // El historial del portapapeles registra desde el arranque.
     readonly property var _clipboard: Clipboard
+    // Publica fondo, colores y clima para la pantalla de login.
+    readonly property var _greeterExport: GreeterExport
 
     // Una barra por pantalla; Variants crea y destruye al conectar monitores.
     Variants {

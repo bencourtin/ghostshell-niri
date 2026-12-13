@@ -3,7 +3,7 @@
 Reemplazo de ReGreet hecho con Quickshell. Referencia: sección "Greeter" del
 handoff y `greeter.dc.html`.
 
-**Estado:** paso 1 de 4 (vista previa). Nada instalado; `/etc` sin cambios.
+**Estado:** instalador listo; falta ejecutarlo y probar con un reinicio.
 
 ```sh
 qs -p ~/proyectos/niri-shell/greeter                          # pantalla completa
@@ -37,9 +37,22 @@ La contraseña nunca se guarda ni se registra.
 `weather.json`: `{"home":{"temp":17},"other":{"temp":6}}`. Si falta, se omiten
 las temperaturas.
 
-## Pendiente (pasos 2 a 4)
+## Instalación
 
-- Que el shell exporte fondo, colores y clima.
-- Instalar Space Grotesk a nivel de sistema (hoy está en tu home).
-- Config de niri propia del greeter, que termine al lanzar la sesión.
-- Respaldar `/etc/greetd`, mostrar el diff, anotar la vuelta atrás y probar TTY.
+```sh
+sudo greeter/install.sh             # copia archivos; greetd sigue con ReGreet
+sudo greeter/install.sh --activate  # además cambia /etc/greetd/config.toml
+```
+
+El instalador copia la app: tras modificar `greeter/`, hay que volver a ejecutarlo.
+El shell (`services/GreeterExport.qml`) mantiene al día fondo, colores y clima.
+
+## Vuelta atrás
+
+Si niri o el greeter no arrancan, se abre ReGreet solo. Si la pantalla queda
+colgada: `Ctrl+Alt+F2`, iniciar sesión y
+
+```sh
+sudo cp /etc/greetd/config.toml.antes-niri-greeter /etc/greetd/config.toml
+sudo systemctl restart greetd
+```

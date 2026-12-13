@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lo lanza greetd como usuario `greeter`.
+export HOME=/var/lib/niri-greeter
+export XDG_CACHE_HOME="$HOME/cache" XDG_STATE_HOME="$HOME/state" XDG_CONFIG_HOME="$HOME/config"
+# Si niri no arranca, ReGreet en cage (el greeter anterior).
+niri -c /usr/local/share/niri-greeter/niri.kdl || exec cage -s -- regreet
