@@ -1,7 +1,8 @@
 # niri-shell
 
 Shell de escritorio personal hecho con Quickshell sobre niri.
-Referencia visual: `mockup.dc.html` (y el artifact enlazado en `HANDOFF.md`).
+Referencia vigente: `HANDOFF_V2.md` y `mockup.dc.html` (su mockup). `HANDOFF.md`
+es la primera versión y queda solo como historia.
 
 Probado con **Quickshell 0.3.2**, **niri 26.04** y **matugen 4.2.0**.
 
@@ -75,16 +76,19 @@ docs/                  notas de diseño y del pipeline
 - Fuentes: Space Grotesk (en `~/.local/share/fonts`, de Google Fonts, licencia OFL),
   JetBrainsMono Nerd Font, Noto Sans CJK (`noto-fonts-cjk`)
 
-## Hitos
+## Hitos de v1 (`HANDOFF_V2.md`)
 
-1. ✅ Esqueleto, singleton `Theme`, archivo de config, pipeline de matugen
-2. ✅ Barra con las cinco islas
-3. ✅ Centro de control y menú de apagado
-4. ✅ Notificaciones, dashboard central, media, clima
-5. ✅ Ajustes (incluye almacenamiento)
-6. ✅ Chat IA (Claude y ChatGPT)
+1. ✅ Tema y config
+2. ✅ Barra (posición y orden configurables)
+3. ✅ Isla central (música o fecha en mandarín, Santiago y Shanghái)
+4. ✅ Lanzador y categorías
+5. ✅ Notificaciones
+6. ✅ Volumen (mezclador por app)
+7. ⬜ Menú de apagado
 
-Detalle: [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2),
+Los hitos anteriores (tags `m1`–`m6`, de `HANDOFF.md`) cubren además centro de
+control, dashboard, clima, Ajustes y chat IA. Notas de diseño:
+ [docs/tema.md](docs/tema.md) (hito 1), [docs/barra.md](docs/barra.md) (hito 2),
 [docs/centro-de-control.md](docs/centro-de-control.md) (hito 3),
 [docs/isla-y-paneles.md](docs/isla-y-paneles.md) (hito 4),
 [docs/ajustes.md](docs/ajustes.md) (hito 5),
