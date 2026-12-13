@@ -13,7 +13,8 @@ abriendo la herramienta de niri.
 - **Grabar:** región o pantalla, 60 fps, audio del sistema (sin micrófono), a
   `~/Videos/Recordings`. Se detiene desde la isla o con
   `qs ipc -p ~/proyectos/niri-shell call capture stop`. Necesita
-  `gpu-screen-recorder`.
+  `gpu-screen-recorder`. Las zonas de menos de 128 px de alto salen con franjas
+  negras: es el mínimo del codificador.
 
 Piezas: `services/Capture.qml`, `panels/ShotLayer.qml`, `island/RecView.qml`,
 `scripts/capture.py`.

@@ -104,7 +104,7 @@ Singleton {
             const stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH-mm-ss");
             root.recordPath = Quickshell.env("HOME") + "/Videos/Recordings/Grabación " + stamp + ".mp4";
             root.recordKind = target ? "pantalla" : "región";
-            const where = target ? ["-w", target] : ["-w", "region", "-region", geometry];
+            const where = ["-w", target || geometry];
             // pdeathsig: si el shell muere, la grabación se cierra y se guarda.
             recorder.command = ["setpriv", "--pdeathsig", "INT", "gpu-screen-recorder"]
                 .concat(where, ["-f", "60", "-a", "default_output", "-o", root.recordPath]);
