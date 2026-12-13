@@ -33,7 +33,7 @@ PanelWindow {
     screen: modelData
 
     // ¿Le toca a este monitor?
-    readonly property bool active: Panels.current !== "" && (Panels.output === "" || Panels.output === modelData.name)
+    readonly property bool active: Panels.current !== "" && Panels.current !== "shot" && (Panels.output === "" || Panels.output === modelData.name)
     readonly property string kind: active ? Panels.kind : ""
     // Último panel derecho mostrado: se conserva mientras se anima el cierre.
     property string rightPanel: ""

@@ -17,6 +17,7 @@ Singleton {
 
     readonly property var commands: [
         {name: "bloquear", target: "lock"},
+        {name: "captura", target: "shot"},
         {name: "portapapeles", target: "clip"},
         {name: "actualizaciones", target: "updates"},
         {name: "ajustes", target: "settings"},

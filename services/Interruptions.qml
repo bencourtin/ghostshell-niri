@@ -78,6 +78,8 @@ Singleton {
         const flash = running(["esptool", "esptool.py", "avrdude", "openocd", "st-flash", "dfu-util", "picotool"]);
         if (flash.length)
             rows.push({text: "flasheo de firmware (" + unique(flash) + ")", critical: true});
+        if (Capture.recording)
+            rows.push({text: "grabación de pantalla", critical: true});
         const packages = running(["pacman", "paru", "yay", "makepkg"]);
         if (packages.length)
             rows.push({text: "instalación de paquetes (" + unique(packages) + ")", critical: true});

@@ -44,6 +44,12 @@ ShellRoot {
         delegate: PanelLayer {}
     }
 
+    // Selección para capturas, grabación y OCR.
+    Variants {
+        model: Quickshell.screens
+        delegate: ShotLayer {}
+    }
+
     // Vista de tema (desarrollo): NIRI_SHELL_PREVIEW=1 o por IPC.
     LazyLoader {
         id: previewLoader

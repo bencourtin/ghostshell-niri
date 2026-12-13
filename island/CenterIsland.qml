@@ -66,7 +66,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -206,6 +206,8 @@ Item {
                     return ccComp;
                 case "files":
                     return filesComp;
+                case "rec":
+                    return recComp;
                 default:
                     return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
                 }
@@ -269,6 +271,7 @@ Item {
     Component { id: ccComp; ClaudeView {} }
     Component { id: filesComp; FilesView { output: root.output } }
     Component { id: vramComp; VramView {} }
+    Component { id: recComp; RecView {} }
     Component { id: updatesComp; UpdatesView {} }
     Component {
         id: volComp

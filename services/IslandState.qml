@@ -38,7 +38,7 @@ Singleton {
 
     // Un pedido de permiso de Claude Code tapa los avisos pasajeros; sus otras
     // vistas les ceden el lugar.
-    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : filesOpen ? "files" : (flash || (ClaudeCode.view ? "cc" : "idle"))
+    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : filesOpen ? "files" : (flash || (Capture.recording ? "rec" : (ClaudeCode.view ? "cc" : "idle")))
 
     readonly property var sizes: ({
             idle: Config.verticalBar ? [44, 150, 22] : [400, 44, 22],
@@ -49,6 +49,7 @@ Singleton {
             vram: [380, 226, 28],
             updates: [400, Updates.viewHeight, 28],
             vol: [300, 44, 22],
+            rec: Config.verticalBar ? [44, 130, 22] : [340, 44, 22],
             media: [420, 110, 30],
             serial: [360, 120, 26],
             files: [400, Math.min(348, 138 + FileTray.files.length * 54), 28],
