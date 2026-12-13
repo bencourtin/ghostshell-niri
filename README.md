@@ -41,6 +41,7 @@ services/FileTray.qml  bandeja de archivos
 services/Binds.qml     atajos de niri para la chuleta (con scripts/niri-binds.py)
 services/Clipboard.qml historial del portapapeles (con scripts/clipboard.py)
 services/Capture.qml   capturas, OCR y grabación (con scripts/capture.py)
+services/Privacy.qml   micrófono, cámara y pantalla en uso (con scripts/privacy.py)
 services/Updates.qml   actualizaciones pendientes (checkupdates y paru)
 services/Profiles.qml  perfiles (normal, programar, electrónica, jugar)
 services/ClaudeCode.qml  Claude Code: estado y permisos (con scripts/claude-hook.py)

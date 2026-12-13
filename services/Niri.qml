@@ -33,6 +33,8 @@ Singleton {
     property int focusedWindowId: -1
     readonly property var focusedWindow: windows[focusedWindowId] ?? null
     property bool overviewOpen: false
+    // Transmisiones de pantalla en curso (Privacy.qml).
+    property var casts: []
 
     // Distribuciones de teclado (input > xkb en la config de niri).
     property var layoutNames: []
@@ -106,6 +108,15 @@ Singleton {
     function handle(ev) {
         const [name, d] = Object.entries(ev)[0];
         switch (name) {
+        case "CastsChanged":
+            casts = d.casts;
+            break;
+        case "CastStartedOrChanged":
+            casts = casts.filter(c => c.stream_id !== d.cast.stream_id).concat([d.cast]);
+            break;
+        case "CastStopped":
+            casts = casts.filter(c => c.stream_id !== d.stream_id);
+            break;
         case "WorkspacesChanged":
             workspaces = d.workspaces.slice().sort((a, b) => a.output === b.output ? a.idx - b.idx : (a.output < b.output ? -1 : 1));
             break;

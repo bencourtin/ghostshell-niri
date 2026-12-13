@@ -111,7 +111,48 @@ Item {
     readonly property bool hasPill: Updates.pending && state_ === "idle"
     readonly property Item updatePill: pill
     readonly property real dotSpace: ClaudeCode.working.length > 0 && !Config.verticalBar ? 28 : 0
-    readonly property real sideSpace: hasPill && !Config.verticalBar ? pill.width + Theme.size.gap : 0
+    // El mismo sitio a cada lado, para que la isla siga centrada entre las alas.
+    readonly property real sideSpace: Config.verticalBar ? 0 : Math.max(
+        hasPill ? pill.width + Theme.size.gap : 0,
+        hasPrivacy ? privacy.width + Theme.size.gap : 0)
+
+    // Puntos de privacidad, a la derecha de la isla (debajo con la barra
+    // vertical). Se ven mientras la isla es pequeña.
+    readonly property bool hasPrivacy: Privacy.active && state_ !== "priv" && size[0] <= 400 && size[1] <= (Config.verticalBar ? 150 : 44)
+    readonly property Item privacyPill: privacy
+    Item {
+        id: privacy
+        visible: root.hasPrivacy
+        width: Config.verticalBar ? Theme.size.bar : dots.implicitWidth + 28
+        height: Theme.size.hit
+        x: Config.verticalBar ? (root.width - width) / 2 : root.width + Theme.size.gap
+        y: Config.verticalBar ? root.height + 8 : (root.height - height) / 2
+        Glass {
+            anchors.fill: parent
+            radius: height / 2
+        }
+        Row {
+            id: dots
+            anchors.centerIn: parent
+            spacing: Config.verticalBar ? 3 : 6
+            Repeater {
+                model: [{on: Privacy.mic, tint: "#e07b00"}, {on: Privacy.camera, tint: "#2e7d32"}, {on: Privacy.screen, tint: "#6a3fb5"}]
+                delegate: Rectangle {
+                    required property var modelData
+                    visible: modelData.on
+                    width: 10
+                    height: 10
+                    radius: 5
+                    color: modelData.tint
+                }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Panels.open("priv", root.output)
+        }
+    }
     Item {
         id: pill
         visible: root.hasPill
@@ -196,6 +237,8 @@ Item {
                     return vramComp;
                 case "updates":
                     return updatesComp;
+                case "priv":
+                    return privComp;
                 case "vol":
                     return volComp;
                 case "media":
@@ -273,6 +316,7 @@ Item {
     Component { id: vramComp; VramView {} }
     Component { id: recComp; RecView {} }
     Component { id: updatesComp; UpdatesView {} }
+    Component { id: privComp; PrivacyView {} }
     Component {
         id: volComp
         VolumeView {}

@@ -19,6 +19,7 @@ Singleton {
         {name: "bloquear", target: "lock"},
         {name: "captura", target: "shot"},
         {name: "portapapeles", target: "clip"},
+        {name: "privacidad", target: "priv"},
         {name: "actualizaciones", target: "updates"},
         {name: "ajustes", target: "settings"},
         {name: "atajos", target: "keys"},
