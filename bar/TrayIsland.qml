@@ -72,9 +72,10 @@ Island {
                     asynchronous: true
                     layer.enabled: slot.mono
                     layer.effect: MultiEffect {
-                        // brightness -1 lo lleva a negro y colorization lo tiñe:
-                        // así queda del color pedido sin importar el original.
-                        brightness: -1
+                        // Primero se aplana a negro (tema claro) o a blanco (oscuro)
+                        // y luego se tiñe. Teñir el negro en tema oscuro dejaba
+                        // el ícono negro sobre negro.
+                        brightness: Theme.light ? -1 : 1
                         colorization: 1
                         colorizationColor: Theme.text
                     }
