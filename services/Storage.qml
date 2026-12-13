@@ -194,7 +194,8 @@ Singleton {
         // Sin hub (no existe la carpeta): medir igual las categorías.
         onExited: code => {
             if (code !== 0)
-                root.measure(root.groups.flatMap(g => g.items.map(i => i[0])));
+                // (QML no tiene flatMap.)
+                root.measure(root.groups.reduce((all, g) => all.concat(g.items.map(i => i[0])), []));
         }
     }
 

@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import qs.services
 import qs.components
 
@@ -8,6 +10,13 @@ import qs.components
 
 ColumnLayout {
     spacing: 12
+
+    FileView {
+        id: niriConfig
+        path: Quickshell.env("HOME") + "/.config/niri/config.kdl"
+        blockLoading: true
+        printErrors: false
+    }
 
     Section {
         title: "Opciones"
@@ -45,9 +54,10 @@ ColumnLayout {
         }
         OptionRow {
             name: "Iniciar con niri"
-            value: "no"
+            // Se lee de la config de niri: una línea spawn activa con el shell.
+            value: /^\s*spawn[^\n]*niri-shell/m.test(niriConfig.text()) ? "sí" : "no"
             available: false
-            tooltip: "Requiere agregar spawn-at-startup en ~/.config/niri/config.kdl (con tu aprobación)"
+            tooltip: "Se cambia en ~/.config/niri/config.kdl (spawn-sh-at-startup)"
         }
         OptionRow {
             name: "Avisos visibles"

@@ -79,7 +79,7 @@ Singleton {
     // ---------- servicios ----------
     property var _states: ({})
     function publishServices() {
-        services = serviceList().map(s => Object.assign(s, _states[s.id] ?? {installed: false, active: false}));
+        services = serviceList().map(s => Object.assign(s, _states[s.id] ?? {installed: false, active: false, memory: 0}));
     }
     // Entradas válidas de la config (nombres de unidad sin caracteres raros).
     function serviceList(): var {
@@ -99,11 +99,13 @@ Singleton {
         model: root.serviceList()
         delegate: Process {
             required property var modelData
-            command: root.systemctl(modelData, ["show", "--property=LoadState,ActiveState"])
+            command: root.systemctl(modelData, ["show", "--property=LoadState,ActiveState,MemoryCurrent"])
             stdout: StdioCollector {
                 onStreamFinished: {
                     const next = Object.assign({}, root._states);
-                    next[modelData.id] = {installed: /LoadState=loaded/.test(text), active: /ActiveState=active/.test(text)};
+                    // MemoryCurrent en bytes; "[not set]" si no hay contabilidad.
+                    next[modelData.id] = {installed: /LoadState=loaded/.test(text), active: /ActiveState=active/.test(text),
+                        memory: Number((text.match(/MemoryCurrent=(\d+)/) || [0, 0])[1])};
                     root._states = next;
                     root.publishServices();
                 }
@@ -112,6 +114,8 @@ Singleton {
     }
 
     function poll() {
+        if (wantContainers && !docker.running)
+            docker.running = true;
         for (let i = 0; i < gitInst.count; i++)
             gitInst.objectAt(i)?.poll();
         for (let i = 0; i < serviceInst.count; i++) {
@@ -131,6 +135,22 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.poll()
+    }
+
+    // ---------- contenedores (Ajustes > Entornos, al desplegar Docker) ----------
+    property bool wantContainers: false
+    property var containers: []   // [{name, info, memory}]
+    onWantContainersChanged: if (wantContainers)
+        poll()
+    Process {
+        id: docker
+        command: ["docker", "stats", "--no-stream", "--format", "{{.Name}}\t{{.MemUsage}}"]
+        stdout: StdioCollector {
+            onStreamFinished: root.containers = text.split("\n").filter(l => l !== "").map(l => {
+                const [name, memory] = l.split("\t");
+                return {name, memory: (memory || "").split("/")[0].trim()};
+            })
+        }
     }
 
     // ---------- puertos serie ----------

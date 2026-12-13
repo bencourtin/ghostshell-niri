@@ -72,3 +72,11 @@ un bucle simple y se detiene si algo falla (`set -euo pipefail`).
 - **Ruta del fondo**: el tema usa el enlace `current_wallpaper`, pero una
   `Image` con la misma ruta no se recarga al cambiar el destino del enlace. El
   banner usa la ruta resuelta (`readlink -f`).
+
+## Entornos y procesos (backlog 9)
+
+`settings/PageEnv.qml`. Los entornos son `dashboard.services` de `config.json`
+(detener pide un segundo clic; Docker se despliega con sus contenedores). La
+tabla de procesos (`services/Processes.qml`) lista los 8 tuyos que más usan CPU
+o RAM. «Terminar» envía `TERM` tras confirmar; niri, Quickshell y los servicios
+de la sesión salen como «del sistema». Los perfiles de arriba aún no existen.
