@@ -49,8 +49,9 @@ El shell (`services/GreeterExport.qml`) mantiene al día fondo, colores y clima.
 
 ## Vuelta atrás
 
-Si niri o el greeter no arrancan, se abre ReGreet solo. Si la pantalla queda
-colgada: `Ctrl+Alt+F2`, iniciar sesión y
+Si niri o el greeter no arrancan, se abre ReGreet solo. Con el greeter abierto,
+`Ctrl+Alt+R` también lo cambia por ReGreet. Si la pantalla queda colgada:
+`Ctrl+Alt+F3`, iniciar sesión y
 
 ```sh
 sudo cp /etc/greetd/config.toml.antes-niri-greeter /etc/greetd/config.toml

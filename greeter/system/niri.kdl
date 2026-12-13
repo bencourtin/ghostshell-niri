@@ -1,5 +1,5 @@
-// niri mínimo para el greeter. Sin atajos: cambiar de TTY (Ctrl+Alt+F2) lo
-// trae niri incorporado.
+// niri mínimo para el greeter. Cambiar de TTY (Ctrl+Alt+F3) lo trae niri
+// incorporado.
 input {
     keyboard {
         xkb {
@@ -16,6 +16,11 @@ output "DP-1" {
 
 hotkey-overlay {
     skip-at-startup
+}
+
+// Salida de emergencia: Ctrl+Alt+R cierra el greeter y run.sh abre ReGreet.
+binds {
+    Ctrl+Alt+R { spawn "pkill" "-f" "^qs -p /usr/local/share/niri-greeter"; }
 }
 
 spawn-at-startup "/usr/local/share/niri-greeter/run.sh"
