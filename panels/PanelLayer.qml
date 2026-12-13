@@ -95,6 +95,7 @@ PanelWindow {
         Region { item: Theme.blurOn && launcher.active ? launcher : null; radius: 28 }
         Region { item: Theme.blurOn && walls.active ? walls : null; radius: 28 }
         Region { item: Theme.blurOn && keys.active ? keys : null; radius: 28 }
+        Region { item: Theme.blurOn && clip.active ? clip : null; radius: 28 }
         Region {
             item: Theme.blurOn && rightCard.opacity > 0 ? rightCard : null
             radius: rightCard.radius
@@ -123,7 +124,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        visible: win.kind === "launcher" || win.kind === "keys"
+        visible: ["launcher", "keys", "clip"].includes(win.kind)
         color: Qt.rgba(0.08, 0.06, 0.03, 0.38)
     }
 
@@ -159,6 +160,21 @@ PanelWindow {
         width: Math.min(980, parent.width - 32)
         height: Math.min(item ? item.implicitHeight : 0, parent.height - 32)
         sourceComponent: Component { KeysPanel {} }
+        onLoaded: {
+            item.focusSearch();
+            Motion.stagger(item);
+        }
+    }
+
+    // ---------- historial del portapapeles (centrado) ----------
+    Loader {
+        id: clip
+        active: win.kind === "clip"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.min(parent.height * 0.14, (parent.height - height) / 2)
+        width: Math.min(520, parent.width - 24)
+        height: Math.min(item ? item.implicitHeight : 0, parent.height - 24)
+        sourceComponent: Component { ClipPanel {} }
         onLoaded: {
             item.focusSearch();
             Motion.stagger(item);
