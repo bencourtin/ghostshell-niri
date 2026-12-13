@@ -6,7 +6,7 @@
 //   notif   notificación nueva          clic: su acción y se descarta
 //   vol     volumen                     (solo informa)
 //   media   canción nueva               clic: dashboard, pestaña Media
-//   serial  puerto serie conectado      clic: dashboard, pestaña Dev
+//   serial  puerto serie conectado      botones: monitor serie y copiar ruta
 //
 // El "morph": ancho, alto y radio animan con la curva con rebote del mockup
 // (0,55 s) y el contenido nuevo entra con un
@@ -66,7 +66,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec" && root.state_ !== "serial"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -81,9 +81,6 @@ Item {
                 break;
             case "media":
                 IslandState.openDash("media");
-                break;
-            case "serial":
-                IslandState.openDash("dev");
                 break;
             }
         }
@@ -244,7 +241,8 @@ Item {
                 case "media":
                     return mediaComp;
                 case "serial":
-                    return serialComp;
+                case "board":
+                    return boardComp;
                 case "cc":
                     return ccComp;
                 case "files":
@@ -325,8 +323,5 @@ Item {
         id: mediaComp
         MediaView {}
     }
-    Component {
-        id: serialComp
-        SerialView {}
-    }
+    Component { id: boardComp; BoardView {} }
 }

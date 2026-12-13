@@ -271,7 +271,6 @@ ColumnLayout {
             Card {
                 id: board
                 readonly property string dev: DevInfo.serial[0] ?? ""
-                property bool copied: false
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 opacity: dev ? 1 : 0.45
@@ -289,7 +288,7 @@ ColumnLayout {
                     Mono {
                         width: parent.width
                         visible: board.dev !== ""
-                        text: board.copied ? "ruta copiada" : (DevInfo.serialInfo[board.dev] || "serie")
+                        text: DevInfo.serialInfo[board.dev] || "serie"
                         color: Theme.text
                         font.pixelSize: 10
                     }
@@ -298,10 +297,7 @@ ColumnLayout {
                     anchors.fill: parent
                     enabled: board.dev !== ""
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        Quickshell.clipboardText = board.dev;
-                        board.copied = true;
-                    }
+                    onClicked: DevInfo.showBoard(board.dev)
                 }
             }
 

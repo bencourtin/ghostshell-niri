@@ -27,6 +27,15 @@ Singleton {
 
     signal serialAdded(string dev)
 
+    // Aviso de placa (island/BoardView.qml): cuál se muestra y si el monitor está abierto.
+    property string board: ""
+    property bool monitor: false
+    function showBoard(dev: string) {
+        board = dev;
+        monitor = false;
+        Panels.open("board", "");
+    }
+
     // ---------- git ----------
     // --no-optional-locks: mirar no debe bloquear tus propios comandos git.
     property var _repoMap: ({})

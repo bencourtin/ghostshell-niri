@@ -9,7 +9,7 @@ pragma Singleton
 //   notif   llegó una notificación (380×110), 5 s
 //   vol     cambió el volumen (300×44), 1,5 s
 //   media   cambió la canción (420×110), 4 s
-//   serial  se conectó un puerto serie (360×120), 4 s
+//   serial  se conectó un puerto serie (380×184), 8 s; con el puntero encima, se queda
 //
 // Los estados temporales tienen prioridad: notif > vol > serial > media.
 // Si llega uno de menor prioridad mientras se muestra otro, se descarta; las
@@ -52,7 +52,8 @@ Singleton {
             vol: [300, 44, 22],
             rec: Config.verticalBar ? [44, 130, 22] : [340, 44, 22],
             media: [420, 110, 30],
-            serial: [360, 120, 26],
+            serial: [380, 184, 28],
+            board: [380, DevInfo.monitor ? 262 : 184, 28],
             files: [400, Math.min(348, 138 + FileTray.files.length * 54), 28],
             cc: [440, ClaudeCode.viewHeight, 26]
         })
@@ -70,7 +71,7 @@ Singleton {
             notif: 5000,
             vol: 1500,
             media: 4000,
-            serial: 4000
+            serial: 8000
         })
 
     property var queue: []   // notificaciones pendientes
@@ -98,6 +99,15 @@ Singleton {
         timer.interval = kind === "notif" ? Math.max(1, Config.general.notifSeconds) * 1000 : durations[kind];
         // Avisos "hasta cerrarlos" (notifSeconds = 0): sin temporizador.
         if (kind === "notif" && (Config.general.notifSeconds === 0 || data.urgency === NotificationUrgency.Critical))
+            timer.stop();
+        else
+            timer.restart();
+    }
+    // Con el puntero sobre el aviso de placa no corre el tiempo.
+    function hold(on: bool) {
+        if (flash !== "serial")
+            return;
+        if (on)
             timer.stop();
         else
             timer.restart();
