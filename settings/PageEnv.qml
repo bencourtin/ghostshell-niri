@@ -4,7 +4,7 @@ import qs.services
 import qs.components
 
 // PageEnv: entornos (servicios) y procesos.
-//   Perfiles   todavía no implementados (siguiente punto): deshabilitados
+//   Perfiles   services/Profiles.qml
 //   Entornos   Config.dashboard.services; detener pide un segundo clic
 //   Procesos   los 8 que más usan CPU o RAM, con "Terminar" y confirmación
 
@@ -42,42 +42,56 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
             Repeater {
-                model: [["Normal", "Solo Ollama"], ["Programar", "Docker, PostgreSQL, API y Ollama"], ["Electrónica", "Monitor serial abierto"], ["Jugar", "Apaga servicios, modo juego y audífonos"]]
+                model: Profiles.list
                 delegate: Rectangle {
+                    id: profile
                     required property var modelData
+                    readonly property bool on: Profiles.current === modelData.id
+                    readonly property bool ask: Profiles.asking === modelData.id
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     implicitHeight: 76
                     radius: 16
-                    color: "transparent"
+                    color: ask ? Theme.warm : on ? Theme.accent : Theme.alpha(Theme.overlay, pick.containsMouse ? 0.08 : 0)
                     border.width: 1
-                    border.color: Theme.alpha(Theme.overlay, 0.16)
-                    opacity: 0.45
+                    border.color: ask ? Theme.warm : on ? Theme.accent : Theme.alpha(Theme.overlay, 0.16)
+                    readonly property color ink: ask ? Theme.warmFg : on ? Theme.accentFg : Theme.text
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         x: 12
                         width: parent.width - 24
                         spacing: 4
                         Text {
-                            text: modelData[0]
-                            color: Theme.text
+                            text: profile.ask ? "¿" + profile.modelData.name + "?" : profile.modelData.name
+                            color: profile.ink
                             font.family: Theme.font.sans
                             font.pixelSize: 13
                             font.weight: Font.Bold
                         }
                         Text {
                             width: parent.width
-                            text: modelData[1]
+                            text: profile.modelData.desc
                             wrapMode: Text.Wrap
-                            color: Theme.text
+                            color: profile.ink
                             font.family: Theme.font.sans
                             font.pixelSize: 11
                         }
                     }
+                    MouseArea {
+                        id: pick
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Profiles.request(profile.modelData.id)
+                    }
                 }
             }
         }
-        Mono { text: "Llegan en el siguiente punto del plan." }
+        Mono {
+            visible: Profiles.note !== ""
+            Layout.fillWidth: true
+            text: Profiles.note
+        }
     }
 
     // ---------- cifras ----------

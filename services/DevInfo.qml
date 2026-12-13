@@ -91,7 +91,11 @@ Singleton {
     }
     function toggleService(service: var) {
         // Las unidades del sistema piden la contraseña por el agente de polkit.
-        Quickshell.execDetached(systemctl(service, [service.active ? "stop" : "start"]));
+        const command = systemctl(service, [service.active ? "stop" : "start"]);
+        // Al detener Docker, también su socket: si no, se reactiva solo.
+        if (service.active && !service.user && service.unit === "docker")
+            command.splice(command.length - 1, 0, "docker.socket");
+        Quickshell.execDetached(command);
         refresh.restart();
     }
     Instantiator {

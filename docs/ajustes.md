@@ -80,3 +80,21 @@ un bucle simple y se detiene si algo falla (`set -euo pipefail`).
 tabla de procesos (`services/Processes.qml`) lista los 8 tuyos que más usan CPU
 o RAM. «Terminar» envía `TERM` tras confirmar; niri, Quickshell y los servicios
 de la sesión salen como «del sistema». Los perfiles de arriba aún no existen.
+
+## Perfiles (backlog 10)
+
+`services/Profiles.qml`. En Ajustes > Entornos y procesos, o `> perfil ...` en
+el lanzador.
+
+| Perfil | Qué hace |
+|---|---|
+| Normal | detiene Docker y desactiva el modo juego |
+| Programar | inicia Docker |
+| Electrónica | desactiva el modo juego y abre el monitor serie de la placa |
+| Jugar | detiene Docker, activa el modo juego y usa los audífonos |
+
+Con contenedores en marcha, Normal y Jugar piden repetir. Docker se detiene
+junto con `docker.socket`. `wt-netwatch` no se toca.
+
+El monitor es `scripts/serial-monitor.py` (`dashboard.serialBaud`, 115200).
+Para abrir `/dev/ttyUSB*` el usuario debe estar en el grupo `uucp`.

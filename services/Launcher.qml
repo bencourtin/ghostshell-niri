@@ -4,11 +4,26 @@ import Quickshell
 import "Calculator.js" as Calculator
 
 Singleton {
+    // Si un perfil pide confirmación, mostrar sus botones.
+    Connections {
+        target: Profiles
+        function onNeedsConfirm() {
+            if (Panels.current !== "settings") {
+                Panels.settingsSection = "env";
+                Panels.open("settings", "");
+            }
+        }
+    }
+
     readonly property var commands: [
         {name: "bloquear", target: "lock"},
         {name: "ajustes", target: "settings"},
         {name: "avisos", target: "side:info"},
         {name: "modo juego", target: "game"},
+        {name: "perfil normal", target: "profile:normal"},
+        {name: "perfil programar", target: "profile:dev"},
+        {name: "perfil electrónica", target: "profile:elec"},
+        {name: "perfil jugar", target: "profile:play"},
         {name: "energía", target: "power"}
     ]
 
@@ -42,6 +57,11 @@ Singleton {
     function activate(row) {
         if (!row) return;
         const output = Panels.output;
+        if (row.kind === "command" && row.target.startsWith("profile:")) {
+            Panels.close();
+            Profiles.request(row.target.slice(8));
+            return;
+        }
         if (row.kind === "command" && row.target !== "lock") {
             Panels.open(row.target, output);
             return;

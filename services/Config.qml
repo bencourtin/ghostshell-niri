@@ -197,6 +197,7 @@ Singleton {
                 // Servicios de la pestaña Dev: "user:unidad" o "system:unidad".
                 property list<string> services: ["user:wt-netwatch", "system:docker", "system:ollama"]
                 property string editor: "code"
+                property int serialBaud: 115200
                 // GIF de la pestaña Media (ruta absoluta; vacío = no mostrar).
                 property string gif: ""
             }
