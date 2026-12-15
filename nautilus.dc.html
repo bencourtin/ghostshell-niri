@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Archivos: tema Nautilus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.95}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+.pill{height:44px;border-radius:22px;padding:0 16px}
+.ib{width:44px;height:44px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.row:hover{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<main style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between"><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">14:32</span></div>
+
+  <section aria-label="Ventana de Nautilus" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:120px;right:120px;top:82px;bottom:86px;display:flex;background:var(--glass);backdrop-filter:blur(30px) saturate(1.4)">
+    <nav aria-label="Lugares" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;width:250px;flex:none;margin:10px;padding:10px;display:flex;flex-direction:column;gap:2px">
+      <div style="display:flex;align-items:center;justify-content:space-between"><button class="ib" aria-label="Buscar en todo">⌕</button><strong>Archivos</strong><button class="ib" aria-label="Menú principal">≡</button></div>
+      <sc-for list="{{places}}" as="p" hint-placeholder-count="8"><button class="row" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}"><span aria-hidden="true" style="width:16px;text-align:center">{{p.icon}}</span>{{p.name}}</button></sc-for>
+    </nav>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative">
+      <header style="display:flex;align-items:center;gap:8px;padding:14px 16px 10px">
+        <button class="ib" aria-label="Atrás" onClick="{{back}}" style="background:var(--soft)">‹</button><button class="ib" aria-label="Adelante" style="background:var(--soft);color:var(--mut)">›</button>
+        <div style="flex:1;height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;padding:0 18px;gap:8px;font-size:13px"><span style="color:var(--mut)">⌂ Carpeta personal /</span><strong>{{place}}</strong></div>
+        <button class="pill" onClick="{{toggleView}}" style="background:var(--soft)">{{viewLabel}}</button>
+        <button class="ib" aria-label="Cerrar ventana" style="background:var(--soft)">×</button>
+      </header>
+      <div style="padding:6px 16px;flex:1">
+        <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px"><sc-for list="{{files}}" as="f" hint-placeholder-count="12"><button class="row" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.cell}}"><span aria-hidden="true" style="{{f.icon}}">{{f.ext}}</span><span style="font-size:12px;overflow-wrap:anywhere">{{f.name}}</span></button></sc-for></div></sc-if>
+        <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{files}}" as="f" hint-placeholder-count="12"><button class="row" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.line}}"><span aria-hidden="true" style="{{f.mini}}"></span><span style="flex:1;text-align:left">{{f.name}}</span><span class="m" style="font-size:11px;color:var(--mut)">{{f.size}}</span></button></sc-for></div></sc-if>
+      </div>
+      <sc-if value="{{status}}" hint-placeholder-val="{{ true }}"><div style="position:absolute;right:14px;bottom:14px;padding:9px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:12px">{{status}}</div></sc-if>
+    </div>
+  </section>
+
+  <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:120px;right:120px;bottom:14px;height:58px;padding:0 10px;display:flex;align-items:center;gap:8px">
+    <span class="m" style="font-size:11px;color:var(--mut);padding:0 10px">DEMO (no es parte de Nautilus)</span>
+    <div role="group" aria-label="Paleta de demostración" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:38px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+    <span style="flex:1"></span>
+    <button class="pill" onClick="{{toggleIcons}}" style="background:var(--soft)">{{iconLabel}}</button>
+    <button class="pill" onClick="{{toggleMode}}" style="background:var(--soft)">{{modeLabel}}</button>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['noche','#5ee6d0','#00695c'],['violeta','#c3b0ff','#5b45a8'],['bosque','#9be08a','#2f6b22'],['atardecer','#ffb08a','#9a4a12'],['oceano','#74d4ff','#00658a'],['arena','#e3c54a','#6f5d00']];
+const PLACES = [['⌂','Inicio'],['◷','Recientes'],['★','Destacados'],['▤','Documentos'],['↓','Descargas'],['▧','Imágenes'],['♪','Música'],['▶','Vídeos'],['▣','Proyectos'],['⌫','Papelera']];
+const FILES = [['shell','',1],['esp32','',1],['greeter','',1],['modelos','',1],['chino','',1],['capturas','',1],['HANDOFF.md','MD','18 kB'],['mockup.dc.html','HTML','231 kB'],['niri-config.kdl','KDL','6 kB'],['wallpaper.jpg','JPG','2,4 MB'],['firmware.bin','BIN','912 kB'],['notas.pdf','PDF','340 kB']];
+class Component extends DCLogic {
+  state = { pal: 5, dark: false, place: 'Proyectos', sel: 'shell', list: false, tint: false };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const ac = PALS[st.pal][st.dark ? 1 : 2];
+    const vars = st.dark
+      ? '--tx:#e8f0f4;--mut:#aebdc6;--on:#08140f;--card:color-mix(in srgb,' + ac + ' 7%,#10171e);--glass:color-mix(in srgb,' + ac + ' 8%,rgba(12,18,24,.78))'
+      : '--tx:#1f1b13;--mut:#5b5446;--on:#fff;--card:color-mix(in srgb,' + ac + ' 4%,#fdf9ef);--glass:color-mix(in srgb,' + ac + ' 8%,rgba(253,249,239,.88))';
+    const folder = st.tint ? ac : '#3584e4';
+    return {
+      root: vars + ';--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 25%,transparent);--soft:color-mix(in srgb,' + ac + ' 14%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:radial-gradient(900px 600px at 20% 20%,color-mix(in srgb,' + ac + ' 55%,#24303a),transparent),radial-gradient(800px 600px at 85% 90%,#7a5a6e,transparent),#1b242c',
+      place: st.place, back: () => set({ place: 'Inicio' }),
+      places: PLACES.map(([icon, name]) => ({ icon, name, on: st.place === name, pick: () => set({ place: name }), style: 'display:flex;align-items:center;gap:10px;min-height:44px;border-radius:22px;padding:0 14px;text-align:left;' + (st.place === name ? 'background:var(--ac);color:var(--on);font-weight:700' : '') })),
+      isGrid: !st.list, isList: st.list, toggleView: () => set({ list: !st.list }), viewLabel: st.list ? 'Cuadrícula' : 'Lista',
+      files: FILES.map(([name, ext, size]) => { const dir = !ext, on = st.sel === name, sel = on ? 'background:var(--soft);box-shadow:inset 0 0 0 2px var(--ac);' : '';
+        return { name, ext, on, size: dir ? 'carpeta' : size, pick: () => set({ sel: on ? '' : name }),
+          cell: 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 6px 12px;border-radius:20px;' + sel,
+          line: 'display:flex;align-items:center;gap:12px;min-height:44px;border-radius:22px;padding:0 16px;' + sel,
+          icon: dir ? 'width:72px;height:56px;margin:8px 0;border-radius:6px 14px 12px 12px;background:' + folder + ';box-shadow:inset 0 10px 0 rgba(0,0,0,.18)' : 'width:58px;height:72px;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);font:600 11px JetBrains Mono,monospace',
+          mini: 'width:20px;height:' + (dir ? 16 : 22) + 'px;flex:none;border-radius:4px;background:' + (dir ? folder : 'var(--line)') }; }),
+      status: st.sel ? '«' + st.sel + '» seleccionado' : '',
+      dots: PALS.map(([name, d, l], n) => ({ name, on: st.pal === n, pick: () => set({ pal: n }), style: 'display:block;width:22px;height:22px;border-radius:11px;box-sizing:border-box;background:' + (st.dark ? d : l) + ';border:' + (st.pal === n ? '3px solid var(--tx)' : '0') })),
+      toggleIcons: () => set({ tint: !st.tint }), iconLabel: st.tint ? 'Carpetas: acento (tema de iconos)' : 'Carpetas: Adwaita',
+      toggleMode: () => set({ dark: !st.dark }), modeLabel: st.dark ? 'Modo claro' : 'Modo oscuro'
+    };
+  }
+}
+</script>
+</body>
+</html>

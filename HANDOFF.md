@@ -3,14 +3,31 @@
 Build a personal desktop shell with Quickshell on niri, following the mockup.
 This replaces checkpoint 1. Build **v1 only** first; the rest is backlog.
 
-## Current status (2026-12-13, read first)
-The user reports that the earlier design (through replay) is already implemented. Verify in the repo; "Build v1 only first" and the v1/backlog lists below are kept as reference, don't rebuild them.
-Added since then, implement only what the repo lacks:
+## Current status (2026-12-15, read first)
+The user reports these as already implemented: the earlier design (through replay), automatic game mode, and items 1-5 below. Don't rebuild them; "Build v1 only first" and the v1/backlog lists below are reference only.
+
+Done (their sections below are reference):
 1. Greeter (`greeter.dc.html`)
 2. Spicetify theme (`spotify.dc.html`, `spicetify/`)
 3. Obsidian theme (`obsidian.dc.html`, `obsidian/`)
 4. Template toggles for Spotify and Obsidian (`mockup.dc.html`)
 5. Styled tray context menus (`mockup.dc.html`)
+
+Pending, implement these:
+6. Network and ports section (`mockup.dc.html`)
+7. Nautilus theme (`nautilus.dc.html`, `nautilus/`), including its "Nautilus" template toggle
+8. Expanded Settings window (`mockup.dc.html`), see "Settings expansion"
+9. Animated weather (`clima.dc.html`), see "Weather animations"
+
+Out of scope for now: the Zed theme (`deferred/zed.dc.html`, `deferred/zedb.dc.html`, `deferred/zed/`). The user will do it later. Do not implement it, and do not add a "Zed" chip to "Aplicar tema a". Its sections at the end of this file are kept only as notes.
+
+Suggested order: 6, 8 (both live in Settings and share its structure), then 9 (touches the weather widget, the island and the bar), then 7 (external app theme, lowest risk, needs the Matugen toggle). Each item should be reviewable on its own.
+
+Verify per item before moving on:
+- 6: closing a port asks twice; nothing is closed without confirmation; the electronics flag stays off by default.
+- 8: `niri validate` passes after any generated niri include; a shortcut conflict shows a warning; "Restablecer" restores defaults; a backup exists before the first write.
+- 9: no dropped frames on the island with weather visible; animation stops when the island or panel is hidden and when reduced motion is on.
+- 7: the generated file exists only while its toggle is on; the user's own `gtk.css` is never overwritten without a shown diff.
 
 ## History (read before touching code)
 This file records **design** history. It does not record what was implemented: a Claude Code session may already have started from checkpoint 1. Before writing anything, read the repo, `git log` and any `PROGRESS.md`, report what exists, and reuse it.
@@ -201,3 +218,106 @@ Today the implementation shows the app's native, unstyled menu on right click. R
 - Data: `SystemTrayItem.menu` through `QsMenuOpener`; render `children` (`text`, `enabled`, `isSeparator`, `buttonType`, `checkState`, `icon`, `hasChildren`), call `triggered()`. Submenus use another opener.
 - Entries come from each app: never hardcode or translate them. The ones in the mockup are examples.
 - Strip mnemonic underscores from labels (Discord currently shows "Voice _Video").
+
+## Network and ports (Settings → Red y puertos) — new, not yet implemented
+Reference: `mockup.dc.html` (Settings section, plus the "Puerto" island state). All data there is fake. Files stay in Nautilus and Yazi; no file manager is planned.
+
+- Tabs: Ports / Connections / Devices. Header: LAN IP, latency, number of listening ports exposed to the LAN.
+- Ports: `ss -H -tulnp`. Scope "local" only for loopback binds; anything else shows as LAN. Without root, `ss` hides other users' processes: show "Requires admin", never elevate silently. Copy `host:port`.
+- Close: two clicks, SIGTERM, only the user's own processes; services and containers are stopped through systemd or docker, not by killing the PID. Re-check that the PID still owns the port right before signaling. Never offer it for niri or quickshell.
+- Connections: `ss -H -tunp`, grouped by process. Per-app traffic needs an extra tool (for example `nethogs`, which needs privileges): ask before installing or granting anything; hide the rate column otherwise.
+- Devices: NetworkManager and BlueZ (check what the machine uses), serial ports from `/dev/serial/by-id`, LAN neighbors from `ip neigh`. "Scan" runs only on click and only on the local subnet, never automatically.
+- New-listener alert: poll every few seconds, only while enabled; show the island once per new LAN-exposed port. Passwords and process arguments are never shown or logged.
+
+## Nautilus theme — new, not yet implemented
+Reference: `nautilus.dc.html`; template: `nautilus/matugen-nautilus.css.template` (untested against a running Nautilus). Appearance only: no forking, no new buttons or widgets. The "DEMO" strip in the mockup is not part of the app.
+
+- Matugen writes `~/.config/gtk-4.0/matugen-nautilus.css`; add `@import url("matugen-nautilus.css");` to `gtk.css` without overwriting it. Back up and show the diff first.
+- Everything is scoped to `window.nautilus-window`, so other libadwaita apps are not affected. Needs a libadwaita with CSS variables (1.6+): check the installed version.
+- Blur, in niri (show the diff, run `niri validate`):
+
+```kdl
+window-rule {
+    match app-id="^org\\.gnome\\.Nautilus$"
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
+}
+```
+
+- Verify selectors with `GTK_DEBUG=interactive nautilus`. The template uses `colors.*.default`, so it follows matugen's current mode: confirm Nautilus light/dark matches it.
+- Folder icons come from the icon theme, not from CSS. Accent-tinted folders need a recolorable icon theme: propose it, do not install it unasked.
+- Settings → Tema → "Aplicar tema a" has a "Nautilus" toggle: off removes the `@import`.
+
+## Electronics module — feature flag, OFF by default
+The user has no electronics hardware yet but wants the code in place, disabled. Reference: Settings → Red y puertos → Dispositivos → "Electrónica" switch in `mockup.dc.html`.
+
+- Config key `electronics.enabled`, default `false`. Persist it with the other shell settings.
+- While off, nothing electronics-related runs: no serial-port watching (`/dev/serial/by-id`), no ESP32 discovery on the LAN, no "board connected" popup, no serial monitor island. The related cards and islands are hidden, not greyed out. Router and printer remain under "En tu red".
+- Turning it off while the monitor or board island is open closes it.
+- Applies to everything already described as electronics in this file: board popup, serial monitor, serial ports, ESP32 on the LAN.
+- Keep the code behind the flag (lazy-loaded if easy) so it costs nothing when disabled.
+
+## Settings expansion — new, not yet implemented
+Reference: Settings window in `mockup.dc.html`. All values there are demo defaults.
+
+Structure
+- Left menu is grouped (Personal, Escritorio, Entrada, Sistema, Datos y seguridad) and scrolls. Search box at the top filters every setting by name, hint or section and jumps to it.
+- New sections: Ventanas y niri (`win`), Notificaciones (`notif`), Atajos de teclado (`keys`), Entrada (`input`), Energía y juegos (`power`), Inicio y servicios (`start`), Privacidad (`priv`). They are data-driven from the `RICH` table in the mockup: one row = id, label, type (`sw` switch, `seg` options, `sl` slider, `key` shortcut, `btn` action), default, options, hint. Build the real settings page from one equivalent schema so the search, the "modified" marker and the per-row reset come for free.
+- Icons: every menu entry, group and row has a line icon (24 px grid, 1.8 stroke, `currentColor`). Rows pick theirs from keywords in the label, falling back to their section's icon; keep one icon set (for example Material Symbols or the system icon theme) and give each schema row an explicit `icon` field instead of keyword matching.
+- Every row shows a reset button when it differs from its default; each section has "Restablecer sección" and a modified count.
+
+Where each setting is stored and applied
+- Shell-only settings (notifications, privacy, game mode, startup list): the shell's own JSON config.
+- niri settings (`win`, `input`, `keys`, part of `start`): the shell writes ONE generated file, e.g. `~/.config/niri/shell-generated.kdl`, and the user's `config.kdl` only gets one `include` line (niri 26.04 supports includes; check the exact syntax in the docs). Never rewrite the user's own config.
+- Before applying: write to a temp file, run `niri validate`, show the diff, ask for confirmation, keep a backup, and keep the previous generated file for rollback. The keys named in each row's hint (for example `layout.gaps`, `focus-follows-mouse`) are niri config options; confirm each exists in the installed version.
+
+Shortcuts editor
+- Click a shortcut, then press the new combination. Esc cancels. The modifier chips exist because the browser mockup cannot capture Super; the real implementation can read modifiers directly and may drop them.
+- Combination format: `Mod+Ctrl+Shift+Key` with niri key names. Detect conflicts across ALL shortcuts and warn on both rows; do not silently overwrite. Offer "Restablecer todos".
+- The cheat sheet (Mod+Shift+/) must read from the same bindings, not from a second list.
+- Mod+R, Mod+O etc. are niri's own binds: warn before the user removes the only way to open the shell menu or quit niri.
+
+Risky items (do not apply silently)
+- GPU power limit (`nvidia-smi -pl`) needs root: show the exact command and ask.
+- Input method (fcitx5), cursor theme and environment variables need a session restart: tell the user.
+- Startup entries: edit only entries the shell created; list the rest read-only.
+
+## Zed theme (v2) — DEFERRED, out of scope for this handoff
+Reference: `deferred/zed.dc.html`; template: `deferred/zed/matugen-zed.json.template` (untested against a running Zed; the key names come from memory of Zed's theme schema, so validate them against the installed version). Appearance only. The "DEMO" strip (palette, glass/solid, light/dark) is not part of Zed.
+
+- Matugen writes `~/.config/zed/themes/matugen.json` (a theme file with a dark and a light variant). The user then selects "Matugen Dark" or "Matugen Light" once in Zed (`theme` in settings.json, or `{"mode": "system", "light": "Matugen Light", "dark": "Matugen Dark"}`). Do not overwrite the user's settings.json without showing the diff.
+- Glass: `background.appearance: "blurred"` in the theme, plus semi-transparent panel colors (the alpha suffixes in the template). Real blur on niri also needs the window rule from the Nautilus section, matching Zed's app-id (check it with `niri msg windows`). Solid mode: switch the theme's `background.appearance` to `"opaque"` and drop the alpha.
+- The mockup also shows Zed features the theme does not change (Git panel, terminal panel, agent panel with Claude Agent and Codex, minimap, diagnostics, command palette). They are there to judge how the colors look, not to be built.
+- Settings → Tema → "Aplicar tema a": add a "Zed" toggle (off removes the generated file).
+- Check that text contrast stays readable at the alpha values used; adjust alpha if the wallpaper makes the editor hard to read.
+
+### Zed B — "islands" alternative (`deferred/zedb.dc.html`, same Matugen template) — DEFERRED
+Same theme template as v2; only the layout concept differs, and it is not implemented in Zed itself (Zed's layout is not themeable this much). Treat it as a visual direction: what is achievable is the theme (transparent panels, `blurred`, tinted syntax). Ideas in the mockup that Zed cannot do natively and should not be built as hacks: the morphing top island, floating tool rail, and the agent bubble. Ideas that map to real Zed features: inline agent suggestion with Accept/Discard, focus mode (dimming lines outside the current block, via the editor's active-line settings), git history as a timeline, project search results list.
+
+## Weather animations (`clima.dc.html`) — new, not yet implemented
+Reference board: nine conditions, each drawn as stacked layers; the mockup uses CSS, so translate it to QML (do not use GIFs or video: no smooth alpha, heavy, and not tied to live data). The mockup's DEMO strip (time, intensity, wind, city, pause) only simulates inputs; in the shell they come from the weather service already used by the widget.
+
+Layers, back to front (each is optional per condition):
+1. Sky: vertical gradient by time of day (dawn, day, dusk, night), tinted slightly with the Matugen primary (about 14 percent). Gray palette for overcast conditions, dark palette for storms.
+2. Stars (night, clear/partly/wind only) with a twinkle.
+3. Sun (core, glow, slowly rotating rays) or moon (crescent). Dimmed behind haze for cloudy and fog; absent for rain, storm, snow, hail.
+4. Mountain silhouette along the bottom (Santiago's cordillera). Skip it in the small circular icons.
+5. Clouds: soft overlapping ellipses, count by condition (partly 3, cloudy 6, rain 6, storm 7, snow 5, hail 6, wind 4, fog 2). They drift back and forth; with strong wind they scroll across.
+6. Precipitation: rain (thin streaks, tilted by wind, splashes on the ground for medium and high), snow (sway), hail (fast, larger, round).
+7. Storm: flash overlay plus a lightning bolt, in sync, about every 6 to 8 seconds.
+8. Fog: four wide blurred bands moving slowly. Wind: horizontal streaks.
+
+Mapping from the weather service (assumes Open-Meteo style WMO codes; adapt to whatever the existing service returns):
+- Condition: 0 clear; 1-2 partly; 3 cloudy; 45, 48 fog; 51-67 and 80-82 rain; 71-77 and 85-86 snow; 95 storm; 96 and 99 storm with hail (use hail layer on top); wind condition when gusts are high and the sky is otherwise clear or partly.
+- Intensity (low, medium, high) from precipitation in mm per hour, for example under 1, 1 to 4, over 4. Wind (calm, breeze, strong) from wind speed, for example under 15, 15 to 35, over 35 km/h. Tune the thresholds.
+- Time of day from sunrise and sunset: dawn and dusk within about 45 minutes of each, otherwise day or night. Each city (Santiago, Shanghái) uses its own sun times.
+
+Where it is used: the weather widget background, the compact island (a small circle, about 42 px, fewer particles, no mountains) and the bar icon (about 26 px).
+
+Performance and behavior:
+- Particle counts in the mockup are a starting point (rain 28, 60, 110 for the large scene by intensity). Scale them with the area and cap them. Prefer one ParticleSystem or a single Canvas/ShaderEffect per scene, not hundreds of Items.
+- Stop animating when the weather view or island is not visible, and in automatic game mode. Honor a reduced-motion setting by showing a static frame.
+- Keep the scene transparent outside its rounded mask, and keep text on top readable (the mockup puts a dark gradient scrim under the text).
+- Settings → Apariencia: add a "Clima animado" switch (on by default) and an "Intensidad de efectos" choice (full, reduced, static).
