@@ -115,7 +115,7 @@ Singleton {
             update(id, Object.assign(base, {state: "done", ended: Date.now(), last: visible(msg.last_message || "")}));
             // Los turnos cortos no interrumpen.
             const took = Date.now() - sessions[id].since;
-            if (took >= 20000 && !Notifs.dnd)
+            if (took >= 20000 && !Notifs.dnd && Prefs.value("ap.cc"))
                 show("done", id, 20000);
             else if (peekId === id)
                 dismiss();

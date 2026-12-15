@@ -80,7 +80,7 @@ Singleton {
     IpcHandler {
         target: "settings"
         function open(section: string): string {
-            const ok = ["home", "general", "wall", "theme", "store", "env", "net", "bar", "ai", "screen", "adv"];
+            const ok = Prefs.sections.map(s => s.id);
             if (ok.indexOf(section) < 0)
                 return "sección desconocida: " + ok.join(", ");
             root.settingsSection = section;

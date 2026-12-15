@@ -95,11 +95,11 @@ Singleton {
     // =====================================================================
     // Duraciones en ms, multiplicadas por `scale` (0 = sin animaciones).
     // Desenfoque detrás de islas y paneles (apagado en modo juego).
-    readonly property bool blurOn: Config.glass.blur > 0 && !GameMode.active
+    readonly property bool blurOn: Config.glass.blur > 0 && !(GameMode.active && Prefs.value("pw.blur"))
 
     readonly property QtObject anim: QtObject {
         // Ajustes > Avanzado > Animaciones: sí / reducidas / no.
-        readonly property real scale: GameMode.active || Config.advanced.animations === "none" ? 0 : (Config.advanced.animations === "reduced" ? 0.5 : 1)
+        readonly property real scale: (GameMode.active && Prefs.value("pw.anim")) || Config.advanced.animations === "none" ? 0 : (Config.advanced.animations === "reduced" ? 0.5 : 1)
         readonly property int fast: 150 * scale
         readonly property int normal: 250 * scale
         readonly property int slow: 400 * scale

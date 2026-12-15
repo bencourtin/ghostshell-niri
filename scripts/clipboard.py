@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 MAX_UNPINNED = 100
 MAX_BYTES = 10 * 1024 * 1024
@@ -56,13 +57,38 @@ def write_private(path, data):
     os.replace(temp, path)
 
 
+def settings():
+    """Ajustes > Privacidad > Portapapeles: (entradas máximas, días o 0)."""
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    try:
+        with open(os.path.join(config, "niri-shell", "config.json"), encoding="utf-8") as f:
+            prefs = json.load(f).get("prefs") or {}
+        return (max(20, min(500, int(prefs.get("cb.max", MAX_UNPINNED)))),
+                {"1 día": 1, "7 días": 7}.get(prefs.get("cb.exp"), 0))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return MAX_UNPINNED, 0
+
+
+def expired(entry, days):
+    """Por la fecha del contenido guardado; lo fijado no caduca."""
+    if not days or entry["pinned"]:
+        return False
+    try:
+        return time.time() - os.path.getmtime(os.path.join(ROOT, entry["id"])) > days * 86400
+    except OSError:
+        return False
+
+
 def save(entries):
     """Recorta lo viejo, escribe el índice y borra los contenidos huérfanos."""
     kept, loose = [], 0
+    limit, days = settings()
     for entry in entries:
+        if expired(entry, days):
+            continue
         if not entry["pinned"]:
             loose += 1
-            if loose > MAX_UNPINNED:
+            if loose > limit:
                 continue
         kept.append(entry)
     write_private(INDEX, json.dumps(kept, ensure_ascii=False).encode())
@@ -139,6 +165,9 @@ def main(argv):
     with locked():
         entries = read_index()
         if command == "list":
+            if settings()[1]:          # caducar también al abrir el historial
+                save(entries)
+                entries = read_index()
             for entry in entries:
                 entry["path"] = os.path.join(ROOT, entry["id"])
             json.dump(entries, sys.stdout, ensure_ascii=False)

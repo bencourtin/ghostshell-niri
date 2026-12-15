@@ -38,7 +38,7 @@ Singleton {
         misses = 0;
         waiting.stop();
         active = on;
-        if (on)
+        if (on && Prefs.value("pw.vram"))
             Vram.unload();
     }
     // Lanzado desde el menú: se espera al juego un rato.
@@ -47,14 +47,17 @@ Singleton {
         if (!seenGame)
             waiting.restart();
     }
+    // Apagado a mano con un juego abierto: no volver a encenderlo solo.
+    property bool dismissed: false
     function toggle() {
+        dismissed = active;
         set(!active);
     }
 
     // pgrep: 0 = hay un juego abierto, 1 = ninguno. Sin shell.
     Process {
         id: probe
-        command: ["pgrep", "-f", "^[^ ]*/reaper SteamLaunch AppId=[0-9]+"]
+        command: ["pgrep", "-f", "^[^ ]*/reaper SteamLaunch AppId=[0-9]+|^[^ ]*gamescope( |$)"]
         onExited: code => {
             if (!root.active)
                 return;
@@ -62,7 +65,7 @@ Singleton {
                 root.seenGame = true;
                 root.misses = 0;
                 waiting.stop();
-            } else if (code === 1 && root.seenGame && ++root.misses >= 2) {
+            } else if (code === 1 && root.seenGame && ++root.misses >= (Prefs.value("pw.back") === "al instante" ? 1 : 2)) {
                 root.set(false);
             }
         }
@@ -75,6 +78,28 @@ Singleton {
         onTriggered: if (!probe.running)
             probe.running = true
     }
+    // Ajustes > Energía y juegos > activar solo al abrir un juego.
+    Process {
+        id: watch
+        command: ["pgrep", "-f", "^[^ ]*/reaper SteamLaunch AppId=[0-9]+|^[^ ]*gamescope( |$)"]
+        onExited: code => {
+            if (code !== 0)
+                root.dismissed = false;
+            else if (!root.active && !root.dismissed && Prefs.value("pw.auto")) {
+                root.set(true);
+                root.seenGame = true;
+            }
+        }
+    }
+    Timer {
+        running: !root.active && Prefs.value("pw.auto")
+        interval: 5000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!watch.running)
+            watch.running = true
+    }
+
     Timer {
         id: waiting
         interval: 5 * 60 * 1000

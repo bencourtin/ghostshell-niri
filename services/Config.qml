@@ -43,6 +43,8 @@ Singleton {
     readonly property alias advanced: adapter.advanced
     readonly property alias storage: adapter.storage
     property alias appCategories: adapter.appCategories
+    property alias prefs: adapter.prefs
+    property alias niriPrefs: adapter.niriPrefs
     readonly property alias ai: adapter.ai
     readonly property alias games: adapter.games
     readonly property alias net: adapter.net
@@ -95,6 +97,10 @@ Singleton {
         JsonAdapter {
             id: adapter
             property var appCategories: ({})
+            // Ajustes: solo lo que difiere del defecto (services/Prefs.qml).
+            property var prefs: ({})
+            // Lo pedido para niri (services/NiriSettings.qml).
+            property var niriPrefs: ({})
 
             // ---------- Tema (matugen) ----------
             property JsonObject theme: JsonObject {

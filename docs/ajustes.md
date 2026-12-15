@@ -100,3 +100,33 @@ junto con `docker.socket`. `wt-netwatch` no se toca.
 
 El monitor es `scripts/serial-monitor.py` (`dashboard.serialBaud`, 115200).
 Para abrir `/dev/ttyUSB*` el usuario debe estar en el grupo `uucp`.
+
+## Secciones del esquema (2026-12-15)
+
+Ventanas y niri, Notificaciones, Atajos, Entrada, Energía y juegos, Inicio y
+servicios y Privacidad salen de `services/SettingsSchema.js`. Una fila se ve
+atenuada, con el motivo, si no está implementada.
+
+- **↺** devuelve la fila a su valor por defecto; **Restablecer sección**, todas.
+  En las filas de niri el valor por defecto es el de **tu** `config.kdl`.
+- El buscador mira nombre, pista, grupo y sección.
+
+### Lo que va a niri
+Se guarda primero en `config.json` (`niriPrefs`). Nada llega a niri hasta
+**Ver diff** y **Aplicar**. `scripts/niri-settings.py` entonces:
+
+1. valida una copia con `niri validate`;
+2. guarda copia en `~/.config/niri-shell/backup/niri-FECHA/`;
+3. escribe `~/.config/niri/shell-generated.kdl` (el anterior queda en `.prev`);
+4. añade una vez `include optional=true "shell-generated.kdl"` al final de
+   `config.kdl` (sigue el enlace a tu repo).
+
+**Restaurar anterior** intercambia con `.prev`. Para dejar de usarlo, borra la
+línea del include.
+
+Límites de niri: un include no puede quitar un atajo (la tecla vieja queda
+anulada con `spawn "true"`) ni apagar `focus-follows-mouse` o
+`warp-mouse-to-focus` si tu config los enciende.
+
+Iconos: `components/LineIcon.qml`. El esquema y los iconos se generaron desde la
+tabla `RICH` de `mockup.dc.html`; a partir de ahora se editan a mano.

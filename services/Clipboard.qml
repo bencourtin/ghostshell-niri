@@ -60,13 +60,14 @@ Singleton {
     component Watcher: Process {
         id: watcher
         required property string type
-        running: true
+        running: Prefs.value("cb.on") && (type !== "image" || Prefs.value("cb.img"))
         command: ["setpriv", "--pdeathsig", "TERM", "wl-paste", "--type", type, "--watch"].concat(root.script, ["store"])
         // Si wl-paste se cae, se reintenta sin prisa.
-        onExited: retry.start()
+        onExited: if (Prefs.value("cb.on"))
+            retry.start()
         property Timer retry: Timer {
             interval: 10000
-            onTriggered: watcher.running = true
+            onTriggered: watcher.running = Qt.binding(() => Prefs.value("cb.on") && (watcher.type !== "image" || Prefs.value("cb.img")))
         }
     }
     Watcher { type: "text" }

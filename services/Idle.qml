@@ -24,6 +24,14 @@ Singleton {
     }
 
     IdleMonitor {
+        enabled: Prefs.value("pw.off") !== "nunca"
+        timeout: (parseInt(Prefs.value("pw.off")) || 10) * 60
+        respectInhibitors: true
+        onIsIdleChanged: if (isIdle)
+            Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
+    }
+
+    IdleMonitor {
         enabled: Config.screen.lockAfter > 0
         timeout: Config.screen.lockAfter * 60
         respectInhibitors: true
@@ -36,7 +44,7 @@ Singleton {
         timeout: Config.screen.suspendAfter * 60
         respectInhibitors: true
         onIsIdleChanged: {
-            if (!isIdle)
+            if (!isIdle || (!Prefs.value("pw.sg") && GameMode.active))
                 return;
             root.lock();
             // Comando fijo (sin datos de fuera): `sh -c` es seguro aquí.

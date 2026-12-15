@@ -39,9 +39,11 @@ Singleton {
     readonly property var casts: Niri.casts.filter(c => c.is_active)
     property var cameraApps: []
 
-    readonly property bool mic: micApps.length > 0
-    readonly property bool camera: cameraApps.length > 0
-    readonly property bool screen: casts.length > 0 || Capture.replaying
+    // `casting`: se está compartiendo, se muestre o no el indicador.
+    readonly property bool casting: casts.length > 0
+    readonly property bool mic: micApps.length > 0 && Prefs.value("pr.mic")
+    readonly property bool camera: cameraApps.length > 0 && Prefs.value("pr.cam")
+    readonly property bool screen: (casting || Capture.replaying) && Prefs.value("pr.scr")
     readonly property bool active: mic || camera || screen
 
     // Quién recibe la transmisión: el programa enlazado al nodo que publica niri.

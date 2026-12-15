@@ -24,7 +24,33 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    readonly property bool dnd: Config.general.doNotDisturb || GameMode.active
+    readonly property bool dnd: Config.general.doNotDisturb || (GameMode.active && Prefs.value("dn.game"))
+        || (Prefs.value("dn.share") && Privacy.casting) || scheduled
+    // Horario de No molestar (puede cruzar la medianoche).
+    readonly property bool scheduled: {
+        if (!Prefs.value("dn.sch"))
+            return false;
+        const now = Qt.formatTime(clock.date, "HH:mm");
+        const from = Prefs.value("dn.from");
+        const to = Prefs.value("dn.to");
+        return from <= to ? now >= from && now < to : now >= from || now < to;
+    }
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+        enabled: Prefs.value("dn.sch")
+    }
+
+    // Ajustes > Notificaciones > Por aplicación: apagada, va al historial sin anunciarse.
+    function announces(app: string): bool {
+        const rule = [["ap.steam", /steam/i], ["ap.disc", /discord|vesktop/i], ["ap.wech", /wechat|weixin/i],
+            ["ap.spot", /spotify/i], ["ap.cc", /claude/i], ["ap.sys", /^(sistema|system|notify-send)?$/i]].find(r => r[1].test(app));
+        return !rule || Prefs.value(rule[0]);
+    }
+    Process {
+        id: chime
+        command: ["pw-play", "--volume", String(Prefs.value("nt.vol") / 100), "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga"]
+    }
     function toggleDnd() { Config.general.doNotDisturb = !Config.general.doNotDisturb; }
 
     property var arrivals: ({})
@@ -80,8 +106,12 @@ Singleton {
         const updated = Object.assign({}, arrivals);
         updated[n.id] = {time: Date.now(), unread: !restored && Panels.current !== "side:info"};
         arrivals = updated;
-        if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical))
-            incoming(n);
+        if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical) && announces(n.appName || "")) {
+            if (Prefs.value("nt.snd"))
+                chime.running = true;
+            if (Prefs.value("nt.isl"))
+                incoming(n);
+        }
     }
 
     function clear() {
