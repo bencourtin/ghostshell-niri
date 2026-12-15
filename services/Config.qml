@@ -136,6 +136,9 @@ Singleton {
                 property string city2: "Shanghái"
                 property real latitude2: 31.22222
                 property real longitude2: 121.45806
+                // Clima animado (Ajustes > Barra e islas).
+                property bool animated: true
+                property string effects: "full"     // full | reduced | static
             }
 
             // ---------- General (hito 5) ----------

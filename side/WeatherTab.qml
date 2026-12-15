@@ -1,8 +1,8 @@
 // WeatherTab: pestaña Clima del panel lateral (datos reales de Open-Meteo).
 //
 //   Ciudad          Santiago / Shanghái (Config.weather), con su hora local
-//   Tarjeta grande  estado, temperatura, sensación, máx/mín; si llueve, gotas
-//                   animadas cayendo (como el mockup)
+//   Tarjeta grande  estado, temperatura, sensación, máx/mín; fondo animado
+//                   según el clima (WeatherScene)
 //   Pronóstico      modos Clima / Aire / Viento; 6 días con su curva
 //   Por hora        6 horas desde ahora con su curva
 
@@ -145,7 +145,6 @@ Flickable {
             Layout.fillWidth: true
             implicitHeight: heroCol.implicitHeight + 24
             radius: 18
-            clip: true
             readonly property bool rain: root.ok && Weather.isRain(root.w.current.code)
             readonly property bool night: root.ok && !root.w.current.isDay
             // Colores derivados del tema (oscurecidos para texto blanco).
@@ -155,25 +154,24 @@ Flickable {
                 GradientStop { position: 1; color: Theme.mix(hero.base, "#000000", 0.32) }
             }
 
-            // Lluvia: 14 gotas cayendo, cada una a su ritmo.
-            Repeater {
-                model: hero.rain && Theme.anim.scale > 0 ? 14 : 0
-                delegate: Rectangle {
-                    required property int index
-                    x: (index * 67) % 330 + 8
-                    width: 2
-                    height: 12
-                    radius: 1
-                    color: Qt.rgba(0.63, 0.8, 1, 0.55)
-                    // t recorre 0..1; el desfase reparte las gotas en la caída.
-                    property real t: 0
-                    y: -20 + ((t + (index % 7) / 7) % 1) * 220
-                    NumberAnimation on t {
-                        from: 0
-                        to: 1
-                        duration: (900 + (index % 4) * 250) * Math.max(Theme.anim.scale, 0.01)
-                        loops: Animation.Infinite
-                    }
+            WeatherScene {
+                id: scene
+                anchors.fill: parent
+                city: root.w
+                shown: Panels.current === "side:clima"
+                mountains: true
+                radius: hero.radius
+                density: 0.6
+                fps: 30
+            }
+            // Velo oscuro para que el texto blanco se lea sobre cielos claros.
+            Rectangle {
+                anchors.fill: parent
+                radius: hero.radius
+                visible: scene.available
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.28) }
+                    GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.42) }
                 }
             }
 
@@ -210,6 +208,8 @@ Flickable {
                     Layout.topMargin: 6
                     text: root.ok ? Weather.glyph(root.w.current.code, root.w.current.isDay) + "  " + Weather.describe(root.w.current.code) : ""
                     color: "white"
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.35)
                     font.family: Theme.font.mono
                     font.pixelSize: 17
                 }
@@ -217,6 +217,8 @@ Flickable {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.ok ? root.w.current.temp + "°" : "--°"
                     color: "white"
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.35)
                     font.family: Theme.font.sans
                     font.pixelSize: 68
                     font.weight: Font.Bold

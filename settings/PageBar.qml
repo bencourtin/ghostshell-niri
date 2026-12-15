@@ -39,6 +39,26 @@ ColumnLayout {
             font.family: Theme.font.sans
             font.pixelSize: 11
         }
+        OptionRow {
+            name: "Clima animado"
+            value: Config.weather.animated ? "sí" : "no"
+            tooltip: "Fondo del panel de clima y círculos de la isla y la barra"
+            onClicked: Config.weather.animated = !Config.weather.animated
+        }
+        Text {
+            visible: Config.weather.animated
+            text: "Intensidad de efectos"
+            color: Theme.text
+            font.family: Theme.font.sans
+            font.pixelSize: Theme.font.body
+        }
+        ChipGroup {
+            visible: Config.weather.animated
+            Layout.fillWidth: true
+            options: [["full", "Completa"], ["reduced", "Reducida"], ["static", "Fija"]]
+            current: Config.weather.effects
+            onPicked: value => Config.weather.effects = value
+        }
     }
 
     Section {

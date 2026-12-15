@@ -18,6 +18,16 @@ Item {
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: parent.label; color: Theme.muted; font.family: Theme.font.cjk; font.pixelSize: 10 }
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: parent.value; color: Theme.text; font.family: Theme.font.mono; font.pixelSize: Config.verticalBar ? 11 : 14; font.bold: true }
     }
+    // Círculo con el clima de casa, a la izquierda.
+    WeatherScene {
+        visible: !Config.verticalBar && available
+        width: 36
+        height: 36
+        anchors.left: parent.left
+        anchors.leftMargin: 4
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     GridLayout {
         anchors.centerIn: parent
         columns: Config.verticalBar ? 1 : 3

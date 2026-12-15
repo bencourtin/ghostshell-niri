@@ -13,6 +13,7 @@ import Quickshell.Io
 //
 // Resultado, ya listo para la interfaz: Weather.cities[0] (casa) y [1]:
 //   { name, ok, updated, current: {temp, feels, code, isDay, wind, humidity},
+//     current también: rain (mm/h), gusts; sun: [{rise, set}] (hora local)
 //     today: {max, min}, offsetSec (zona horaria de la ciudad),
 //     days:  [{date, code, max, min, aqi, wind}]          (6 días)
 //     hours: [{time, code, isDay, temp, aqi, wind}]       (6 horas desde ahora) }
@@ -69,6 +70,43 @@ Singleton {
         return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
     }
 
+    // ---------- escena animada ----------
+    // Traduce los datos a lo que dibuja WeatherScene. Umbrales ajustables.
+    //   cond: 0 despejado, 1 parcial, 2 nublado, 3 lluvia, 4 tormenta,
+    //         5 nieve, 6 granizo, 7 niebla, 8 viento
+    //   tod:  0 amanecer, 1 día, 2 atardecer, 3 noche
+    function scene(city, nowMs: real): var {
+        const c = city.current;
+        const toKmh = Config.general.units === "imperial" ? 1.609 : 1;
+        const speed = c.wind * toKmh, gusts = c.gusts * toKmh;
+        const wind = speed > 35 ? 2 : speed >= 15 ? 1 : 0;
+        const code = c.code;
+        let cond = code === 0 ? 0 : code <= 2 ? 1 : code === 3 ? 2 : code <= 48 ? 7 : code <= 67 ? 3 : code <= 77 ? 5 : code <= 82 ? 3 : code <= 86 ? 5 : code === 95 ? 4 : 6;
+        if (code <= 2 && gusts > 50)
+            cond = 8;
+        return {
+            cond,
+            tod: timeOfDay(city, nowMs),
+            intensity: c.rain > 4 ? 2 : c.rain >= 1 ? 1 : 0,
+            wind: cond === 8 ? 2 : wind
+        };
+    }
+    // Amanecer y atardecer: a menos de 45 min de la salida o la puesta del sol
+    // de esa ciudad. Sin datos del día, se usa is_day.
+    function timeOfDay(city, nowMs: real): int {
+        const local = new Date(nowMs + city.offsetSec * 1000).toISOString();
+        const sun = (city.sun ?? []).find(s => s.rise.startsWith(local.slice(0, 10)));
+        if (!sun)
+            return city.current.isDay ? 1 : 3;
+        const min = s => Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16));
+        const now = min(local), rise = min(sun.rise), set = min(sun.set);
+        if (Math.abs(now - rise) <= 45)
+            return 0;
+        if (Math.abs(now - set) <= 45)
+            return 2;
+        return now > rise && now < set ? 1 : 3;
+    }
+
     // ---------- descarga ----------
     function refresh() {
         fetchCity(0, Config.weather.latitude, Config.weather.longitude, Config.weather.city);
@@ -98,7 +136,7 @@ Singleton {
         const imp = Config.general.units === "imperial";
         const q = `latitude=${lat}&longitude=${lon}&timezone=auto`;
         const u = imp ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "";
-        const fc = "https://api.open-meteo.com/v1/forecast?" + q + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max" + "&forecast_days=7" + u;
+        const fc = "https://api.open-meteo.com/v1/forecast?" + q + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,precipitation,wind_gusts_10m" + "&hourly=temperature_2m,weather_code,is_day,wind_speed_10m" + "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,sunrise,sunset" + "&forecast_days=7" + u;
         const aq = "https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&hourly=us_aqi&forecast_days=6";
 
         get(fc, f => {
@@ -159,14 +197,18 @@ Singleton {
                 code: c.weather_code,
                 isDay: c.is_day === 1,
                 wind: Math.round(c.wind_speed_10m),
-                humidity: c.relative_humidity_2m
+                humidity: c.relative_humidity_2m,
+                // precipitation es la suma del intervalo (900 s): a mm por hora.
+                rain: (c.precipitation ?? 0) * 3600 / (c.interval || 900),
+                gusts: c.wind_gusts_10m ?? 0
             },
             today: days.length ? {
                 max: days[0].max,
                 min: days[0].min
             } : null,
             days,
-            hours
+            hours,
+            sun: D.time.map((t, i) => ({rise: D.sunrise?.[i] ?? "", set: D.sunset?.[i] ?? ""}))
         };
         const copy = root.cities.slice();
         copy[idx] = city;

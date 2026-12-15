@@ -68,7 +68,16 @@ Island {
             id: chip
             anchors.centerIn: parent
             spacing: 7
+            WeatherScene {
+                id: mini
+                visible: available
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                density: 0.25
+                fps: 15
+            }
             Text {
+                visible: !mini.available
                 text: wchip.w.ok ? Weather.glyph(wchip.w.current.code, wchip.w.current.isDay) : "󰖐"
                 color: Theme.text
                 font.family: Theme.font.mono
