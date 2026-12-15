@@ -18,7 +18,9 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var list: [
+    // El perfil Electrónica solo existe con el módulo activado.
+    readonly property var list: all.filter(p => p.id !== "elec" || Config.electronics.enabled)
+    readonly property var all: [
         {id: "normal", name: "Normal", desc: "Detiene Docker, sin modo juego"},
         {id: "dev", name: "Programar", desc: "Inicia Docker"},
         {id: "elec", name: "Electrónica", desc: "Monitor serie de la placa"},

@@ -15,3 +15,5 @@ el monitor abierto, ciérralo antes. Para leer el puerto tu usuario debe estar e
 el grupo `uucp`: `sudo usermod -aG uucp $USER` y volver a iniciar sesión.
 
 Piezas: `island/BoardView.qml`, `scripts/serial-monitor.py`, `services/DevInfo.qml`.
+
+Desde el 2026-12-15 todo esto requiere activar Electrónica (docs/red.md).

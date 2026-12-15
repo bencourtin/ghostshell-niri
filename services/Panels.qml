@@ -35,6 +35,8 @@ Singleton {
     property string settingsSection: "home"
 
     function toggle(name: string, out: string) {
+        if (name === "board" && !Config.electronics.enabled)
+            return;
         if (current === name) {
             close();
             return;
@@ -44,6 +46,8 @@ Singleton {
         current = name;
     }
     function open(name: string, out: string) {
+        if (name === "board" && !Config.electronics.enabled)
+            return;
         output = out || (Niri.workspaces.find(w => w.is_focused)?.output ?? "");
         current = name;
     }
@@ -76,7 +80,7 @@ Singleton {
     IpcHandler {
         target: "settings"
         function open(section: string): string {
-            const ok = ["home", "general", "wall", "theme", "store", "env", "bar", "ai", "screen", "adv"];
+            const ok = ["home", "general", "wall", "theme", "store", "env", "net", "bar", "ai", "screen", "adv"];
             if (ok.indexOf(section) < 0)
                 return "sección desconocida: " + ok.join(", ");
             root.settingsSection = section;

@@ -7,6 +7,7 @@
 //   vol     volumen                     (solo informa)
 //   media   canción nueva               clic: dashboard, pestaña Media
 //   serial  puerto serie conectado      botones: monitor serie y copiar ruta
+//   port    puerto nuevo en la LAN      botones: ver puertos y cerrar
 //
 // El "morph": ancho, alto y radio animan con la curva con rebote del mockup
 // (0,55 s) y el contenido nuevo entra con un
@@ -66,7 +67,7 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec" && root.state_ !== "serial"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec" && root.state_ !== "serial" && root.state_ !== "port"
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: {
             switch (root.state_) {
@@ -251,6 +252,8 @@ Item {
                 case "serial":
                 case "board":
                     return boardComp;
+                case "port":
+                    return portComp;
                 case "cc":
                     return ccComp;
                 case "files":
@@ -332,4 +335,5 @@ Item {
         MediaView {}
     }
     Component { id: boardComp; BoardView {} }
+    Component { id: portComp; PortView {} }
 }

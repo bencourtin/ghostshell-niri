@@ -270,6 +270,7 @@ ColumnLayout {
             // ---------- placa ----------
             Card {
                 id: board
+                visible: Config.electronics.enabled
                 readonly property string dev: DevInfo.serial[0] ?? ""
                 Layout.fillWidth: true
                 Layout.fillHeight: true

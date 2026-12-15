@@ -10,8 +10,9 @@ pragma Singleton
 //   vol     cambió el volumen (300×44), 1,5 s
 //   media   cambió la canción (420×110), 4 s
 //   serial  se conectó un puerto serie (380×184), 8 s; con el puntero encima, se queda
+//   port    puerto nuevo expuesto a la LAN (380×146), 10 s; ídem
 //
-// Los estados temporales tienen prioridad: notif > vol > serial > media.
+// Los estados temporales tienen prioridad: notif > vol > port > serial > media.
 // Si llega uno de menor prioridad mientras se muestra otro, se descarta; las
 // notificaciones se encolan y se muestran una tras otra.
 // Con el dashboard abierto no se interrumpe nada (las notificaciones quedan
@@ -33,7 +34,7 @@ Singleton {
     // Bandeja de archivos: no es un panel (su capa a pantalla completa
     // taparía la ventana a la que se quiere arrastrar).
     property bool filesOpen: false
-    property string flash: ""          // notif | vol | media | serial | ""
+    property string flash: ""          // notif | vol | media | serial | port | ""
     property var payload: null             // datos del estado temporal
 
     // Un pedido de permiso de Claude Code tapa los avisos pasajeros; sus otras
@@ -53,6 +54,7 @@ Singleton {
             rec: Config.verticalBar ? [44, 130, 22] : [340, 44, 22],
             media: [420, 110, 30],
             serial: [380, 184, 28],
+            port: [380, 146, 28],
             board: [380, DevInfo.monitor ? 262 : 184, 28],
             files: [400, Math.min(348, 138 + FileTray.files.length * 54), 28],
             cc: [440, ClaudeCode.viewHeight, 26]
@@ -64,14 +66,16 @@ Singleton {
     readonly property var priority: ({
             media: 1,
             serial: 2,
-            vol: 3,
-            notif: 4
+            port: 3,
+            vol: 4,
+            notif: 5
         })
     readonly property var durations: ({
             notif: 5000,
             vol: 1500,
             media: 4000,
-            serial: 8000
+            serial: 8000,
+            port: 10000
         })
 
     property var queue: []   // notificaciones pendientes
@@ -105,7 +109,7 @@ Singleton {
     }
     // Con el puntero sobre el aviso de placa no corre el tiempo.
     function hold(on: bool) {
-        if (flash !== "serial")
+        if (flash !== "serial" && flash !== "port")
             return;
         if (on)
             timer.stop();
@@ -207,6 +211,32 @@ Singleton {
         if (_armed && _track !== "" && _track !== _lastTrack)
             show("media", null);
         _lastTrack = _track;
+    }
+
+    // Puerto nuevo expuesto a la LAN. Si no se puede mostrar ahora, NetInfo
+    // lo vuelve a ofrecer en la siguiente vuelta.
+    Connections {
+        target: NetInfo
+        function onNewPort(port) {
+            if (root.dashOpen || Config.general.doNotDisturb || Panels.islandViews.includes(Panels.current))
+                return;
+            root.show("port", port);
+            if (root.flash === "port" && root.payload === port)
+                NetInfo.markSeen(port.key);
+        }
+    }
+
+    // Apagar Electrónica cierra el aviso o el monitor de placa.
+    Connections {
+        target: Config.electronics
+        function onEnabledChanged() {
+            if (Config.electronics.enabled)
+                return;
+            if (root.flash === "serial")
+                root.dismiss();
+            if (Panels.current === "board")
+                Panels.close();
+        }
     }
 
     // Puerto serie conectado.

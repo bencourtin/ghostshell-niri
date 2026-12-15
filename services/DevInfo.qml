@@ -13,8 +13,8 @@ import Quickshell.Io
 //   serial    ["/dev/ttyUSB0", ...] + serialInfo {dev: "modelo"}
 //
 // git y systemctl se consultan cada 5 s solo con la pestaña Dev abierta
-// (`watching`). Los puertos serie se escuchan siempre (udev), porque al
-// conectar uno la isla central lo anuncia.
+// (`watching`). Los puertos serie se escuchan (udev) solo con
+// Config.electronics.enabled, para anunciarlos en la isla central.
 
 Singleton {
     id: root
@@ -174,6 +174,8 @@ Singleton {
         command: ["sh", "-c", "for d in /dev/ttyUSB* /dev/ttyACM*; do [ -e \"$d\" ] || continue; m=$(udevadm info --query=property --name=\"$d\" | sed -n 's/^ID_MODEL_FROM_DATABASE=//p;s/^ID_MODEL=//p' | head -n1); echo \"$d|$m\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.electronics)
+                    return;
                 const info = {};
                 const now = [];
                 for (const l of text.split("\n").filter(x => x !== "")) {
@@ -197,7 +199,7 @@ Singleton {
     // stdbuf: que las líneas lleguen al momento aunque la salida sea un tubo.
     Process {
         id: udev
-        running: true
+        running: root.electronics
         command: ["stdbuf", "-oL", "udevadm", "monitor", "--udev", "--subsystem-match=tty"]
         stdout: SplitParser {
             onRead: line => {
@@ -205,12 +207,13 @@ Singleton {
                     rescan.restart();
             }
         }
-        onExited: udevRetry.start()
+        onExited: if (root.electronics)
+            udevRetry.start()
     }
     Timer {
         id: udevRetry
         interval: 5000
-        onTriggered: udev.running = true
+        onTriggered: udev.running = Qt.binding(() => root.electronics)
     }
     Timer {
         id: rescan
@@ -222,5 +225,20 @@ Singleton {
                 ls.running = true;
         }
     }
-    Component.onCompleted: ls.running = true
+    readonly property bool electronics: Config.electronics.enabled
+    onElectronicsChanged: {
+        if (electronics) {
+            ls.running = true;
+            return;
+        }
+        udevRetry.stop();
+        rescan.stop();
+        serial = [];
+        serialInfo = ({});
+        board = "";
+        monitor = false;
+        _serialFirst = true;    // al volver a activar no se anuncia lo ya conectado
+    }
+    Component.onCompleted: if (electronics)
+        ls.running = true
 }

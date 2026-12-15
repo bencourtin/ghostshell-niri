@@ -45,6 +45,8 @@ Singleton {
     property alias appCategories: adapter.appCategories
     readonly property alias ai: adapter.ai
     readonly property alias games: adapter.games
+    readonly property alias net: adapter.net
+    readonly property alias electronics: adapter.electronics
 
     readonly property string barEdge: ["top", "bottom", "left", "right"].includes(bar.edge) ? bar.edge : "top"
     readonly property bool verticalBar: barEdge === "left" || barEdge === "right"
@@ -176,6 +178,17 @@ Singleton {
             // ---------- Juegos ----------
             property JsonObject games: JsonObject {
                 property string pinned: "236390"    // appid que va primero (War Thunder)
+            }
+
+            // ---------- Red y puertos ----------
+            property JsonObject net: JsonObject {
+                property bool portAlert: true       // avisar de puertos nuevos expuestos a la LAN
+            }
+
+            // ---------- Electrónica ----------
+            // Apagada: no se vigilan puertos serie ni se muestran placas.
+            property JsonObject electronics: JsonObject {
+                property bool enabled: false
             }
 
             // ---------- Chat IA (hito 6) ----------

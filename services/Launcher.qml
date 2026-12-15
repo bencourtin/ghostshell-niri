@@ -32,11 +32,12 @@ Singleton {
         {name: "perfil jugar", target: "profile:play"},
         {name: "energía", target: "power"}
     ]
+    readonly property var available: commands.filter(c => c.target !== "profile:elec" || Config.electronics.enabled)
 
     function results(query: string): var {
         const q = query.trim().toLowerCase();
         if (q.startsWith(">"))
-            return commands.filter(c => c.name.includes(q.slice(1).trim()))
+            return available.filter(c => c.name.includes(q.slice(1).trim()))
                 .map(c => ({kind: "command", group: "Comandos", name: "> " + c.name, target: c.target}));
         const value = Calculator.result(q);
         if (value !== null)
@@ -44,7 +45,7 @@ Singleton {
 
         // Los comandos también salen sin ">", desde tres letras y por el principio
         // del nombre, para no llenar de comandos una búsqueda de apps.
-        const rows = q.length < 3 ? [] : commands.filter(c => c.name.startsWith(q))
+        const rows = q.length < 3 ? [] : available.filter(c => c.name.startsWith(q))
             .map(c => ({kind: "command", group: "Comandos", name: "> " + c.name, target: c.target}));
         for (const w of Object.values(Niri.windows)) {
             if (((w.title || "") + " " + (w.app_id || "")).toLowerCase().includes(q))

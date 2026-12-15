@@ -6,8 +6,8 @@ import qs.components
 // SettingsWindow: contenido de la ventana de Ajustes (960×744 en el mockup).
 //
 //   navegación (190 px)   Cuenta · General · Fondo · Tema · Almacenamiento ·
-//                         Entornos y procesos · Barra e islas · Chat IA ·
-//                         Pantalla y audio · Avanzado
+//                         Entornos y procesos · Red y puertos ·
+//                         Barra e islas · Chat IA · Pantalla y audio · Avanzado
 //   contenido             título + página con scroll
 //
 // Se muestra en la capa de paneles (PanelLayer, kind "settings"): Esc o clic
@@ -17,7 +17,7 @@ RowLayout {
     id: root
     spacing: 0
 
-    readonly property var sections: [["home", "Cuenta"], ["general", "General"], ["wall", "Fondo"], ["theme", "Tema"], ["store", "Almacenamiento"], ["env", "Entornos y procesos"], ["bar", "Barra e islas"], ["ai", "Chat IA"], ["screen", "Pantalla y audio"], ["adv", "Avanzado"]]
+    readonly property var sections: [["home", "Cuenta"], ["general", "General"], ["wall", "Fondo"], ["theme", "Tema"], ["store", "Almacenamiento"], ["env", "Entornos y procesos"], ["net", "Red y puertos"], ["bar", "Barra e islas"], ["ai", "Chat IA"], ["screen", "Pantalla y audio"], ["adv", "Avanzado"]]
     // La sección vive en Panels: así el IPC puede abrir una concreta.
     readonly property string section: Panels.settingsSection
 
@@ -132,6 +132,7 @@ RowLayout {
                         theme: themeC,
                         store: storeC,
                         env: envC,
+                        net: netC,
                         bar: barC,
                         ai: aiC,
                         screen: screenC,
@@ -180,6 +181,10 @@ RowLayout {
     Component {
         id: envC
         PageEnv {}
+    }
+    Component {
+        id: netC
+        PageNet {}
     }
     Component {
         id: barC
