@@ -180,7 +180,7 @@ RowLayout {
                                     anchors.verticalCenter: parent.verticalCenter
                                     x: 14
                                     spacing: 10
-                                    LineIcon {
+                                    Icon {
                                         name: navItem.modelData.icon
                                         size: 17
                                         color: navItem.on ? Theme.accent : Theme.text
@@ -254,7 +254,7 @@ RowLayout {
                     implicitHeight: 46
                     radius: 14
                     color: Theme.alpha(Theme.overlay, hm.containsMouse ? 0.08 : 0)
-                    LineIcon {
+                    Icon {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         name: hit.modelData.icon

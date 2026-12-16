@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.services
+import qs.components
 
 ColumnLayout {
     id: root
@@ -78,12 +79,12 @@ ColumnLayout {
                         color: entry.checked ? Theme.accent : "transparent"
                         border.width: entry.checked ? 0 : 1.5
                         border.color: Theme.muted
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
                             visible: entry.checked
-                            text: "✓"
+                            name: "check"
+                            size: 12
                             color: Theme.accentFg
-                            font.pixelSize: 11
                         }
                     }
                     IconImage {
@@ -100,9 +101,10 @@ ColumnLayout {
                         font.family: Theme.font.sans
                         font.pixelSize: Theme.font.body
                     }
-                    Text {
+                    Icon {
                         visible: entry.modelData.hasChildren
-                        text: entry.expanded ? "▾" : "▸"
+                        name: entry.expanded ? "chevron-down" : "chevron-right"
+                        size: 14
                         color: Theme.muted
                     }
                 }

@@ -52,11 +52,10 @@ ColumnLayout {
             RowLayout {
                 anchors.centerIn: parent
                 spacing: 14
-                Text {
-                    text: wcard.w.ok ? Weather.glyph(wcard.w.current.code, wcard.w.current.isDay) : "󰖐"
+                Icon {
+                    name: wcard.w.ok ? Weather.icon(wcard.w.current.code, wcard.w.current.isDay) : "cloud"
+                    size: 34
                     color: Theme.accent
-                    font.family: Theme.font.mono
-                    font.pixelSize: 34
                 }
                 ColumnLayout {
                     spacing: 0
@@ -121,9 +120,9 @@ ColumnLayout {
                 width: parent.width
                 spacing: 8
                 CityBlock { anchors.horizontalCenter: parent.horizontalCenter; label: "Santiago"; city: scl }
-                Text {
+                Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "•••"
+                    name: "more"
                     color: Theme.accent
                 }
                 CityBlock { anchors.horizontalCenter: parent.horizontalCenter; label: "上海"; city: sha }

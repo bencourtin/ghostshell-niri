@@ -263,12 +263,21 @@ ColumnLayout {
                         Item {
                             implicitWidth: 52
                             implicitHeight: Theme.size.hit
-                            Text {
+                            Row {
                                 anchors.centerIn: parent
-                                text: g.modelData.items.length + " " + (g.expanded ? "▴" : "▾")
-                                color: Theme.text
-                                font.family: Theme.font.mono
-                                font.pixelSize: 12
+                                spacing: 4
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: g.modelData.items.length
+                                    color: Theme.text
+                                    font.family: Theme.font.mono
+                                    font.pixelSize: 12
+                                }
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: g.expanded ? "chevron-up" : "chevron-down"
+                                    size: 14
+                                }
                             }
                             MouseArea {
                                 anchors.centerIn: parent

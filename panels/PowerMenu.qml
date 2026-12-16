@@ -185,7 +185,7 @@ ColumnLayout {
         RowLayout {
             spacing: 8
             Action {
-                icon: "reload"
+                icon: "restart"
                 label: "Reiniciar"
                 implicitHeight: 84
                 onClicked: root.ask("reboot")

@@ -149,18 +149,27 @@ Island {
     BarButton {
         visible: FileTray.files.length > 0
         visualSize: 30
-        visualWidth: Config.verticalBar ? visualSize : filesText.implicitWidth + 14
+        visualWidth: Config.verticalBar ? visualSize : filesRow.implicitWidth + 14
         background: Theme.alpha(Theme.overlay, hovered || IslandState.filesOpen ? 0.14 : 0)
         tooltip: "Bandeja de archivos"
         onClicked: IslandState.filesOpen = !IslandState.filesOpen
-        Text {
-            id: filesText
+        Row {
+            id: filesRow
             anchors.centerIn: parent
-            text: "⧉ " + FileTray.files.length
-            color: Theme.text
-            font.family: Theme.font.mono
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
+            spacing: 4
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "clipboard"
+                size: 14
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: FileTray.files.length
+                color: Theme.text
+                font.family: Theme.font.mono
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+            }
         }
     }
 

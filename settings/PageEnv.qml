@@ -187,10 +187,10 @@ ColumnLayout {
                         visible: env.expandable
                         implicitWidth: Theme.size.hit
                         implicitHeight: Theme.size.hit
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: env.open ? "▾" : "▸"
-                            color: Theme.text
+                            name: env.open ? "chevron-down" : "chevron-right"
+                            size: 16
                         }
                         MouseArea {
                             anchors.fill: parent

@@ -12,6 +12,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.components
 
 Item {
     id: root
@@ -65,16 +66,23 @@ Item {
     component Action: Rectangle {
         id: action
         property string label
+        property string icon
         property bool primary: false
         property bool available: true
         signal clicked
         implicitHeight: Theme.size.hit
-        implicitWidth: actionText.implicitWidth + (primary ? 40 : 28)
+        implicitWidth: icon ? Theme.size.hit : actionText.implicitWidth + (primary ? 40 : 28)
         radius: 14
         color: primary ? Theme.accent : Theme.alpha(Theme.overlay, area.containsMouse ? 0.1 : 0)
         border.width: primary ? 0 : 1
         border.color: Theme.alpha(Theme.overlay, 0.2)
         opacity: available ? 1 : 0.45
+        Icon {
+            anchors.centerIn: parent
+            visible: action.icon !== ""
+            name: action.icon
+            size: 16
+        }
         Text {
             id: actionText
             anchors.centerIn: parent
@@ -138,7 +146,7 @@ Item {
             }
             Action {
                 visible: root.phase === "work"
-                label: "✕"
+                icon: "close"
                 onClicked: ClaudeCode.dismiss()
             }
         }
@@ -221,18 +229,29 @@ Item {
             spacing: 3
             Repeater {
                 model: root.session?.steps ?? []
-                delegate: Small {
+                delegate: Row {
+                    id: step
                     required property var modelData
                     width: parent.width
-                    elide: Text.ElideRight
-                    text: (modelData.done ? "✓ " : "▸ ") + modelData.text
-                    color: modelData.done ? Theme.muted : Theme.text
-                    font.pixelSize: 12
+                    spacing: 6
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: step.modelData.done ? "check" : "chevron-right"
+                        size: 13
+                        color: step.modelData.done ? Theme.muted : Theme.text
+                    }
+                    Small {
+                        width: parent.width - 19
+                        elide: Text.ElideRight
+                        text: step.modelData.text
+                        color: step.modelData.done ? Theme.muted : Theme.text
+                        font.pixelSize: 12
+                    }
                 }
             }
             Small {
                 visible: (root.session?.steps.length ?? 0) === 0
-                text: "▸ pensando…"
+                text: "pensando…"
                 font.pixelSize: 12
             }
         }

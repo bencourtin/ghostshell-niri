@@ -236,9 +236,9 @@ ColumnLayout {
                     RowLayout {
                         anchors.fill: parent
                         spacing: 10
-                        Mono {
-                            Layout.preferredWidth: 12
-                            text: app.open ? "▾" : "▸"
+                        Icon {
+                            name: app.open ? "chevron-down" : "chevron-right"
+                            size: 14
                         }
                         Label {
                             Layout.fillWidth: true

@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.components
 
 Item {
     id: root
@@ -43,10 +44,18 @@ Item {
             implicitHeight: Config.verticalBar ? 32 : 40
             radius: height / 2
             color: "#c62828"
+            Icon {
+                anchors.centerIn: parent
+                visible: Config.verticalBar
+                name: "stop"
+                size: 16
+                color: "white"
+            }
             Text {
                 id: stopText
                 anchors.centerIn: parent
-                text: Config.verticalBar ? "■" : "Detener"
+                text: "Detener"
+                visible: !Config.verticalBar
                 color: "white"
                 font.family: Theme.font.sans
                 font.pixelSize: 12

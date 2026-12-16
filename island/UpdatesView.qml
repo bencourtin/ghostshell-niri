@@ -122,15 +122,17 @@ Item {
                         font.family: Theme.font.mono
                         font.pixelSize: 12
                     }
-                    Text {
-                        Layout.maximumWidth: row.width * 0.55
-                        text: row.modelData.from + " → " + row.modelData.to
+                    component Version: Text {
+                        Layout.maximumWidth: row.width * 0.25
                         textFormat: Text.PlainText
                         elide: Text.ElideMiddle
                         color: Theme.muted
                         font.family: Theme.font.mono
                         font.pixelSize: 11
                     }
+                    Version { text: row.modelData.from }
+                    Icon { name: "chevron-right"; size: 12; color: Theme.muted }
+                    Version { text: row.modelData.to }
                 }
             }
         }

@@ -483,5 +483,40 @@
   "id": "rocket",
   "group": "otros",
   "es": "Lanzar"
+ },
+ {
+  "id": "chevron-left",
+  "group": "ventanas",
+  "es": "Flecha izquierda"
+ },
+ {
+  "id": "volume-low",
+  "group": "sistema",
+  "es": "Volumen bajo"
+ },
+ {
+  "id": "camera",
+  "group": "hardware",
+  "es": "Cámara"
+ },
+ {
+  "id": "star",
+  "group": "ventanas",
+  "es": "Fijar"
+ },
+ {
+  "id": "edit",
+  "group": "ventanas",
+  "es": "Editar"
+ },
+ {
+  "id": "send",
+  "group": "ventanas",
+  "es": "Enviar"
+ },
+ {
+  "id": "calculator",
+  "group": "otros",
+  "es": "Calculadora"
  }
 ]

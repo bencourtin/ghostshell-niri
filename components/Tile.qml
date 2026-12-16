@@ -14,7 +14,7 @@ import qs.services
 Item {
     id: root
 
-    property string glyph          // ícono Nerd Font
+    property string icon           // nombre en icons/
     property string name
     property string sub
     property bool on: false
@@ -50,14 +50,17 @@ Item {
             anchors.rightMargin: root.wide ? 8 : 0
             spacing: 10
 
-            Text {
+            Item {
                 Layout.alignment: root.wide ? Qt.AlignVCenter : Qt.AlignCenter
                 Layout.fillWidth: !root.wide
-                horizontalAlignment: Text.AlignHCenter
-                text: root.glyph
-                color: root.on ? Theme.accentFg : Theme.text
-                font.family: Theme.font.mono
-                font.pixelSize: 17
+                implicitWidth: 20
+                implicitHeight: 20
+                Icon {
+                    anchors.centerIn: parent
+                    name: root.icon
+                    size: 20
+                    color: root.on ? Theme.accentFg : Theme.text
+                }
             }
             ColumnLayout {
                 visible: root.wide

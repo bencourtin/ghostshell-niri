@@ -1,11 +1,13 @@
 import QtQuick
 import qs.services
+import qs.components
 
 // Botón de las filas de Ajustes (44 px de zona de clic).
 
 Rectangle {
     id: root
     property string label
+    property string icon
     property bool on: false
     property bool available: true
     property bool mono: false
@@ -19,6 +21,13 @@ Rectangle {
     border.width: 1
     border.color: on ? Theme.accent : Theme.alpha(Theme.overlay, 0.18)
 
+    Icon {
+        anchors.centerIn: parent
+        visible: root.icon !== ""
+        name: root.icon
+        size: 16
+        color: root.on ? Theme.accentFg : Theme.text
+    }
     Text {
         id: caption
         anchors.centerIn: parent

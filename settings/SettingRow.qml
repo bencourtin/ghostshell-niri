@@ -63,7 +63,7 @@ ColumnLayout {
             implicitHeight: 36
             radius: 12
             color: Theme.alpha(Theme.accent, 0.14)
-            LineIcon {
+            Icon {
                 anchors.centerIn: parent
                 name: root.row.i
                 color: Theme.accent
@@ -192,7 +192,7 @@ ColumnLayout {
 
         RowButton {
             visible: root.changed
-            label: "↺"
+            icon: "restart"
             border.width: 0
             onClicked: Prefs.reset(root.rowId)
         }

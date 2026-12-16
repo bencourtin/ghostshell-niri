@@ -30,7 +30,7 @@ Island {
         }
         Icon {
             anchors.centerIn: parent
-            name: "gear"
+            name: "settings"
         }
     }
 
@@ -43,7 +43,6 @@ Island {
             anchors.centerIn: parent
             name: "power"
             color: Theme.warm
-            strokeWidth: 1.8
         }
     }
 }

@@ -151,8 +151,14 @@ ColumnLayout {
                                 IconImage {
                                     anchors.centerIn: parent
                                     implicitSize: 28
-                                    source: Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+                                    source: Quickshell.iconPath(cell.modelData.icon, true)
                                     asynchronous: true
+                                    Icon {
+                                        anchors.centerIn: parent
+                                        visible: parent.source.toString() === ""
+                                        name: "apps"
+                                        size: 24
+                                    }
                                 }
                             }
                             Text {

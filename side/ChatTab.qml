@@ -146,19 +146,31 @@ Item {
                     implicitHeight: Theme.size.hit
                     radius: 14
                     color: Theme.alpha(FileTray.attached?.kind === "none" ? Theme.danger : Theme.accent, 0.16)
-                    Text {
+                    Row {
                         id: chipText
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideMiddle
-                        textFormat: Text.PlainText
-                        text: "⧉ " + (FileTray.attached?.name ?? "") + (FileTray.attached?.reason ? " · " + FileTray.attached.reason : "") + "  ×"
-                        color: Theme.text
-                        font.family: Theme.font.mono
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "file"
+                            size: 14
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, box.width - 64)
+                            elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
+                            text: (FileTray.attached?.name ?? "") + (FileTray.attached?.reason ? " · " + FileTray.attached.reason : "")
+                            color: Theme.text
+                            font.family: Theme.font.mono
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                        }
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "close"
+                            size: 14
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -240,12 +252,16 @@ Item {
                             }
                             Text {
                                 Layout.fillWidth: true
-                                text: root.modelShort + " · " + (Chat.currentEffort ? (Chat.effortNames[Chat.currentEffort] ?? Chat.currentEffort) : "auto") + (root.modelMenu ? " ▴" : " ▾")
+                                text: root.modelShort + " · " + (Chat.currentEffort ? (Chat.effortNames[Chat.currentEffort] ?? Chat.currentEffort) : "auto")
                                 elide: Text.ElideRight
                                 color: Theme.text
                                 font.family: Theme.font.sans
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
+                            }
+                            Icon {
+                                name: root.modelMenu ? "chevron-up" : "chevron-down"
+                                size: 14
                             }
                         }
                         MouseArea {
@@ -256,7 +272,7 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                     RoundIconButton {
-                        icon: "reload"
+                        icon: "restart"
                         tooltip: "Nueva conversación"
                         available: Chat.messages.length > 0
                         onClicked: Chat.reset()
@@ -392,10 +408,11 @@ Item {
                                 font.pixelSize: 11
                             }
                         }
-                        Text {
-                            text: entry.on ? "✓" : ""
+                        Icon {
+                            opacity: entry.on ? 1 : 0
+                            name: "check"
+                            size: 16
                             color: Theme.accent
-                            font.pixelSize: 15
                         }
                     }
                     MouseArea {

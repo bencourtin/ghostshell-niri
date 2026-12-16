@@ -92,9 +92,15 @@ ColumnLayout {
                             text: root.repo?.name ?? "sin repos"
                             font.pixelSize: 14
                         }
+                        Icon {
+                            visible: root.repo?.ok ?? false
+                            name: "git-branch"
+                            size: 14
+                            color: Theme.accent
+                        }
                         Mono {
                             Layout.fillWidth: true
-                            text: root.repo?.ok ? "⎇ " + root.repo.branch : ""
+                            text: root.repo?.ok ? root.repo.branch : ""
                             color: Theme.accent
                         }
                     }
@@ -109,7 +115,7 @@ ColumnLayout {
                                 return "no es un repo";
                             const files = r.changes === 0 ? "limpio" : r.changes + (r.changes === 1 ? " archivo" : " archivos");
                             const lines = r.added || r.removed ? " · <font color='#0f7a63'>+" + r.added + "</font> <font color='#b4552d'>−" + r.removed + "</font>" : "";
-                            return files + lines + (r.ahead ? " · ↑" + r.ahead + " por subir" : "");
+                            return files + lines + (r.ahead ? " · " + r.ahead + " por subir" : "");
                         }
                     }
                 }

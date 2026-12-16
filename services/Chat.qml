@@ -247,7 +247,7 @@ Singleton {
         }
         push({
             role: "user",
-            text: file ? text + "\n\n⧉ " + file.name : text,
+            text: file ? text + "\n\nAdjunto: " + file.name : text,
             provider: pid
         });
         push({

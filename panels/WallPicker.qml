@@ -21,19 +21,29 @@ Glass {
     component Pill: Rectangle {
         id: pill
         property string label
+        property string icon
         property bool on: false
         property bool available: true
         signal clicked
         implicitHeight: Theme.size.hit
-        implicitWidth: caption.implicitWidth + 32
+        implicitWidth: caption.implicitWidth + (icon ? 56 : 32)
         radius: 14
         opacity: available ? 1 : 0.45
         color: on ? Theme.accent : Theme.alpha(Theme.overlay, area.containsMouse ? 0.08 : 0)
         border.width: 1
         border.color: on ? Theme.accent : Theme.alpha(Theme.overlay, 0.2)
+        Icon {
+            visible: pill.icon !== ""
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            name: pill.icon
+            size: 16
+            color: pill.on ? Theme.accentFg : Theme.text
+        }
         Text {
             id: caption
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: pill.icon ? 12 : 0
             text: pill.label
             color: pill.on ? Theme.accentFg : Theme.text
             font.family: Theme.font.sans
@@ -246,7 +256,7 @@ Glass {
             }
             Text {
                 visible: WallPickerState.tab === "web"
-                text: "Abrir en el navegador ↗"
+                text: "Abrir en el navegador"
                 color: Theme.accent
                 font.family: Theme.font.mono
                 font.pixelSize: 11
@@ -286,7 +296,8 @@ Glass {
             }
             Item { Layout.fillWidth: true }
             Pill {
-                label: Theme.light ? "☀ Claro" : "☾ Oscuro"
+                label: Theme.light ? "Claro" : "Oscuro"
+                icon: Theme.light ? "sun" : "moon"
                 onClicked: Config.theme.mode = Theme.light ? "dark" : "light"
             }
             Pill {

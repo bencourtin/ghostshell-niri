@@ -102,13 +102,19 @@ Glass {
                         IconImage {
                             visible: row.modelData.kind === "app"
                             implicitSize: 28
-                            source: visible ? Quickshell.iconPath(row.modelData.app.icon, "application-x-executable") : ""
+                            source: visible ? Quickshell.iconPath(row.modelData.app.icon, true) : ""
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: parent.source.toString() === ""
+                                name: "apps"
+                                size: 24
+                            }
                         }
-                        Text {
+                        Icon {
                             visible: row.modelData.kind !== "app"
-                            text: row.modelData.kind === "calc" ? "=" : row.modelData.kind === "window" ? "▣" : row.modelData.kind === "chat" ? "✦" : ">"
+                            name: row.modelData.kind === "calc" ? "calculator" : row.modelData.kind === "window" ? "window" : row.modelData.kind === "chat" ? "chat" : "terminal"
+                            size: 20
                             color: Theme.accent
-                            font.family: Theme.font.mono
                         }
                         Text {
                             Layout.fillWidth: true

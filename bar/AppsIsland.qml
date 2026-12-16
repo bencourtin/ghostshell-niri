@@ -29,8 +29,7 @@ Island {
         onClicked: Panels.toggle("side:info", root.output)
         Icon {
             anchors.centerIn: parent
-            name: "bell"
-            opacity: Notifs.dnd ? 0.5 : 1
+            name: Notifs.dnd ? "bell-off" : "bell"
         }
         // Avisos sin ver.
         Rectangle {
@@ -76,12 +75,10 @@ Island {
                 density: 0.25
                 fps: 15
             }
-            Text {
+            Icon {
                 visible: !mini.available
-                text: wchip.w.ok ? Weather.glyph(wchip.w.current.code, wchip.w.current.isDay) : "󰖐"
-                color: Theme.text
-                font.family: Theme.font.mono
-                font.pixelSize: 17
+                name: wchip.w.ok ? Weather.icon(wchip.w.current.code, wchip.w.current.isDay) : "cloud"
+                size: 18
             }
             Text {
                 visible: !Config.verticalBar

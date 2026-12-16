@@ -48,12 +48,12 @@ ColumnLayout {
             font.weight: Font.Bold
         }
         HeaderButton {
-            icon: "pencil"
+            icon: "edit"
             available: false
             tooltip: "Editar accesos · todavía no implementado"
         }
         HeaderButton {
-            icon: "reload"
+            icon: "restart"
             tooltip: "Recargar shell"
             onClicked: Quickshell.reload(false)
         }
@@ -103,7 +103,7 @@ ColumnLayout {
         spacing: 8
         Tile {
             Layout.preferredWidth: root.span(3)
-            glyph: Network.kind === "wifi" ? "󰖩" : (Network.kind === "wired" ? "󰈀" : "󰤮")
+            icon: Network.kind === "wifi" ? "wifi" : (Network.kind === "wired" ? "ethernet" : "wifi-off")
             name: "Red"
             sub: Network.kind === "wired" ? "Cableada" : (Network.kind === "wifi" ? Network.name : "Desconectada")
             on: Network.kind !== "none"
@@ -113,7 +113,7 @@ ColumnLayout {
         }
         Tile {
             Layout.preferredWidth: root.span(2)
-            glyph: "󰂯"
+            icon: "bluetooth"
             name: "Bluetooth"
             sub: root.bt ? (root.bt.enabled ? "sí" : "no") : "sin adaptador"
             on: root.bt?.enabled ?? false
@@ -124,7 +124,7 @@ ColumnLayout {
         Tile {
             Layout.preferredWidth: root.span(1)
             wide: false
-            glyph: "󰅶"
+            icon: "bolt"
             name: "Cafeína"
             sub: Toggles.caffeine ? "activa" : "inactiva"
             on: Toggles.caffeine
@@ -136,7 +136,7 @@ ColumnLayout {
         Tile {
             Layout.preferredWidth: root.span(1)
             wide: false
-            glyph: Audio.micMuted ? "󰍭" : "󰍬"
+            icon: Audio.micMuted ? "mic-off" : "mic"
             name: "Micrófono"
             sub: Audio.micMuted ? "silenciado" : "activo"
             on: !Audio.micMuted
@@ -145,7 +145,7 @@ ColumnLayout {
         }
         Tile {
             Layout.preferredWidth: root.span(2)
-            glyph: Audio.muted ? "󰝟" : "󰕾"
+            icon: Audio.muted ? "volume-mute" : "volume"
             name: "Sonido"
             sub: Audio.muted ? "mudo" : Audio.percent + "%"
             on: !Audio.muted
@@ -154,7 +154,7 @@ ColumnLayout {
         }
         Tile {
             Layout.preferredWidth: root.span(3)
-            glyph: Theme.light ? "󰖨" : "󰖔"
+            icon: Theme.light ? "sun" : "moon"
             name: "Apariencia"
             sub: Theme.light ? "Claro" : "Oscuro"
             on: Theme.light
@@ -166,7 +166,7 @@ ColumnLayout {
         Tile {
             Layout.preferredWidth: root.span(1)
             wide: false
-            glyph: Notifs.dnd ? "󰂛" : "󰂚"
+            icon: Notifs.dnd ? "bell-off" : "bell"
             name: "No molestar"
             sub: GameMode.active ? "por el modo juego" : (Notifs.dnd ? "sí" : "no")
             on: Notifs.dnd
@@ -177,7 +177,7 @@ ColumnLayout {
         }
         Tile {
             Layout.preferredWidth: root.span(5)
-            glyph: "󰖔"
+            icon: "moon"
             name: "Luz nocturna"
             sub: Toggles.auto ? "al atardecer" : (Toggles.nightLight ? "sí · " + Toggles.nightTemp + " K" : "no")
             on: Toggles.nightLight || Toggles.auto

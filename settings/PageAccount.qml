@@ -64,11 +64,19 @@ ColumnLayout {
                 font.family: Theme.font.mono
                 font.pixelSize: 11
             }
-            Text {
-                text: Network.kind === "wired" ? "󰈀 Red cableada" : (Network.kind === "wifi" ? "󰖩 " + Network.name : "󰤮 Sin conexión")
-                color: Theme.muted
-                font.family: Theme.font.mono
-                font.pixelSize: 11
+            Row {
+                spacing: 5
+                Icon {
+                    name: Network.kind === "wired" ? "ethernet" : (Network.kind === "wifi" ? "wifi" : "wifi-off")
+                    size: 13
+                    color: Theme.muted
+                }
+                Text {
+                    text: Network.kind === "wired" ? "Red cableada" : (Network.kind === "wifi" ? Network.name : "Sin conexión")
+                    color: Theme.muted
+                    font.family: Theme.font.mono
+                    font.pixelSize: 11
+                }
             }
         }
     }
@@ -118,7 +126,7 @@ ColumnLayout {
                 title: "Atajos"
                 OptionRow {
                     name: "Configurar atajos"
-                    value: "›"
+                    valueIcon: "chevron-right"
                     available: false
                     tooltip: "Los atajos viven en ~/.config/niri/config.kdl: editarlos desde aquí requiere tu aprobación"
                 }
@@ -166,12 +174,12 @@ ColumnLayout {
                 }
                 OptionRow {
                     name: "Tema y matugen"
-                    value: "›"
+                    valueIcon: "chevron-right"
                     onClicked: root.go("theme")
                 }
                 OptionRow {
                     name: "Fondo de pantalla"
-                    value: "›"
+                    valueIcon: "chevron-right"
                     onClicked: root.go("wall")
                 }
             }

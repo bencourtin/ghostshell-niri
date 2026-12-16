@@ -124,9 +124,9 @@ ColumnLayout {
                             font.family: Theme.font.mono
                             font.pixelSize: 12
                         }
-                        Text {
-                            Layout.preferredWidth: 14
-                            text: cat.expanded ? "▴" : "▾"
+                        Icon {
+                            name: cat.expanded ? "chevron-up" : "chevron-down"
+                            size: 14
                             color: Theme.muted
                         }
                     }

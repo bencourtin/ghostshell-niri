@@ -206,7 +206,7 @@ Flickable {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 6
-                    text: root.ok ? Weather.glyph(root.w.current.code, root.w.current.isDay) + "  " + Weather.describe(root.w.current.code) : ""
+                    text: root.ok ? Weather.describe(root.w.current.code) : ""
                     color: "white"
                     style: Text.Raised
                     styleColor: Qt.rgba(0, 0, 0, 0.35)
@@ -323,12 +323,9 @@ Flickable {
                                 font.family: Theme.font.sans
                                 font.pixelSize: 11
                             }
-                            Text {
+                            Icon {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: Weather.glyph(modelData.code, true)
-                                color: Theme.text
-                                font.family: Theme.font.mono
-                                font.pixelSize: 16
+                                name: Weather.icon(modelData.code, true)
                             }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
@@ -405,12 +402,9 @@ Flickable {
                                 font.family: Theme.font.sans
                                 font.pixelSize: 11
                             }
-                            Text {
+                            Icon {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: Weather.glyph(modelData.code, modelData.isDay)
-                                color: Theme.text
-                                font.family: Theme.font.mono
-                                font.pixelSize: 16
+                                name: Weather.icon(modelData.code, modelData.isDay)
                             }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter

@@ -218,19 +218,28 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         implicitHeight: Theme.size.hit
-        Repeater {
-            model: 3
-            delegate: Text {
-                required property int index
-                Layout.fillWidth: true
-                horizontalAlignment: index === 0 ? Text.AlignLeft : Text.AlignHCenter
-                text: index === 0 ? "↓ " + root.rate(SysStats.netDown) + " ↑ " + root.rate(SysStats.netUp) + " MB/s"
-                    : index === 1 ? "Disco / " + SysStats.disk + "%"
-                    : "GPU " + (root.gpu?.power ?? "—") + " W"
-                color: Theme.muted
-                font.family: Theme.font.mono
-                font.pixelSize: 11
-            }
+        component Foot: Text {
+            color: Theme.muted
+            font.family: Theme.font.mono
+            font.pixelSize: 11
+        }
+        Row {
+            Layout.fillWidth: true
+            spacing: 4
+            Icon { name: "download"; size: 13; color: Theme.muted }
+            Foot { text: root.rate(SysStats.netDown) }
+            Icon { name: "upload"; size: 13; color: Theme.muted }
+            Foot { text: root.rate(SysStats.netUp) + " MB/s" }
+        }
+        Foot {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: "Disco / " + SysStats.disk + "%"
+        }
+        Foot {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: "GPU " + (root.gpu?.power ?? "—") + " W"
         }
         Rectangle {
             visible: root.metric === "vram"

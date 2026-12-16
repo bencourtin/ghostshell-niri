@@ -222,11 +222,11 @@ RowLayout {
                         font.pixelSize: Theme.font.body
                         font.weight: Font.Medium
                     }
-                    Text {
+                    Icon {
                         visible: Media.players.length > 1
-                        text: root.menuOpen ? "▾" : "▴"
+                        name: root.menuOpen ? "chevron-down" : "chevron-up"
+                        size: 14
                         color: Theme.muted
-                        font.pixelSize: 12
                     }
                 }
                 MouseArea {

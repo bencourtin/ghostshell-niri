@@ -118,8 +118,8 @@ Singleton {
         if (/speaker|lineout|hdmi/i.test(route)) return false;
         return phones.test([info?.form, sink.properties?.["device.form-factor"], sink.properties?.["device.form_factor"], sink.name, label(sink)].join(" "));
     }
-    readonly property string speakerIcon: muted || volume <= 0 ? "volumeMute"
-        : headphones ? "headphones" : volume < 0.4 ? "volumeLow" : "volume"
+    readonly property string speakerIcon: muted || volume <= 0 ? "volume-mute"
+        : headphones ? "headphones" : volume < 0.4 ? "volume-low" : "volume"
 
     // Pasa al siguiente dispositivo de la lista (como los botones del mockup).
     function nextSink() {

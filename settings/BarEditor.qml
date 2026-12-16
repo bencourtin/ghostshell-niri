@@ -9,6 +9,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.components
 
 ColumnLayout {
     id: root
@@ -69,16 +70,14 @@ ColumnLayout {
 
     component ChipButton: Item {
         id: button
-        property string label
+        property string icon
         signal clicked
         width: 30
         height: 44
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: button.label
-            color: Theme.text
-            font.family: Theme.font.sans
-            font.pixelSize: 12
+            name: button.icon
+            size: 14
         }
         MouseArea {
             anchors.fill: parent
@@ -131,7 +130,7 @@ ColumnLayout {
                         transform: Translate { x: chip.dx; y: chip.dy }
                         Row {
                             id: content
-                            ChipButton { label: "◀"; onClicked: root.step(chip.modelData, -1) }
+                            ChipButton { icon: "chevron-left"; onClicked: root.step(chip.modelData, -1) }
                             Text {
                                 height: 44
                                 leftPadding: 2
@@ -165,10 +164,10 @@ ColumnLayout {
                                     onCanceled: { chip.dx = 0; chip.dy = 0; }
                                 }
                             }
-                            ChipButton { label: "▶"; onClicked: root.step(chip.modelData, 1) }
+                            ChipButton { icon: "chevron-right"; onClicked: root.step(chip.modelData, 1) }
                             ChipButton {
                                 visible: chip.modelData !== "system"
-                                label: "×"
+                                icon: "close"
                                 onClicked: root.remove(chip.modelData)
                             }
                         }

@@ -32,7 +32,8 @@ ColumnLayout {
         property bool available: true
         signal clicked
         implicitHeight: Theme.size.hit
-        implicitWidth: linkText.implicitWidth + 20
+        property bool arrow: false
+        implicitWidth: linkText.implicitWidth + (arrow ? 36 : 20)
         opacity: available ? 1 : 0.45
         Text {
             id: linkText
@@ -42,6 +43,14 @@ ColumnLayout {
             font.family: Theme.font.sans
             font.pixelSize: 12
             font.weight: Font.DemiBold
+        }
+        Icon {
+            visible: link.arrow
+            x: linkText.width + 4
+            anchors.verticalCenter: parent.verticalCenter
+            name: "chevron-right"
+            size: 13
+            color: Theme.accent
         }
         MouseArea {
             anchors.fill: parent
@@ -183,7 +192,8 @@ ColumnLayout {
             }
             Link {
                 anchors.right: parent.right
-                label: "Opciones ›"
+                label: "Opciones"
+                arrow: true
                 onClicked: Panels.open("game", Panels.output)
             }
         }
@@ -241,7 +251,8 @@ ColumnLayout {
                 }
                 Link {
                     anchors.right: parent.right
-                    label: "Detalle ›"
+                    label: "Detalle"
+                    arrow: true
                     onClicked: Panels.open("vram", Panels.output)
                 }
             }
@@ -256,20 +267,26 @@ ColumnLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            Repeater {
-                model: 4
-                delegate: Text {
-                    required property int index
-                    Layout.fillWidth: index < 3
-                    text: index === 0 ? "CPU " + (Sensors.cpuTemp >= 0 ? Sensors.cpuTemp + "°" : "—")
-                        : index === 1 ? "GPU " + (SysStats.gpu ? SysStats.gpu.temp + "°" : "—")
-                        : index === 2 ? "↓ " + (SysStats.netDown >= 1048576 ? (SysStats.netDown / 1048576).toFixed(1).replace(".", ",") + " MB/s" : Math.round(SysStats.netDown / 1024) + " KB/s")
-                        : "›"
-                    color: index === 3 ? Theme.accent : Theme.muted
-                    font.family: Theme.font.mono
-                    font.pixelSize: 11
-                }
+            component Foot: Text {
+                color: Theme.muted
+                font.family: Theme.font.mono
+                font.pixelSize: 11
             }
+            Foot {
+                Layout.fillWidth: true
+                text: "CPU " + (Sensors.cpuTemp >= 0 ? Sensors.cpuTemp + "°" : "—")
+            }
+            Foot {
+                Layout.fillWidth: true
+                text: "GPU " + (SysStats.gpu ? SysStats.gpu.temp + "°" : "—")
+            }
+            Row {
+                Layout.fillWidth: true
+                spacing: 4
+                Icon { name: "download"; size: 13; color: Theme.muted }
+                Foot { text: SysStats.netDown >= 1048576 ? (SysStats.netDown / 1048576).toFixed(1).replace(".", ",") + " MB/s" : Math.round(SysStats.netDown / 1024) + " KB/s" }
+            }
+            Icon { name: "chevron-right"; size: 14; color: Theme.accent }
         }
         MouseArea {
             anchors.fill: parent

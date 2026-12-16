@@ -54,17 +54,17 @@ Singleton {
         if (code <= 86) return "Chubascos de nieve";
         return "Tormenta";
     }
-    // Íconos Nerd Font (Material Design Icons, familia "weather").
-    function glyph(code: int, isDay: bool): string {
-        if (code === 0) return isDay ? "󰖙" : "󰖔";
-        if (code <= 2) return isDay ? "󰖕" : "󰼱";
-        if (code === 3) return "󰖐";
-        if (code <= 48) return "󰖑";
-        if (code <= 67) return code >= 63 ? "󰖖" : "󰖗";
-        if (code <= 77) return "󰖘";
-        if (code <= 82) return "󰖖";
-        if (code <= 86) return "󰼶";
-        return "󰖓";
+    // Ícono estático (icons/) para listas; widget, isla y barra usan WeatherScene.
+    function icon(code: int, isDay: bool): string {
+        if (code === 0) return isDay ? "sun" : "moon";
+        if (code <= 2) return isDay ? "partly" : "cloud";
+        if (code === 3) return "cloud";
+        if (code <= 48) return "fog";
+        if (code <= 67) return "rain";
+        if (code <= 77) return "snow";
+        if (code <= 82) return "rain";
+        if (code <= 86) return "snow";
+        return "storm";
     }
     function isRain(code: int): bool {
         return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;

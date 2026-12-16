@@ -26,25 +26,25 @@ var sections = [
   "id": "theme",
   "name": "Tema",
   "group": "Personal",
-  "icon": "drop"
+  "icon": "palette"
  },
  {
   "id": "bar",
   "name": "Barra e islas",
   "group": "Escritorio",
-  "icon": "bar"
+  "icon": "layers"
  },
  {
   "id": "win",
   "name": "Ventanas y niri",
   "group": "Escritorio",
-  "icon": "win"
+  "icon": "window"
  },
  {
   "id": "screen",
   "name": "Pantalla y audio",
   "group": "Escritorio",
-  "icon": "mon"
+  "icon": "monitor"
  },
  {
   "id": "notif",
@@ -56,7 +56,7 @@ var sections = [
   "id": "keys",
   "name": "Atajos de teclado",
   "group": "Entrada",
-  "icon": "kbd"
+  "icon": "keyboard"
  },
  {
   "id": "input",
@@ -86,13 +86,13 @@ var sections = [
   "id": "env",
   "name": "Entornos y procesos",
   "group": "Sistema",
-  "icon": "cube"
+  "icon": "container"
  },
  {
   "id": "net",
   "name": "Red y puertos",
   "group": "Sistema",
-  "icon": "globe"
+  "icon": "network"
  },
  {
   "id": "priv",
@@ -110,7 +110,7 @@ var sections = [
   "id": "adv",
   "name": "Avanzado",
   "group": "Datos y seguridad",
-  "icon": "term"
+  "icon": "terminal"
  }
 ];
 
@@ -120,7 +120,7 @@ var rich = {
   "groups": [
    {
     "name": "Diseño",
-    "icon": "win",
+    "icon": "window",
     "rows": [
      {
       "id": "win.gaps",
@@ -128,7 +128,7 @@ var rich = {
       "t": "sl",
       "def": 12,
       "h": "layout.gaps",
-      "i": "win",
+      "i": "window",
       "min": 0,
       "max": 32,
       "unit": " px"
@@ -139,7 +139,7 @@ var rich = {
       "t": "sl",
       "def": 12,
       "h": "geometry-corner-radius, con clip-to-geometry",
-      "i": "drop",
+      "i": "palette",
       "min": 0,
       "max": 24,
       "unit": " px"
@@ -150,7 +150,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "prefer-no-csd",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "win.ring",
@@ -158,7 +158,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "Resalta la ventana activa",
-      "i": "drop"
+      "i": "palette"
      },
      {
       "id": "win.ringw",
@@ -166,7 +166,7 @@ var rich = {
       "t": "sl",
       "def": 2,
       "h": "",
-      "i": "drop",
+      "i": "palette",
       "min": 1,
       "max": 6,
       "unit": " px"
@@ -177,7 +177,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "drop"
+      "i": "palette"
      },
      {
       "id": "win.strut",
@@ -185,7 +185,7 @@ var rich = {
       "t": "sl",
       "def": 0,
       "h": "layout.struts, en el borde de la barra",
-      "i": "win",
+      "i": "window",
       "min": 0,
       "max": 64,
       "unit": " px"
@@ -194,7 +194,7 @@ var rich = {
    },
    {
     "name": "Columnas",
-    "icon": "win",
+    "icon": "window",
     "rows": [
      {
       "id": "win.defw",
@@ -202,7 +202,7 @@ var rich = {
       "t": "seg",
       "def": "1/2",
       "h": "default-column-width",
-      "i": "win",
+      "i": "window",
       "o": [
        [
         "1/3",
@@ -224,7 +224,7 @@ var rich = {
       "t": "seg",
       "def": "1/3 · 1/2 · 2/3",
       "h": "preset-column-widths",
-      "i": "win",
+      "i": "window",
       "o": [
        [
         "1/3 · 1/2 · 2/3",
@@ -246,7 +246,7 @@ var rich = {
       "t": "seg",
       "def": "nunca",
       "h": "center-focused-column",
-      "i": "win",
+      "i": "window",
       "o": [
        [
         "nunca",
@@ -268,7 +268,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "win.emp",
@@ -276,7 +276,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "empty-workspace-above-first",
-      "i": "win"
+      "i": "window"
      }
     ]
    },
@@ -342,7 +342,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "workspace-auto-back-and-forth",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "win.hide",
@@ -378,7 +378,7 @@ var rich = {
    },
    {
     "name": "Aplicar",
-    "icon": "win",
+    "icon": "window",
     "rows": [
      {
       "id": "win.rules",
@@ -386,7 +386,7 @@ var rich = {
       "t": "btn",
       "def": "Editar",
       "h": "Abre config.kdl en el editor",
-      "i": "app",
+      "i": "apps",
       "b": "Editar"
      },
      {
@@ -395,7 +395,7 @@ var rich = {
       "t": "btn",
       "def": "niri validate",
       "h": "Siempre antes de recargar",
-      "i": "doc",
+      "i": "file",
       "b": "niri validate"
      },
      {
@@ -404,7 +404,7 @@ var rich = {
       "t": "btn",
       "def": "Ver diff",
       "h": "No se aplica nada sin tu confirmación",
-      "i": "doc",
+      "i": "file",
       "b": "Ver diff"
      }
     ]
@@ -416,7 +416,7 @@ var rich = {
   "groups": [
    {
     "name": "Teclado",
-    "icon": "kbd",
+    "icon": "keyboard",
     "rows": [
      {
       "id": "in.lay",
@@ -424,7 +424,7 @@ var rich = {
       "t": "seg",
       "def": "latam",
       "h": "xkb layout",
-      "i": "kbd",
+      "i": "keyboard",
       "o": [
        [
         "us,latam",
@@ -450,7 +450,7 @@ var rich = {
       "t": "seg",
       "def": "normal",
       "h": "xkb options",
-      "i": "kbd",
+      "i": "keyboard",
       "o": [
        [
         "normal",
@@ -494,7 +494,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "in.perwin",
@@ -502,7 +502,7 @@ var rich = {
       "t": "seg",
       "def": "global",
       "h": "track-layout",
-      "i": "kbd",
+      "i": "keyboard",
       "o": [
        [
         "global",
@@ -518,7 +518,7 @@ var rich = {
    },
    {
     "name": "Método de entrada (chino)",
-    "icon": "lang",
+    "icon": "globe",
     "rows": [
      {
       "id": "ime.on",
@@ -535,7 +535,7 @@ var rich = {
       "t": "seg",
       "def": "pinyin",
       "h": "",
-      "i": "lang",
+      "i": "globe",
       "o": [
        [
         "pinyin",
@@ -558,7 +558,7 @@ var rich = {
       "t": "seg",
       "def": "simplificados",
       "h": "",
-      "i": "lang",
+      "i": "globe",
       "o": [
        [
         "simplificados",
@@ -577,7 +577,7 @@ var rich = {
       "t": "key",
       "def": "Ctrl+Space",
       "h": "",
-      "i": "lang",
+      "i": "globe",
       "na": "Se configura en fcitx5"
      },
      {
@@ -598,7 +598,7 @@ var rich = {
       "t": "btn",
       "b": "Abrir",
       "h": "fcitx5-configtool",
-      "i": "lang",
+      "i": "globe",
       "def": null
      }
     ]
@@ -664,7 +664,7 @@ var rich = {
       "t": "seg",
       "def": "Adwaita",
       "h": "xcursor-theme · las apps abiertas necesitan reiniciar la sesión",
-      "i": "drop",
+      "i": "palette",
       "o": [
        [
         "Adwaita",
@@ -745,7 +745,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "",
-      "i": "vol"
+      "i": "volume"
      },
      {
       "id": "nt.vol",
@@ -753,7 +753,7 @@ var rich = {
       "t": "sl",
       "def": 60,
       "h": "",
-      "i": "vol",
+      "i": "volume",
       "min": 0,
       "max": 100,
       "unit": " %"
@@ -830,7 +830,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "",
-      "i": "mon"
+      "i": "monitor"
      },
      {
       "id": "dn.call",
@@ -838,14 +838,14 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app",
+      "i": "apps",
       "na": "No se pueden distinguir las llamadas de Discord"
      }
     ]
    },
    {
     "name": "Por aplicación",
-    "icon": "app",
+    "icon": "apps",
     "rows": [
      {
       "id": "ap.steam",
@@ -853,7 +853,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "ap.disc",
@@ -861,7 +861,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "ap.wech",
@@ -869,7 +869,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "ap.spot",
@@ -877,7 +877,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "ap.cc",
@@ -885,7 +885,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "ap.sys",
@@ -893,13 +893,13 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "drop"
+      "i": "palette"
      }
     ]
    },
    {
     "name": "Historial",
-    "icon": "copy",
+    "icon": "clipboard",
     "rows": [
      {
       "id": "hi.keep",
@@ -942,7 +942,7 @@ var rich = {
   "groups": [
    {
     "name": "Ventanas",
-    "icon": "win",
+    "icon": "window",
     "rows": [
      {
       "id": "k.term",
@@ -950,7 +950,7 @@ var rich = {
       "t": "key",
       "def": "Mod+T",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.launch",
@@ -958,7 +958,7 @@ var rich = {
       "t": "key",
       "def": "Mod+D",
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "k.close",
@@ -966,7 +966,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Q",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.left",
@@ -974,7 +974,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Left",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.right",
@@ -982,7 +982,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Right",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.mvl",
@@ -990,7 +990,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Ctrl+Left",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.mvr",
@@ -998,7 +998,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Ctrl+Right",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.w",
@@ -1006,7 +1006,7 @@ var rich = {
       "t": "key",
       "def": "Mod+R",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.max",
@@ -1014,7 +1014,7 @@ var rich = {
       "t": "key",
       "def": "Mod+F",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.full",
@@ -1022,7 +1022,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+F",
       "h": "",
-      "i": "mon"
+      "i": "monitor"
      },
      {
       "id": "k.cen",
@@ -1030,7 +1030,7 @@ var rich = {
       "t": "key",
       "def": "Mod+C",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.float",
@@ -1038,13 +1038,13 @@ var rich = {
       "t": "key",
       "def": "Mod+V",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      }
     ]
    },
    {
     "name": "Workspaces",
-    "icon": "win",
+    "icon": "window",
     "rows": [
      {
       "id": "k.ov",
@@ -1052,7 +1052,7 @@ var rich = {
       "t": "key",
       "def": "Mod+O",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.wd",
@@ -1060,7 +1060,7 @@ var rich = {
       "t": "key",
       "def": "Mod+U",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.wu",
@@ -1068,7 +1068,7 @@ var rich = {
       "t": "key",
       "def": "Mod+I",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.cd",
@@ -1076,7 +1076,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Ctrl+U",
       "h": "",
-      "i": "win"
+      "i": "window"
      },
      {
       "id": "k.cu",
@@ -1084,13 +1084,13 @@ var rich = {
       "t": "key",
       "def": "Mod+Ctrl+I",
       "h": "",
-      "i": "win"
+      "i": "window"
      }
     ]
    },
    {
     "name": "Shell",
-    "icon": "kbd",
+    "icon": "keyboard",
     "rows": [
      {
       "id": "k.ai",
@@ -1098,7 +1098,7 @@ var rich = {
       "t": "key",
       "def": "Mod+A",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.clip",
@@ -1106,7 +1106,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Alt+V",
       "h": "",
-      "i": "copy"
+      "i": "clipboard"
      },
      {
       "id": "k.wall",
@@ -1114,7 +1114,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Alt+W",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.game",
@@ -1122,7 +1122,7 @@ var rich = {
       "t": "key",
       "def": "Mod+G",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.dnd",
@@ -1130,7 +1130,7 @@ var rich = {
       "t": "key",
       "def": "Mod+N",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.prof",
@@ -1138,7 +1138,7 @@ var rich = {
       "t": "key",
       "def": "Mod+P",
       "h": "",
-      "i": "kbd",
+      "i": "keyboard",
       "na": "No existe esa acción todavía"
      },
      {
@@ -1155,13 +1155,13 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+Slash",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      }
     ]
    },
    {
     "name": "Captura",
-    "icon": "kbd",
+    "icon": "keyboard",
     "rows": [
      {
       "id": "k.shot",
@@ -1169,7 +1169,7 @@ var rich = {
       "t": "key",
       "def": "Print",
       "h": "",
-      "i": "mon"
+      "i": "monitor"
      },
      {
       "id": "k.reg",
@@ -1177,7 +1177,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+S",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.rec",
@@ -1185,7 +1185,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+R",
       "h": "",
-      "i": "mon",
+      "i": "monitor",
       "na": "Se graba desde Captura"
      },
      {
@@ -1194,14 +1194,14 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+T",
       "h": "",
-      "i": "kbd",
+      "i": "keyboard",
       "na": "El OCR está dentro de Captura"
      }
     ]
    },
    {
     "name": "Sesión",
-    "icon": "kbd",
+    "icon": "keyboard",
     "rows": [
      {
       "id": "k.quit",
@@ -1209,7 +1209,7 @@ var rich = {
       "t": "key",
       "def": "Mod+Shift+E",
       "h": "",
-      "i": "kbd"
+      "i": "keyboard"
      },
      {
       "id": "k.reset",
@@ -1217,7 +1217,7 @@ var rich = {
       "t": "btn",
       "def": "Restablecer",
       "h": "Vuelve a los de fábrica",
-      "i": "kbd",
+      "i": "keyboard",
       "b": "Restablecer"
      }
     ]
@@ -1253,7 +1253,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "drop"
+      "i": "palette"
      },
      {
       "id": "pw.wid",
@@ -1279,7 +1279,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "Descarga el modelo local",
-      "i": "chip"
+      "i": "cpu"
      },
      {
       "id": "pw.back",
@@ -1434,7 +1434,7 @@ var rich = {
    },
    {
     "name": "GPU",
-    "icon": "chip",
+    "icon": "cpu",
     "rows": [
      {
       "id": "gp.lim",
@@ -1442,7 +1442,7 @@ var rich = {
       "t": "sl",
       "def": 100,
       "h": "nvidia-smi pide root: el shell solo copia el comando",
-      "i": "chip",
+      "i": "cpu",
       "min": 60,
       "max": 100,
       "unit": " %"
@@ -1453,7 +1453,7 @@ var rich = {
       "t": "btn",
       "b": "Copiar",
       "h": "",
-      "i": "chip",
+      "i": "cpu",
       "def": null
      }
     ]
@@ -1489,7 +1489,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "copy"
+      "i": "clipboard"
      },
      {
       "id": "st.idle",
@@ -1505,13 +1505,13 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "mon"
+      "i": "monitor"
      }
     ]
    },
    {
     "name": "Aplicaciones",
-    "icon": "app",
+    "icon": "apps",
     "rows": [
      {
       "id": "st.steam",
@@ -1519,7 +1519,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "st.disc",
@@ -1527,7 +1527,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "st.wech",
@@ -1535,7 +1535,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "",
-      "i": "app"
+      "i": "apps"
      },
      {
       "id": "st.spot",
@@ -1543,7 +1543,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "",
-      "i": "app"
+      "i": "apps"
      }
     ]
    },
@@ -1557,7 +1557,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "systemd",
-      "i": "chip"
+      "i": "cpu"
      },
      {
       "id": "st.dock",
@@ -1565,7 +1565,7 @@ var rich = {
       "t": "sw",
       "def": false,
       "h": "systemd",
-      "i": "chip"
+      "i": "cpu"
      },
      {
       "id": "st.delay",
@@ -1595,7 +1595,7 @@ var rich = {
       "t": "btn",
       "def": "Abrir",
       "h": "config.kdl",
-      "i": "doc",
+      "i": "file",
       "b": "Abrir"
      }
     ]
@@ -1623,7 +1623,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "cam"
+      "i": "camera"
      },
      {
       "id": "pr.scr",
@@ -1631,7 +1631,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "mon"
+      "i": "monitor"
      },
      {
       "id": "pr.port",
@@ -1646,7 +1646,7 @@ var rich = {
    },
    {
     "name": "Portapapeles",
-    "icon": "copy",
+    "icon": "clipboard",
     "rows": [
      {
       "id": "cb.on",
@@ -1654,7 +1654,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "copy"
+      "i": "clipboard"
      },
      {
       "id": "cb.max",
@@ -1718,7 +1718,7 @@ var rich = {
       "t": "sw",
       "def": true,
       "h": "",
-      "i": "copy",
+      "i": "clipboard",
       "na": "Las capturas siempre se copian"
      },
      {

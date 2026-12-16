@@ -20,7 +20,7 @@ Item {
 
         RoundIconButton {
             available: row.readyNodes.length > 0
-            icon: row.master ? Audio.speakerIcon : row.muted || row.volume === 0 ? "volumeMute" : row.volume < 0.4 ? "volumeLow" : "volume"
+            icon: row.master ? Audio.speakerIcon : row.muted || row.volume === 0 ? "volume-mute" : row.volume < 0.4 ? "volume-low" : "volume"
             filledBg: Theme.alpha(Theme.overlay, row.muted ? 0.18 : 0.08)
             tooltip: (row.muted ? "Activar " : "Silenciar ") + row.label
             onClicked: {

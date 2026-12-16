@@ -226,7 +226,7 @@ ColumnLayout {
             required property var modelData
             RowLayout {
                 spacing: 8
-                LineIcon {
+                Icon {
                     name: group.modelData.icon
                     color: Theme.accent
                 }

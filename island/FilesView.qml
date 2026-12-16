@@ -15,10 +15,18 @@ Item {
     component TextButton: Item {
         id: button
         property string label
+        property string icon
         property color tint: Theme.muted
         signal clicked
-        implicitWidth: caption.implicitWidth + 20
+        implicitWidth: icon ? Theme.size.hit : caption.implicitWidth + 20
         implicitHeight: Theme.size.hit
+        Icon {
+            anchors.centerIn: parent
+            visible: button.icon !== ""
+            name: button.icon
+            size: 16
+            color: button.tint
+        }
         Text {
             id: caption
             anchors.centerIn: parent
@@ -154,7 +162,7 @@ Item {
                         }
                     }
                     TextButton {
-                        label: "×"
+                        icon: "close"
                         onClicked: FileTray.remove(row.modelData.path)
                     }
                 }

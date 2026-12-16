@@ -11,6 +11,7 @@ Rectangle {
 
     property string name
     property string value
+    property string valueIcon
     property bool available: true
     property string tooltip
     signal clicked
@@ -45,6 +46,12 @@ Rectangle {
             color: Theme.accent
             font.family: Theme.font.mono
             font.pixelSize: 12
+        }
+        Icon {
+            visible: root.valueIcon !== ""
+            name: root.valueIcon
+            size: 16
+            color: Theme.accent
         }
     }
 

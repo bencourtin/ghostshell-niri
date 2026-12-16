@@ -31,18 +31,17 @@ Glass {
 
     component SideButton: Rectangle {
         id: side
-        property string glyph
+        property string icon
         property bool on: false
         property string label
         signal clicked
         implicitWidth: Theme.size.hit
         radius: 12
         color: on ? Theme.alpha(Theme.accent, 0.18) : Theme.alpha(Theme.overlay, area.containsMouse ? 0.1 : 0)
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: side.glyph
+            name: side.icon
             color: side.on ? Theme.accent : Theme.muted
-            font.pixelSize: 17
         }
         MouseArea {
             id: area
@@ -175,12 +174,11 @@ Glass {
                             asynchronous: true
                             sourceSize.width: 128
                         }
-                        Text {
+                        Icon {
                             visible: !row.image
-                            text: /^https?:\/\//.test(row.modelData.preview) ? "↗" : "¶"
+                            name: /^https?:\/\//.test(row.modelData.preview) ? "globe" : "file"
+                            size: 16
                             color: Theme.muted
-                            font.family: Theme.font.mono
-                            font.pixelSize: 14
                         }
                         Text {
                             Layout.fillWidth: true
@@ -203,14 +201,14 @@ Glass {
                 }
                 SideButton {
                     Layout.fillHeight: true
-                    glyph: "★"
+                    icon: "star"
                     label: "Fijar"
                     on: row.modelData.pinned
                     onClicked: Clipboard.pin(row.modelData.id)
                 }
                 SideButton {
                     Layout.fillHeight: true
-                    glyph: "×"
+                    icon: "close"
                     label: "Borrar"
                     onClicked: Clipboard.remove(row.modelData.id)
                 }
