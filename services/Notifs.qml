@@ -25,7 +25,7 @@ Singleton {
     id: root
 
     readonly property bool dnd: Config.general.doNotDisturb || (GameMode.active && Prefs.value("dn.game"))
-        || (Prefs.value("dn.share") && Privacy.casting) || scheduled
+        || (Prefs.value("dn.share") && Privacy.casting) || scheduled || Focus.holding
     // Horario de No molestar (puede cruzar la medianoche).
     readonly property bool scheduled: {
         if (!Prefs.value("dn.sch"))
@@ -88,6 +88,7 @@ Singleton {
             n.closed.connect(() => {
                 const remaining = Object.assign({}, arrivals);
                 delete remaining[id];
+                History.forget(id);
                 arrivals = remaining;
             });
             // Un reemplazo (replaces_id) no crea otra notificación: cambia el
@@ -106,6 +107,13 @@ Singleton {
         const updated = Object.assign({}, arrivals);
         updated[n.id] = {time: Date.now(), unread: !restored && Panels.current !== "side:info"};
         arrivals = updated;
+        if (!restored) {
+            // Retenida por el enfoque: queda marcada y contada (las críticas pasan).
+            const held = Focus.holding && n.urgency !== NotificationUrgency.Critical;
+            History.record(n, held);
+            if (held)
+                Focus.noteHeld();
+        }
         if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical) && announces(n.appName || "")) {
             if (Prefs.value("nt.snd"))
                 chime.running = true;

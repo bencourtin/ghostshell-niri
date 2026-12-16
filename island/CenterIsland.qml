@@ -29,6 +29,13 @@ Item {
     readonly property string state_: viewOpen ? Panels.current : IslandState.state
     readonly property var size: IslandState.sizes[state_]
 
+    // Qué muestra la isla en reposo.
+    readonly property string rest: Focus.active ? "focus"
+        : Config.verticalBar ? "clock"
+        : IslandState.showsMedia ? "media"
+        : Hsk.resting ? "hsk"
+        : Project.info ? "proj" : "clock"
+
     implicitWidth: size[0]
     implicitHeight: size[1]
     property real radius: size[2]
@@ -67,12 +74,19 @@ Item {
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
-        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec" && root.state_ !== "serial" && root.state_ !== "port"
+        enabled: !root.viewOpen && root.state_ !== "dash" && root.state_ !== "vol" && root.state_ !== "cc" && root.state_ !== "files" && root.state_ !== "rec" && root.state_ !== "serial" && root.state_ !== "port" && !["hsk", "focus", "proj", "fsum"].includes(root.state_)
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: {
+        // En reposo, el clic derecho siempre abre el dashboard.
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton && root.state_ !== "idle")
+                return;
             switch (root.state_) {
             case "idle":
-                IslandState.openDash(IslandState.showsMedia ? "media" : "sum");
+                if (mouse.button === Qt.LeftButton && ["focus", "hsk", "proj"].includes(root.rest))
+                    IslandState.expanded = root.rest;
+                else
+                    IslandState.openDash(IslandState.showsMedia ? "media" : "sum");
                 break;
             case "notif":
                 const notification = IslandState.payload;
@@ -260,8 +274,16 @@ Item {
                     return filesComp;
                 case "rec":
                     return recComp;
+                case "hsk":
+                    return hskComp;
+                case "focus":
+                    return focusComp;
+                case "proj":
+                    return projComp;
+                case "fsum":
+                    return fsumComp;
                 default:
-                    return IslandState.showsMedia && !Config.verticalBar ? playingComp : clockComp;
+                    return {focus: focusBarComp, media: playingComp, hsk: hskBarComp, proj: projBarComp}[root.rest] ?? clockComp;
                 }
             }
             onLoaded: {
@@ -336,4 +358,11 @@ Item {
     }
     Component { id: boardComp; BoardView {} }
     Component { id: portComp; PortView {} }
+    Component { id: hskComp; HskView {} }
+    Component { id: hskBarComp; HskBar {} }
+    Component { id: focusComp; FocusView {} }
+    Component { id: focusBarComp; FocusBar {} }
+    Component { id: fsumComp; FocusEnd {} }
+    Component { id: projComp; ProjectView {} }
+    Component { id: projBarComp; ProjectBar {} }
 }

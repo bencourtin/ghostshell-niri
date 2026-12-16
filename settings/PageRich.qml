@@ -78,6 +78,21 @@ ColumnLayout {
             Notifs.clear();
             note = "Historial borrado";
             break;
+        case "fo.start":
+            Focus.start();
+            note = Focus.active ? "Enfoque en marcha: está en la isla" : "El enfoque está desactivado";
+            break;
+        case "hsk.deck":
+            Quickshell.execDetached([Config.dashboard.editor, Hsk.deckPath]);
+            note = "Mazo abierto en " + Config.dashboard.editor;
+            break;
+        case "pj.unhide":
+            Config.prefs = Object.assign({}, Config.prefs, {"pj.hidden": []});
+            note = "Los repos ocultos vuelven a mostrarse";
+            break;
+        case "nh.open":
+            Panels.open("history", Panels.output);
+            break;
         case "st.file":
         case "win.rules":
             Quickshell.execDetached([Config.dashboard.editor, config]);

@@ -34,12 +34,14 @@ Singleton {
     // Bandeja de archivos: no es un panel (su capa a pantalla completa
     // taparía la ventana a la que se quiere arrastrar).
     property bool filesOpen: false
-    property string flash: ""          // notif | vol | media | serial | port | ""
+    property string flash: ""          // notif | vol | media | serial | port | fsum | ""
+    property string expanded: ""       // tarjeta desplegada: hsk | focus | proj | ""
+    onExpandedChanged: Project.pinned = expanded === "proj"
     property var payload: null             // datos del estado temporal
 
     // Un pedido de permiso de Claude Code tapa los avisos pasajeros; sus otras
     // vistas les ceden el lugar.
-    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : filesOpen ? "files" : (flash || (Capture.recording ? "rec" : (ClaudeCode.view ? "cc" : "idle")))
+    readonly property string state: dashOpen ? "dash" : ClaudeCode.view === "perm" ? "cc" : filesOpen ? "files" : (flash || expanded || (Capture.recording ? "rec" : (ClaudeCode.view ? "cc" : "idle")))
 
     readonly property var sizes: ({
             idle: Config.verticalBar ? [44, 150, 22] : [400, 44, 22],
@@ -57,7 +59,11 @@ Singleton {
             port: [380, 146, 28],
             board: [380, DevInfo.monitor ? 262 : 184, 28],
             files: [400, Math.min(348, 138 + FileTray.files.length * 54), 28],
-            cc: [440, ClaudeCode.viewHeight, 26]
+            cc: [440, ClaudeCode.viewHeight, 26],
+            hsk: [520, 176, 30],
+            focus: [540, 206, 30],
+            proj: [560, 214, 30],
+            fsum: [380, 72, 28]
         })
     readonly property var size: sizes[state]
     // Reposo con música solo si Ajustes > Barra e islas > Isla central lo permite.
@@ -68,14 +74,16 @@ Singleton {
             serial: 2,
             port: 3,
             vol: 4,
-            notif: 5
+            notif: 5,
+            fsum: 6
         })
     readonly property var durations: ({
             notif: 5000,
             vol: 1500,
             media: 4000,
             serial: 8000,
-            port: 10000
+            port: 10000,
+            fsum: 10000
         })
 
     property var queue: []   // notificaciones pendientes
@@ -83,6 +91,7 @@ Singleton {
     function openDash(tab: string) {
         if (tab)
             dashTab = tab;
+        expanded = "";
         dashOpen = true;
         Panels.open("dash", "");
     }

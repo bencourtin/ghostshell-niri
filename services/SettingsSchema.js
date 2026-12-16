@@ -1777,3 +1777,47 @@ var rich = {
   ]
  }
 };
+
+// ---------- Estudio y enfoque, e historial (handoff 2026-12-16, punto 11) ----------
+function sw(id, l, def, h, i) { return {id: id, l: l, t: "sw", def: def, h: h, i: i}; }
+function seg(id, l, def, h, i, o) { return {id: id, l: l, t: "seg", def: def, h: h, i: i, o: o}; }
+function btn(id, l, b, h, i) { return {id: id, l: l, t: "btn", b: b, h: h, i: i}; }
+
+sections.splice(sections.findIndex(function (s) { return s.id === "keys"; }), 0,
+    {id: "study", name: "Estudio y enfoque", group: "Escritorio", icon: "clock"});
+
+rich.study = {intro: "Todo se guarda y se calcula en este equipo. Nada arranca solo.", groups: [
+    {name: "Vocabulario HSK", icon: "globe", rows: [
+        sw("hsk.on", "Tarjetas de repaso", true, "", "globe"),
+        seg("hsk.rest", "Tarjeta en reposo", "alterna", "Alternar: unos 10 s de cada minuto", "clock",
+            [["alterna", "alternar"], ["siempre", "siempre"], ["nunca", "nunca"]]),
+        seg("hsk.goal", "Meta de repasos al día", 10, "", "check", [[5, "5"], [10, "10"], [20, "20"], [40, "40"]]),
+        btn("hsk.deck", "Mazo de tarjetas", "Editar", "JSON con hanzi, pinyin, español y nivel", "edit")
+    ]},
+    {name: "Traductor", icon: "swap", rows: [
+        sw("tr.on", "Traductor de la selección", true, "Solo con Ollama en este equipo; sin nube", "swap"),
+        seg("tr.model", "Modelo local", "qwen2.5:7b", "Debe estar descargado en Ollama", "cpu",
+            [["qwen2.5:3b", "qwen2.5:3b"], ["qwen2.5:7b", "qwen2.5:7b"], ["qwen3:8b", "qwen3:8b"]])
+    ]},
+    {name: "Pomodoro y enfoque", icon: "clock", rows: [
+        sw("fo.on", "Enfoque por bloques", true, "4 rondas; se empieza a mano", "clock"),
+        seg("fo.dur", "Duración del bloque", 25, "", "clock", [[25, "25 min"], [50, "50 min"]]),
+        seg("fo.brk", "Descanso", 5, "", "clock", [[5, "5 min"], [10, "10 min"]]),
+        sw("fo.dnd", "No molestar durante el enfoque", true, "Las críticas pasan", "bell-off"),
+        sw("fo.mute", "Silenciar Discord", false, "Solo su audio de salida", "volume-mute"),
+        sw("fo.cc", "Vincular con Claude Code", false, "Empieza y termina con la sesión; solo mira el proceso", "terminal"),
+        btn("fo.start", "Sesión de enfoque", "Empezar", "También: > enfoque en el lanzador", "play")
+    ]},
+    {name: "Proyecto", icon: "folder", rows: [
+        sw("pj.on", "Estado del repo en la isla", true, "Con una terminal o editor enfocados", "folder"),
+        seg("pj.ed", "Abrir en", "code-oss", "", "code", [["code-oss", "Code-OSS"], ["zed", "Zed"]]),
+        btn("pj.unhide", "Repos ocultos", "Mostrar todos", "", "eye")
+    ]}
+]};
+
+rich.notif.groups.push({name: "Historial", icon: "clock", rows: [
+    sw("nh.on", "Guardar historial", true, "Solo en este equipo", "clock"),
+    seg("nh.max", "Máximo de avisos", 500, "", "layers", [[100, "100"], [500, "500"], [1000, "1000"]]),
+    seg("nh.days", "Conservar", 30, "", "calendar", [[7, "7 días"], [30, "30 días"], [90, "90 días"]]),
+    btn("nh.open", "Ver historial", "Abrir", "Ahí se borra y se excluyen apps", "search")
+]});

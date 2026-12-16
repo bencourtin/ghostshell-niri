@@ -111,4 +111,5 @@ control, dashboard, clima, Ajustes y chat IA. Notas de diseño:
 [docs/centro-de-control.md](docs/centro-de-control.md) (hito 3),
 [docs/isla-y-paneles.md](docs/isla-y-paneles.md) (hito 4),
 [docs/ajustes.md](docs/ajustes.md) (hito 5),
-[docs/chat-ia.md](docs/chat-ia.md) (hito 6).
+[docs/chat-ia.md](docs/chat-ia.md) (hito 6),
+[docs/estudio.md](docs/estudio.md) (estudio, enfoque, proyecto e historial).

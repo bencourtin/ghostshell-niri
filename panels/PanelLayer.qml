@@ -215,7 +215,7 @@ PanelWindow {
         readonly property real inset: isGames && !Config.verticalBar && win.atStart("system") === win.atStart("tray") ? 102 : 0
         radius: 24
         // Mockup: right 16, top 68 = 8 px bajo la barra.
-        width: isPower || isGames ? 300 : 340
+        width: isPower || isGames ? 300 : (win.rightPanel === "history" ? 380 : 340)
         height: rightContent.implicitHeight + (isPower ? 24 : (isGames ? 20 : 28))
         x: (Config.verticalBar ? !win.rightBar : win.atStart(isGames ? "tray" : "system")) ? Theme.size.margin + inset : win.width - width - Theme.size.margin - inset
         y: (Config.verticalBar ? !win.atStart("system") : win.bottomBar) ? win.height - height - 8 - offsetY : 8 + offsetY
@@ -273,7 +273,7 @@ PanelWindow {
             id: rightContent
             x: rightCard.isPower ? 12 : (rightCard.isGames ? 10 : 14)
             y: rightCard.isPower ? 12 : (rightCard.isGames ? 10 : 14)
-            sourceComponent: ({power: powerComp, control: controlComp, games: gamesComp})[win.rightPanel] ?? null
+            sourceComponent: ({power: powerComp, control: controlComp, games: gamesComp, history: historyComp})[win.rightPanel] ?? null
         }
     }
 
@@ -394,6 +394,10 @@ PanelWindow {
     Component {
         id: gamesComp
         GameMenu {}
+    }
+    Component {
+        id: historyComp
+        HistoryPanel {}
     }
     Component {
         id: powerComp

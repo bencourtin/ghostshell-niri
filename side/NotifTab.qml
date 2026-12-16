@@ -117,6 +117,11 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
         }
+        Chip {
+            text: "Historial"
+            icon: "clock"
+            onClicked: Panels.open("history", Panels.output)
+        }
         Rectangle {
             implicitHeight: Theme.size.hit
             implicitWidth: clearText.implicitWidth + 28

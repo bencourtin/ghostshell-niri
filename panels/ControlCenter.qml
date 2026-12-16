@@ -186,4 +186,17 @@ ColumnLayout {
             onClicked: Toggles.nightLight = !Toggles.nightLight
         }
     }
+
+    MenuButton {
+        visible: Focus.enabled
+        filled: true
+        text: Focus.active ? "Enfoque en curso · terminar" : "Empezar enfoque"
+        onClicked: {
+            if (Focus.active)
+                Focus.end();
+            else
+                Focus.start();
+            Panels.close();
+        }
+    }
 }

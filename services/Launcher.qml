@@ -30,7 +30,9 @@ Singleton {
         {name: "perfil programar", target: "profile:dev"},
         {name: "perfil electrónica", target: "profile:elec"},
         {name: "perfil jugar", target: "profile:play"},
-        {name: "energía", target: "power"}
+        {name: "energía", target: "power"},
+        {name: "enfoque", target: "focus"},
+        {name: "historial", target: "history"}
     ]
     readonly property var available: commands.filter(c => c.target !== "profile:elec" || Config.electronics.enabled)
 
@@ -70,6 +72,11 @@ Singleton {
         if (row.kind === "command" && row.target.startsWith("profile:")) {
             Panels.close();
             Profiles.request(row.target.slice(8));
+            return;
+        }
+        if (row.kind === "command" && row.target === "focus") {
+            Panels.close();
+            Focus.start();
             return;
         }
         if (row.kind === "command" && row.target !== "lock") {
