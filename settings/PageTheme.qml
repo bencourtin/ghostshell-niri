@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import qs.services
 import qs.components
 
@@ -18,6 +20,37 @@ ColumnLayout {
 
     // Semillas de "color manual" (las del mockup, para modo oscuro y claro).
     readonly property var seeds: ["#5ee6d0", "#c3b0ff", "#9be08a", "#ffb08a", "#74d4ff", "#ff9ec4"]
+
+    // ---------- Nautilus: el @import en gtk.css se muestra antes de escribirlo ----------
+    property string nautilusDiff: ""
+    function nautilus(cmd: string) {
+        naut.cmd = cmd;
+        naut.command = [Quickshell.shellDir + "/scripts/nautilus.py", cmd];
+        naut.running = true;
+    }
+    Process {
+        id: naut
+        property string cmd
+        stdout: StdioCollector {
+            id: nautOut
+        }
+        onExited: code => {
+            if (code !== 0)
+                return;
+            if (cmd === "diff") {
+                // Sin diferencias: el @import ya está, se enciende sin preguntar.
+                if (nautOut.text === "")
+                    Config.theme.applyNautilus = true;
+                else
+                    root.nautilusDiff = nautOut.text;
+            } else if (cmd === "on") {
+                root.nautilusDiff = "";
+                Config.theme.applyNautilus = true;
+            } else if (cmd === "off") {
+                Config.theme.applyNautilus = false;
+            }
+        }
+    }
 
     Section {
         title: "Origen del color"
@@ -127,18 +160,51 @@ ColumnLayout {
         title: "Aplicar tema a"
         ChipGroup {
             Layout.fillWidth: true
-            options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"], ["spotify", "Spotify"], ["obsidian", "Obsidian"]]
+            options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"], ["spotify", "Spotify"], ["obsidian", "Obsidian"], ["nautilus", "Nautilus"]]
             multi: true
             // Quickshell va siempre; Obsidian y Spotify se encienden y apagan (no instalan nada).
-            current: ["qs", Config.theme.applyObsidian ? "obsidian" : "", Config.theme.applySpotify ? "spotify" : ""]
+            current: ["qs", Config.theme.applyObsidian ? "obsidian" : "", Config.theme.applySpotify ? "spotify" : "", Config.theme.applyNautilus ? "nautilus" : ""]
             disabled: ["niri", "term", "gtk", "qt", "ff"]
             onPicked: value => {
                 if (value === "obsidian")
                     Config.theme.applyObsidian = !Config.theme.applyObsidian;
                 else if (value === "spotify")
                     Config.theme.applySpotify = !Config.theme.applySpotify;
+                else if (value === "nautilus")
+                    root.nautilus(Config.theme.applyNautilus ? "off" : "diff");
             }
             disabledTip: "Escribiría en la configuración de otra app (p. ej. ~/.config/niri/colors.kdl): pendiente de tu aprobación"
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: root.nautilusDiff !== ""
+            textFormat: Text.PlainText
+            wrapMode: Text.WrapAnywhere
+            text: root.nautilusDiff.replace(/\s+$/, "")
+            color: Theme.text
+            font.family: Theme.font.mono
+            font.pixelSize: 11
+        }
+        ChipGroup {
+            Layout.fillWidth: true
+            visible: root.nautilusDiff !== ""
+            options: [["on", "Aplicar este cambio"], ["no", "Cancelar"]]
+            current: ""
+            onPicked: value => {
+                if (value === "on")
+                    root.nautilus("on");
+                else
+                    root.nautilusDiff = "";
+            }
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: Config.theme.applyNautilus
+            wrapMode: Text.Wrap
+            text: "Nautilus toma los colores al reabrirlo (nautilus -q)."
+            color: Theme.muted
+            font.family: Theme.font.sans
+            font.pixelSize: 11
         }
     }
 

@@ -136,3 +136,26 @@ Después, el interruptor **Spotify** regenera `color.ini` y corre
 - Volver al cliente original: `spicetify restore`.
 - Tras una actualización de Spotify: `spicetify restore backup apply`.
 - El matugen del rice sigue escribiendo colores para `Hazy`, que ya no se usan.
+
+## Nautilus
+
+El interruptor **Nautilus** de Ajustes → Tema → "Aplicar tema a" genera
+`~/.config/gtk-4.0/matugen-nautilus.css` y añade su `@import` a `gtk.css`. La
+primera vez muestra el diff y no escribe nada hasta que pulses **Aplicar**.
+Apagarlo quita esa línea y borra el archivo generado. Antes de cada escritura
+se guarda una copia en `~/.config/niri-shell/backup/`.
+
+Todo va limitado a `window.nautilus-window`, así que no afecta a otras apps.
+GTK no recarga el CSS en caliente: cierra Nautilus con `nautilus -q`.
+
+El desenfoque necesita una regla en la config de niri (no la escribe el shell):
+
+```kdl
+window-rule {
+    match app-id="^org\\.gnome\\.Nautilus$"
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
+}
+```

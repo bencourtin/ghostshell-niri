@@ -1,0 +1,9 @@
+# Plantilla opcional de Nautilus: scripts/theme.sh la corre solo si su
+# interruptor de Ajustes > Tema > "Aplicar tema a" está encendido.
+# El @import en gtk.css lo gestiona aparte scripts/nautilus.py.
+
+[config]
+
+[templates.nautilus]
+input_path  = '../templates/nautilus.css'
+output_path = '~/.config/gtk-4.0/matugen-nautilus.css'
