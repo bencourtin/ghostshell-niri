@@ -1,0 +1,487 @@
+[
+ {
+  "id": "wifi",
+  "group": "sistema",
+  "es": "Wi-Fi"
+ },
+ {
+  "id": "wifi-off",
+  "group": "sistema",
+  "es": "Wi-Fi apagado"
+ },
+ {
+  "id": "ethernet",
+  "group": "sistema",
+  "es": "Ethernet"
+ },
+ {
+  "id": "bluetooth",
+  "group": "sistema",
+  "es": "Bluetooth"
+ },
+ {
+  "id": "volume",
+  "group": "sistema",
+  "es": "Volumen"
+ },
+ {
+  "id": "volume-mute",
+  "group": "sistema",
+  "es": "Silencio"
+ },
+ {
+  "id": "mic",
+  "group": "sistema",
+  "es": "Micrófono"
+ },
+ {
+  "id": "mic-off",
+  "group": "sistema",
+  "es": "Micrófono apagado"
+ },
+ {
+  "id": "brightness",
+  "group": "sistema",
+  "es": "Brillo"
+ },
+ {
+  "id": "battery",
+  "group": "sistema",
+  "es": "Batería"
+ },
+ {
+  "id": "battery-charging",
+  "group": "sistema",
+  "es": "Batería cargando"
+ },
+ {
+  "id": "bolt",
+  "group": "sistema",
+  "es": "Energía"
+ },
+ {
+  "id": "power",
+  "group": "sistema",
+  "es": "Apagar"
+ },
+ {
+  "id": "restart",
+  "group": "sistema",
+  "es": "Reiniciar"
+ },
+ {
+  "id": "moon",
+  "group": "sistema",
+  "es": "Suspender"
+ },
+ {
+  "id": "lock",
+  "group": "sistema",
+  "es": "Bloquear"
+ },
+ {
+  "id": "logout",
+  "group": "sistema",
+  "es": "Cerrar sesión"
+ },
+ {
+  "id": "airplane",
+  "group": "sistema",
+  "es": "Modo avión"
+ },
+ {
+  "id": "bell",
+  "group": "sistema",
+  "es": "Notificaciones"
+ },
+ {
+  "id": "bell-off",
+  "group": "sistema",
+  "es": "No molestar"
+ },
+ {
+  "id": "shield",
+  "group": "sistema",
+  "es": "Privacidad"
+ },
+ {
+  "id": "eye",
+  "group": "sistema",
+  "es": "Ver"
+ },
+ {
+  "id": "gauge",
+  "group": "sistema",
+  "es": "Rendimiento"
+ },
+ {
+  "id": "cpu",
+  "group": "hardware",
+  "es": "Procesador"
+ },
+ {
+  "id": "ram",
+  "group": "hardware",
+  "es": "Memoria RAM"
+ },
+ {
+  "id": "gpu",
+  "group": "hardware",
+  "es": "Tarjeta gráfica"
+ },
+ {
+  "id": "disk",
+  "group": "hardware",
+  "es": "Disco"
+ },
+ {
+  "id": "thermometer",
+  "group": "hardware",
+  "es": "Temperatura"
+ },
+ {
+  "id": "fan",
+  "group": "hardware",
+  "es": "Ventilador"
+ },
+ {
+  "id": "usb",
+  "group": "hardware",
+  "es": "USB"
+ },
+ {
+  "id": "monitor",
+  "group": "hardware",
+  "es": "Pantalla"
+ },
+ {
+  "id": "keyboard",
+  "group": "hardware",
+  "es": "Teclado"
+ },
+ {
+  "id": "mouse",
+  "group": "hardware",
+  "es": "Ratón"
+ },
+ {
+  "id": "headphones",
+  "group": "hardware",
+  "es": "Auriculares"
+ },
+ {
+  "id": "speaker",
+  "group": "hardware",
+  "es": "Parlante"
+ },
+ {
+  "id": "network",
+  "group": "hardware",
+  "es": "Red"
+ },
+ {
+  "id": "plug",
+  "group": "hardware",
+  "es": "Puerto"
+ },
+ {
+  "id": "window",
+  "group": "ventanas",
+  "es": "Ventana"
+ },
+ {
+  "id": "workspace",
+  "group": "ventanas",
+  "es": "Espacios"
+ },
+ {
+  "id": "apps",
+  "group": "ventanas",
+  "es": "Aplicaciones"
+ },
+ {
+  "id": "layers",
+  "group": "ventanas",
+  "es": "Capas"
+ },
+ {
+  "id": "search",
+  "group": "ventanas",
+  "es": "Buscar"
+ },
+ {
+  "id": "settings",
+  "group": "ventanas",
+  "es": "Ajustes"
+ },
+ {
+  "id": "sliders",
+  "group": "ventanas",
+  "es": "Controles"
+ },
+ {
+  "id": "close",
+  "group": "ventanas",
+  "es": "Cerrar"
+ },
+ {
+  "id": "minimize",
+  "group": "ventanas",
+  "es": "Minimizar"
+ },
+ {
+  "id": "maximize",
+  "group": "ventanas",
+  "es": "Maximizar"
+ },
+ {
+  "id": "chevron-down",
+  "group": "ventanas",
+  "es": "Flecha abajo"
+ },
+ {
+  "id": "chevron-right",
+  "group": "ventanas",
+  "es": "Flecha derecha"
+ },
+ {
+  "id": "chevron-up",
+  "group": "ventanas",
+  "es": "Flecha arriba"
+ },
+ {
+  "id": "plus",
+  "group": "ventanas",
+  "es": "Agregar"
+ },
+ {
+  "id": "check",
+  "group": "ventanas",
+  "es": "Listo"
+ },
+ {
+  "id": "more",
+  "group": "ventanas",
+  "es": "Más"
+ },
+ {
+  "id": "swap",
+  "group": "ventanas",
+  "es": "Alternar"
+ },
+ {
+  "id": "info",
+  "group": "ventanas",
+  "es": "Información"
+ },
+ {
+  "id": "warning",
+  "group": "ventanas",
+  "es": "Aviso"
+ },
+ {
+  "id": "terminal",
+  "group": "dev",
+  "es": "Terminal"
+ },
+ {
+  "id": "code",
+  "group": "dev",
+  "es": "Código"
+ },
+ {
+  "id": "git-branch",
+  "group": "dev",
+  "es": "Rama git"
+ },
+ {
+  "id": "container",
+  "group": "dev",
+  "es": "Contenedor"
+ },
+ {
+  "id": "ai",
+  "group": "dev",
+  "es": "IA"
+ },
+ {
+  "id": "server",
+  "group": "dev",
+  "es": "Servidor"
+ },
+ {
+  "id": "database",
+  "group": "dev",
+  "es": "Base de datos"
+ },
+ {
+  "id": "bug",
+  "group": "dev",
+  "es": "Depurar"
+ },
+ {
+  "id": "chat",
+  "group": "dev",
+  "es": "Chat"
+ },
+ {
+  "id": "play",
+  "group": "media",
+  "es": "Reproducir"
+ },
+ {
+  "id": "pause",
+  "group": "media",
+  "es": "Pausa"
+ },
+ {
+  "id": "stop",
+  "group": "media",
+  "es": "Detener"
+ },
+ {
+  "id": "next",
+  "group": "media",
+  "es": "Siguiente"
+ },
+ {
+  "id": "prev",
+  "group": "media",
+  "es": "Anterior"
+ },
+ {
+  "id": "shuffle",
+  "group": "media",
+  "es": "Aleatorio"
+ },
+ {
+  "id": "repeat",
+  "group": "media",
+  "es": "Repetir"
+ },
+ {
+  "id": "music",
+  "group": "media",
+  "es": "Música"
+ },
+ {
+  "id": "folder",
+  "group": "archivos",
+  "es": "Carpeta"
+ },
+ {
+  "id": "file",
+  "group": "archivos",
+  "es": "Archivo"
+ },
+ {
+  "id": "download",
+  "group": "archivos",
+  "es": "Descargar"
+ },
+ {
+  "id": "upload",
+  "group": "archivos",
+  "es": "Subir"
+ },
+ {
+  "id": "trash",
+  "group": "archivos",
+  "es": "Papelera"
+ },
+ {
+  "id": "image",
+  "group": "archivos",
+  "es": "Fondo de pantalla"
+ },
+ {
+  "id": "screenshot",
+  "group": "archivos",
+  "es": "Captura"
+ },
+ {
+  "id": "record",
+  "group": "archivos",
+  "es": "Grabar"
+ },
+ {
+  "id": "clipboard",
+  "group": "archivos",
+  "es": "Portapapeles"
+ },
+ {
+  "id": "sun",
+  "group": "clima",
+  "es": "Sol"
+ },
+ {
+  "id": "partly",
+  "group": "clima",
+  "es": "Parcial"
+ },
+ {
+  "id": "cloud",
+  "group": "clima",
+  "es": "Nublado"
+ },
+ {
+  "id": "rain",
+  "group": "clima",
+  "es": "Lluvia"
+ },
+ {
+  "id": "snow",
+  "group": "clima",
+  "es": "Nieve"
+ },
+ {
+  "id": "storm",
+  "group": "clima",
+  "es": "Tormenta"
+ },
+ {
+  "id": "wind",
+  "group": "clima",
+  "es": "Viento"
+ },
+ {
+  "id": "fog",
+  "group": "clima",
+  "es": "Niebla"
+ },
+ {
+  "id": "clock",
+  "group": "otros",
+  "es": "Reloj"
+ },
+ {
+  "id": "calendar",
+  "group": "otros",
+  "es": "Calendario"
+ },
+ {
+  "id": "globe",
+  "group": "otros",
+  "es": "Mundo"
+ },
+ {
+  "id": "user",
+  "group": "otros",
+  "es": "Usuario"
+ },
+ {
+  "id": "palette",
+  "group": "otros",
+  "es": "Color"
+ },
+ {
+  "id": "gamepad",
+  "group": "otros",
+  "es": "Juegos"
+ },
+ {
+  "id": "rocket",
+  "group": "otros",
+  "es": "Lanzar"
+ }
+]

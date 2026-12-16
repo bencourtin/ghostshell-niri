@@ -3,7 +3,7 @@
 Build a personal desktop shell with Quickshell on niri, following the mockup.
 This replaces checkpoint 1. Build **v1 only** first; the rest is backlog.
 
-## Current status (2026-12-15, read first)
+## Current status (2026-12-16, read first)
 The user reports these as already implemented: the earlier design (through replay), automatic game mode, and items 1-5 below. Don't rebuild them; "Build v1 only first" and the v1/backlog lists below are reference only.
 
 Done (their sections below are reference):
@@ -12,18 +12,26 @@ Done (their sections below are reference):
 3. Obsidian theme (`obsidian.dc.html`, `obsidian/`)
 4. Template toggles for Spotify and Obsidian (`mockup.dc.html`)
 5. Styled tray context menus (`mockup.dc.html`)
+6. Network and ports section (`mockup.dc.html`) (reported implemented 2026-12-16)
+7. Nautilus theme (`nautilus.dc.html`, `nautilus/`), including its "Nautilus" template toggle (reported implemented 2026-12-16)
+8. Expanded Settings window (`mockup.dc.html`), see "Settings expansion" (reported implemented 2026-12-16)
+9. Animated weather (`clima.dc.html`), see "Weather animations" (reported implemented 2026-12-16)
 
 Pending, implement these:
-6. Network and ports section (`mockup.dc.html`)
-7. Nautilus theme (`nautilus.dc.html`, `nautilus/`), including its "Nautilus" template toggle
-8. Expanded Settings window (`mockup.dc.html`), see "Settings expansion"
-9. Animated weather (`clima.dc.html`), see "Weather animations"
+10. Icon set for the whole shell (`iconos.dc.html`, `icons/`), see "Icon set"
+11. Study, focus and project islands (`enfoque.dc.html`), see "Study and focus features"
+12. Messages window for WhatsApp and Instagram (`mensajes.dc.html`), see "Messages window"
+13. Notification redesign (`notificaciones.dc.html`), see "Notification redesign"
 
 Out of scope for now: the Zed theme (`deferred/zed.dc.html`, `deferred/zedb.dc.html`, `deferred/zed/`). The user will do it later. Do not implement it, and do not add a "Zed" chip to "Aplicar tema a". Its sections at the end of this file are kept only as notes.
 
-Suggested order: 6, 8 (both live in Settings and share its structure), then 9 (touches the weather widget, the island and the bar), then 7 (external app theme, lowest risk, needs the Matugen toggle). Each item should be reviewable on its own.
+Suggested order: 10 first (everything else uses the icons and it is mostly mechanical), then 11 (adds a Settings section and island states), then 13 (toasts; do it before 12 so messages reuse them), then 12 (reuses the notification history and focus mode from 11).
 
 Verify per item before moving on:
+- 13: five levels render with distinct colour, icon and tag; info, message and success toasts close by themselves and show the time bar; critical ones stay until dismissed; in Do Not Disturb only critical ones appear; every action button is at least 40 px tall and the close button 44 px; with reduced motion on, no entrance or ring animation plays.
+- 12: no script is injected into the web pages and nothing reads message content from them; closing the window keeps the session; deleting the profile folder logs the user out; the preview-hiding switch also applies to what is saved in the history.
+- 11: each feature works with the others off; the translator never sends text to a cloud service unless the user turns that on; focus mode can be ended from the island at any time; notification history respects its retention limit and its excluded apps.
+- 10: no icon font, emoji or text glyph is left in the bar, island, panels and Settings; every icon follows the primary color and the Matugen theme; icons stay sharp at 16, 20, 24 and 32 px.
 - 6: closing a port asks twice; nothing is closed without confirmation; the electronics flag stays off by default.
 - 8: `niri validate` passes after any generated niri include; a shortcut conflict shows a warning; "Restablecer" restores defaults; a backup exists before the first write.
 - 9: no dropped frames on the island with weather visible; animation stops when the island or panel is hidden and when reduced motion is on.
@@ -321,3 +329,107 @@ Performance and behavior:
 - Stop animating when the weather view or island is not visible, and in automatic game mode. Honor a reduced-motion setting by showing a static frame.
 - Keep the scene transparent outside its rounded mask, and keep text on top readable (the mockup puts a dark gradient scrim under the text).
 - Settings → Apariencia: add a "Clima animado" switch (on by default) and an "Intensidad de efectos" choice (full, reduced, static).
+
+## Icon set (`iconos.dc.html`, `icons/`) — new, not yet implemented
+97 original icons in one consistent style, so the whole shell reads as one system. Groups: sistema, hardware, ventanas, dev, media, archivos, clima, otros. The board lets you search, filter, change size and stroke, and shows them in context (bar, island, Settings navigation).
+
+Style rules (keep them when adding icons):
+- 24 x 24 grid, 1.75 stroke, round caps and joins, no fill, about 2 px padding inside the grid. One idea per icon, no decorative detail that disappears at 16 px.
+- Dots are zero-length paths (`M12 19.3h.01`) with the round cap, so they scale with the stroke. Wider dots use `stroke-width="3"`.
+
+Files:
+- `icons/white/<id>.svg`: white stroke, for Quickshell. Tint at runtime.
+- `icons/currentcolor/<id>.svg`: `currentColor`, for web or GTK use.
+- `icons/sprite.svg`: all icons as `<symbol>`s. `icons/icons.json`: id, group and Spanish name (use it for search and for tooltips).
+
+Using them in Quickshell:
+- Load with `Image { source: Qt.resolvedUrl("icons/white/wifi.svg"); sourceSize: Qt.size(24, 24) }` (always set `sourceSize` so the SVG is rasterized at the real size, including the display scale) and tint with `MultiEffect { colorization: 1; colorizationColor: Theme.primary }`, so Matugen recolors them. Wrap it in one `Icon.qml` component with `name`, `size` and `color`, and use only that component everywhere.
+- Stroke width: keep 1.75 for 20 to 24 px. For 16 px use the same file; if it looks heavy, generate a variant with `stroke-width="1.5"` rather than editing paths.
+
+Where they replace what exists:
+- The mockup's own icon table (`IC`, `SEC_IC`, `KW`, `icoStyle`, `iconFor` in `mockup.dc.html`) was a first pass. Map each name to an id in this set (for example the network section to `network`, power to `bolt`, windows to `window`, shortcuts to `keyboard`) and remove the old table. Settings rows should use an explicit `icon` field, not keyword guessing.
+- Bar, island, quick settings, power menu and Settings navigation: replace any emoji, icon-font glyph or text symbol.
+- Do not draw brand logos (Steam, Discord, Spotify, WeChat). For app entries and tray icons use the app's own icon from the system icon theme (`Quickshell.iconPath(...)` or the desktop entry), and use `apps` or `gamepad` as a neutral fallback.
+- Weather: use the animated scenes from the weather item for the widget, island and bar. The `clima` group here is only for static places (lists, tooltips, notifications).
+
+Known small issue: the `battery-charging` bolt gets crowded at 16 px; redraw it with a taller battery body if it looks muddy.
+
+## Study and focus features (`enfoque.dc.html`) — new, not yet implemented
+Five features that use the central island (or a panel next to it). The board is interactive; its DEMO strip only switches the state. Everything runs locally on the personal PC. The mockup uses the icon set from item 10.
+
+Settings: add a section "Estudio y enfoque" (and extend Notificaciones) with the options named below. Each feature has its own on/off switch, default on for HSK and history, on for the others too but never starting anything by itself.
+
+1. HSK vocabulary cards (central island at rest)
+- Compact: hanzi, pinyin, HSK level. Click expands: meaning hidden until "Mostrar significado", then three grades: Otra vez (about 10 min), Bien (about 1 day), Fácil (about 4 days). Footer shows reviews done today against the daily goal (default 10).
+- Spaced repetition: a simple SM-2-style scheduler (interval and ease per card), stored locally (JSON or SQLite under `~/.local/share/`). The deck is a file the user provides or edits (hanzi, pinyin, Spanish, level); do not scrape a vocabulary site. Start with a small sample deck.
+- Priority at rest: media playing still takes the center island, as designed before. When nothing plays, the island shows the date and time in Mandarin. Add a setting "Tarjeta en reposo": alternate with the clock (default: show the due card for about 10 seconds every minute), always, or never. Only show a card when one is due.
+- Cards can be added from the translator ("Guardar en HSK").
+
+2. Quick translator
+- Shortcut `Super+T` (configurable, must not clash with the existing keybinds): translate the current selection and show a card under the island, with the source text, pinyin, the translation, "Copiar" and "Guardar en HSK", and a button to swap direction (ZH to ES, ES to ZH).
+- Read the selection from the Wayland primary selection (`wl-paste --primary`), so the user does not have to copy first.
+- Translation uses a local model through the Ollama service already planned for the shell (the mockup shows a Qwen model on the RTX 3080; make the model a setting). Pinyin should come from a local pinyin library, not from the model, for accuracy. No cloud provider by default; if the user adds one later, show it clearly on the card.
+- Close with Esc or the close button; the card never steals focus from the app.
+
+3. Pomodoro and focus
+- Timer on the island: compact shows a progress ring, remaining time, "Enfoque 2/4" and how many notifications were held; a pause/resume button. Expanded: duration (25 or 50 min), break length, and switches for "No molestar", "Silenciar Discord" and "Vincular con Claude Code".
+- No molestar: hold incoming notifications in the shell's own notification model and mark them as held; on session end, show a short summary ("3 retenidas") that opens the history filtered to those. Do not touch other apps' own settings.
+- Silenciar Discord: mute its audio stream through PipeWire (for example `wpctl` on that stream) and hold its notifications in the shell. Do not use Discord's API, RPC or any token, and do not read its data.
+- Vincular con Claude Code: only detects whether a coding session is running (for example a `claude` process in the current repo) to start and stop the timer together and to log time per project. Read-only: do not read its files, history or credentials.
+- Ending or skipping a focus session must always be possible from the island, and everything it changed (muted stream, held notifications) must be restored.
+
+4. Project panel
+- When a terminal or editor window is focused, resolve its working directory (from the window's process, `/proc/<pid>/cwd`) and, if it is inside a git repo, offer the project state on the island: name, branch with ahead/behind, uncommitted changes (M and A files), services running, and an "Abrir en" button with Zed or Code-OSS (default configurable) that runs `zed <path>` or `code-oss <path>`.
+- Use `git status --porcelain=v2 --branch` with a short timeout and no network access. Services come from the existing Settings "ambientes" module (Ollama, Docker, Postgres); do not start or stop anything from here without a confirmation.
+- Only show it for repos, and let the user hide specific paths.
+
+5. Notification history
+- A panel opened from the notifications widget (and from the focus summary): a searchable list of past notifications with filter chips (Todas, Retenidas, and one per app), a dismiss button per item, and an "retenida en enfoque" marker.
+- Persist to a local store with a retention limit (default 500 items or 30 days) and an "excluded apps" list whose message bodies are not saved. Add "Borrar historial" with a confirmation. Do not sync it anywhere.
+- App icons: use each app's own icon, or the neutral icons from the set; do not draw brand logos.
+
+Verify: the translator and the HSK scheduler work offline; focus sessions leave no muted streams after ending; deleting the history actually deletes the file contents.
+
+## Messages window (`mensajes.dc.html`) — new, not yet implemented
+Purely personal use. One window with two tabs, WhatsApp and Instagram, that hosts the OFFICIAL web clients, plus shell integration. The mockup draws a neutral placeholder where the web content goes (dashed area); do not copy the real apps' interface or logos, and show only the service names as text.
+
+Hard rules (decided with the user):
+- Official web clients only (WhatsApp Web, Instagram on the web). Do not use unofficial libraries (Baileys, whatsapp-web.js, instagrapi and similar), Matrix bridges, or any API with the user's personal accounts. They violate the services' terms and risk the account.
+- No automation: do not inject scripts into the pages, do not read or send messages programmatically, do not scrape the page content.
+- Do not read, copy or store the web sessions' cookies or tokens outside the app's own profile folder.
+
+Build:
+- A small separate app, not part of the shell process (Quickshell may not embed web content): a window with Qt WebEngine (a QML app with `WebEngineView`), or an equivalent lightweight webview. Two tabs, each with its own view. If something blocks embedding, say so and propose the closest alternative.
+- Isolated, persistent profile in its own folder (for example `~/.local/share/shell-mensajes/profile`), separate from the user's browser. Show "Perfil aislado · solo en este PC" in the header. Deleting that folder must fully log the user out.
+- Security: keep the engine sandbox on, no remote debugging port, open external links in the default browser, deny permission prompts by default except notifications, and ask each time for camera, microphone and clipboard.
+- Run in the background: closing the window hides it to the tray so notifications keep arriving; add a tray menu entry and an option "Iniciar en segundo plano".
+- Follow the fixed window structure used by the other windows (header, content, no extra chrome) and the icon set from item 10.
+
+Shell integration (no content scraping; use only what the pages already expose as notifications):
+- Forward the pages' web notifications to the shell's notification model, tagged with the service name, so they appear in the history (item 11) and respect focus mode (held while a focus session runs, listed afterwards).
+- Unread count: read it from the page title if it exposes one (for example a number in parentheses). If a service does not expose it, count the notifications received and mark them read when the tab is opened.
+- Island: compact shows "N sin leer" and the latest line; expanded lists the 4 most recent with service, sender and age; clicking one opens the window on that tab. Bar: chat icon with a count badge.
+- Privacy: a switch "Ocultar vista previa" that makes the island, toasts and saved history say "Mensaje nuevo" instead of the text (sender stays).
+- Settings → Mensajes: show in island, shell notifications, hold during focus, isolated profile, start in background, hide preview.
+
+Out of scope for now: a unified conversation list across both services with the shell's own design. That would need the unofficial route and is deliberately not part of this item.
+
+## Notification redesign (`notificaciones.dc.html`) — new, not yet implemented
+Replaces the current toasts, which feel dull and flat. The board has a static catalog of five levels, a live stack with demo buttons, the island reacting to the worst pending level, and light and dark modes.
+
+Levels (colour + icon + text tag, never colour alone): info (uses the Matugen accent), message (blue), success (green), warning (amber), critical (red). Use the shell's own palette tokens for the four fixed colours if they exist; otherwise take the values from the board.
+
+Anatomy of a toast, top to bottom, left to right:
+- Glass card with a tinted gradient from the level colour, a 1 px border in that colour, a soft outer glow and a radial highlight at the top-left corner.
+- Left app tile (52 px, 17 px radius): the ORIGINAL icon of the app that sent the notification, with a small round level badge (level colour + level icon) at its bottom-right corner. The mockup draws friendly example icons because brand logos must not be redrawn. In the shell, resolve the icon in this order: the notification's `desktop-entry` hint through `DesktopEntries` and `Quickshell.iconPath(entry.icon)`, then its `appIcon`, then the image data it carries; never recolour or redraw it. If none resolves, show the example-style fallback tile (gradient plus level glyph). The critical tile pulses with an expanding ring. For apps with a monochrome symbolic icon, put it on a white rounded square so it stays readable.
+- Mono tag pill (level), then "app · time"; bold title; muted body; action row (primary filled in the level colour, secondary outlined); close button.
+- Bottom time bar that shrinks over the toast's lifetime (info 6 s, message 6 s, success 4 s, warning 9 s, critical never closes by itself).
+- Entrance: slide in from the right with a small overshoot. Newest on top, at most 4 visible, the rest wait in the history (item 11).
+
+Behaviour:
+- Do Not Disturb: only critical toasts are shown; the rest are held and counted, and the island says "No molestar · N retenidos".
+- Island: dot and glow take the colour of the worst pending level (critical pulses); text shows the count and the latest title.
+- Message toasts honour the "Ocultar vista previa" switch from item 12 (body becomes "Mensaje nuevo").
+- Pause the time bar and the timer while the pointer is over a toast (the mockup does not show this).
+- Respect reduced motion: no entrance slide, no pulsing ring.
+- Bar badge shows the number of toasts still on screen.
