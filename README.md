@@ -1,12 +1,19 @@
 # niri-shell
 
 Shell de escritorio personal hecho con Quickshell sobre niri.
-Referencia vigente: `HANDOFF_V2.md` y `mockup.dc.html` (su mockup). `HANDOFF.md`
-es la primera versión y queda solo como historia.
+El diseño vigente está en `HANDOFF.md` y las maquetas `*.dc.html`;
+`HANDOFF_V2.md` es anterior y queda como historia.
+
+Es un proyecto personal, pensado para CachyOS/Arch con una GPU NVIDIA. Algunas
+funciones dependen de scripts de mi configuración de niri que no están en este
+repositorio (ver [Dependencias](#dependencias)).
 
 Probado con **Quickshell 0.3.2**, **niri 26.04** y **matugen 4.2.0**.
 
 ## Ejecutar
+
+Los ejemplos suponen el repositorio clonado en `~/proyectos/niri-shell`. Los
+ajustes traen esa ruta en la lista de repos del dashboard.
 
 ```sh
 qs -p ~/proyectos/niri-shell                       # el shell
@@ -85,13 +92,31 @@ docs/                  notas de diseño y del pipeline
 
 ## Dependencias
 
-- `quickshell`, `niri`, `matugen`
-- `ddcutil` (brillo), `wlsunset` (luz nocturna), el bloqueo `qs -c lock` del rice
-- `cava` (visualizador), `nvidia-smi`, `docker`, `udevadm` (pestaña Dev; opcionales)
-- `claude` (Claude Code) y `codex` (openai-codex, con `codex login`) para el chat
-- el script de fondos del rice (`~/.config/hypr/scripts/wallpaper.sh`), `alacritty` (ver registros)
-- Fuentes: Space Grotesk (en `~/.local/share/fonts`, de Google Fonts, licencia OFL),
-  JetBrainsMono Nerd Font, Noto Sans CJK (`noto-fonts-cjk`)
+Obligatorias: `quickshell`, `niri`, `matugen`, `python`.
+
+Fuentes: Space Grotesk (Google Fonts, licencia OFL), JetBrainsMono Nerd Font y
+Noto Sans CJK (`noto-fonts-cjk`).
+
+Opcionales, según la función:
+
+| Función | Programas |
+|---|---|
+| Red y Bluetooth | `nmcli`, `bluetoothctl` |
+| Audio y energía | `pipewire`, `pactl`, `powerprofilesctl` |
+| Brillo y luz nocturna | `ddcutil`, `wlsunset` |
+| Captura, OCR, grabación y portapapeles | `grim`, `satty`, `tesseract`, `gpu-screen-recorder`, `wl-clipboard` |
+| Visualizador | `cava` |
+| Dashboard | `nvidia-smi`, `docker`, `git`, `ollama` |
+| Actualizaciones | `checkupdates`, `paru` |
+| Chat y Claude Code | `claude`, `codex` |
+| Terminal | `alacritty` |
+
+Fuera de este repositorio:
+
+- El script de fondos: `~/.config/niri/scripts/wallpaper.sh` (se cambia con
+  `wallpaper.setCommand` en `config.json`). El fondo actual se lee de
+  `~/.config/niri/current_wallpaper`.
+- La pantalla de bloqueo: `qs -c lock`, una configuración de Quickshell aparte.
 
 ## Hitos de v1 (`HANDOFF_V2.md`)
 

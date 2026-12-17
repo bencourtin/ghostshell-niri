@@ -3,3 +3,7 @@ colors.json.out
 *.qslog
 .qmlls.ini
 __pycache__/
+
+# Secretos y registros locales
+.env
+*.log
