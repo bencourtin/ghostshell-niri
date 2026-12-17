@@ -6,24 +6,23 @@ pragma Singleton
 // Estados (tamaños del mockup, ancho × alto, radio):
 //   idle    reposo: reproduciendo (360×44) o reloj (280×44)
 //   dash    dashboard abierto (560×400)                    <- lo abre el usuario
-//   notif   llegó una notificación (380×110), 5 s
 //   vol     cambió el volumen (300×44), 1,5 s
 //   media   cambió la canción (420×110), 4 s
 //   serial  se conectó un puerto serie (380×184), 8 s; con el puntero encima, se queda
 //   port    puerto nuevo expuesto a la LAN (380×146), 10 s; ídem
 //
-// Los estados temporales tienen prioridad: notif > vol > port > serial > media.
-// Si llega uno de menor prioridad mientras se muestra otro, se descarta; las
-// notificaciones se encolan y se muestran una tras otra.
-// Con el dashboard abierto no se interrumpe nada (las notificaciones quedan
-// igual en Avisos).
+// Los avisos no son un estado: van en tarjetas (Toasts) y el reposo de la isla
+// los resume.
+//
+// Los estados temporales tienen prioridad: vol > port > serial > media.
+// Si llega uno de menor prioridad mientras se muestra otro, se descarta.
+// Con el dashboard abierto no se interrumpe nada.
 //
 // IPC: qs ipc -p ~/proyectos/niri-shell call island dash|close|test <estado>
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Notifications
 
 Singleton {
     id: root
@@ -34,7 +33,7 @@ Singleton {
     // Bandeja de archivos: no es un panel (su capa a pantalla completa
     // taparía la ventana a la que se quiere arrastrar).
     property bool filesOpen: false
-    property string flash: ""          // notif | vol | media | serial | port | fsum | ""
+    property string flash: ""          // vol | media | serial | port | fsum | ""
     property string expanded: ""       // tarjeta desplegada: hsk | focus | proj | ""
     onExpandedChanged: Project.pinned = expanded === "proj"
     property var payload: null             // datos del estado temporal
@@ -46,7 +45,6 @@ Singleton {
     readonly property var sizes: ({
             idle: Config.verticalBar ? [44, 150, 22] : [400, 44, 22],
             dash: [560, 400, 26],
-            notif: [380, 110, 28],
             mixer: [420, 328, 28],
             game: [380, 200, 28],
             vram: [380, 226, 28],
@@ -74,19 +72,15 @@ Singleton {
             serial: 2,
             port: 3,
             vol: 4,
-            notif: 5,
             fsum: 6
         })
     readonly property var durations: ({
-            notif: 5000,
             vol: 1500,
             media: 4000,
             serial: 8000,
             port: 10000,
             fsum: 10000
         })
-
-    property var queue: []   // notificaciones pendientes
 
     function openDash(tab: string) {
         if (tab)
@@ -109,12 +103,8 @@ Singleton {
         // vol se refresca sin reiniciar la animación si ya está visible.
         payload = data;
         flash = kind;
-        timer.interval = kind === "notif" ? Math.max(1, Config.general.notifSeconds) * 1000 : durations[kind];
-        // Avisos "hasta cerrarlos" (notifSeconds = 0): sin temporizador.
-        if (kind === "notif" && (Config.general.notifSeconds === 0 || data.urgency === NotificationUrgency.Critical))
-            timer.stop();
-        else
-            timer.restart();
+        timer.interval = durations[kind];
+        timer.restart();
     }
     // Con el puntero sobre el aviso de placa no corre el tiempo.
     function hold(on: bool) {
@@ -127,30 +117,14 @@ Singleton {
     }
     function dismiss() {
         timer.stop();
-        next();
-    }
-    function next() {
-        const pending = queue.filter(canShow);
-        const waiting = Panels.islandViews.includes(Panels.current);
-        queue = waiting ? pending : pending.slice(1);
         flash = "";
         payload = null;
-        if (!waiting && pending.length && !dashOpen)
-            show("notif", pending[0]);
-    }
-    function canShow(n): bool {
-        return !!n && n.tracked && Notifs.list.includes(n) && (!Notifs.dnd || n.urgency === NotificationUrgency.Critical);
-    }
-    function reconcile() {
-        queue = queue.filter(canShow);
-        if (flash === "notif" && !canShow(payload))
-            dismiss();
     }
 
 
     Timer {
         id: timer
-        onTriggered: root.next()
+        onTriggered: root.dismiss()
     }
 
     // Panels cierra el dashboard al hacer clic fuera o con Esc.
@@ -160,39 +134,16 @@ Singleton {
             if (Panels.current !== "dash" && root.dashOpen)
                 root.dashOpen = false;
             // Abierto desde otro lado (p. ej. IPC "panels toggle dash").
-            if (Panels.islandViews.includes(Panels.current) && root.flash === "notif") {
+            if (Panels.current === "dash") {
                 timer.stop();
-                root.queue = [root.payload, ...root.queue];
-                root.flash = "";
-                root.payload = null;
-            } else if (Panels.current === "dash") {
-                timer.stop();
-                root.queue = [];
                 root.payload = null;
                 root.flash = "";
                 root.dashOpen = true;
-            } else if (!Panels.islandViews.includes(Panels.current) && root.queue.length && root.flash !== "notif") {
-                root.dismiss();
             }
         }
     }
 
     // ---------- fuentes de eventos ----------
-    Connections {
-        target: Notifs
-        function onDndChanged() { root.reconcile(); }
-        function onListChanged() { Qt.callLater(root.reconcile); }
-        function onIncoming(n) {
-            if (root.dashOpen)
-                return;
-            if (Panels.islandViews.includes(Panels.current) || (root.flash === "notif" && root.payload !== n)) {
-                if (!root.queue.includes(n)) root.queue = root.queue.concat([n]);
-                return;
-            }
-            root.show("notif", n);
-        }
-    }
-
     // Volumen: se ignoran los cambios durante el primer segundo (al arrancar
     // PipeWire "cambia" de 0 al valor real).
     property bool _armed: false

@@ -50,6 +50,9 @@ ShellRoot {
         delegate: PanelLayer {}
     }
 
+    // Tarjetas de aviso (una sola ventana, en el monitor con foco).
+    ToastLayer {}
+
     // Tarjeta del traductor.
     Variants {
         model: Quickshell.screens

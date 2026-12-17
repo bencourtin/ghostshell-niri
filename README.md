@@ -52,6 +52,7 @@ services/Toggles.qml   cafeína y luz nocturna (wlsunset)
 services/Panels.qml    qué panel está abierto (+ IPC "panels")
 services/IslandState.qml estado de la isla dinámica (+ IPC "island")
 services/Notifs.qml    servidor de notificaciones (+ IPC "notifs")
+services/Toasts.qml    tarjetas de aviso y su nivel (docs/notificaciones.md)
 services/Weather.qml   clima de dos ciudades (Open-Meteo)
 services/SysStats.qml  CPU, RAM, disco, GPU, tiempo encendido
 services/DevInfo.qml   git, Docker, puertos serie, Ollama

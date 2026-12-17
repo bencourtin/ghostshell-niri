@@ -31,9 +31,27 @@ Island {
             anchors.centerIn: parent
             name: Notifs.dnd ? "bell-off" : "bell"
         }
+        // Tarjetas en pantalla.
+        Rectangle {
+            visible: Toasts.count > 0
+            x: parent.width - 15
+            y: 1
+            width: 16
+            height: 16
+            radius: 8
+            color: Toasts.colorOf(Toasts.worst)
+            Text {
+                anchors.centerIn: parent
+                text: Toasts.count
+                color: "#0b1117"
+                font.family: Theme.font.sans
+                font.pixelSize: 10
+                font.weight: Font.Bold
+            }
+        }
         // Avisos sin ver.
         Rectangle {
-            visible: Notifs.unread > 0
+            visible: Notifs.unread > 0 && Toasts.count === 0
             x: parent.width - 11
             y: 3
             width: 9

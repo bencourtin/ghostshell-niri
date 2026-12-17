@@ -3,7 +3,6 @@
 // Su tamaño y contenido dependen de IslandState.state (ver ese archivo):
 //   idle    reproduciendo / reloj       clic: abre el dashboard
 //   dash    dashboard con 4 pestañas    clic fuera o Esc: cierra
-//   notif   notificación nueva          clic: su acción y se descarta
 //   vol     volumen                     (solo informa)
 //   media   canción nueva               clic: dashboard, pestaña Media
 //   serial  puerto serie conectado      botones: monitor serie y copiar ruta
@@ -14,6 +13,7 @@
 // fundido corto. Todo vive dentro de la ventana de la barra.
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
@@ -32,6 +32,7 @@ Item {
     // Qué muestra la isla en reposo.
     readonly property string rest: Focus.active ? "focus"
         : Config.verticalBar ? "clock"
+        : Prefs.value("nt.isl") && (Toasts.count > 0 || (Notifs.dnd && Toasts.held > 0)) ? "alert"
         : IslandState.showsMedia ? "media"
         : Hsk.resting ? "hsk"
         : Project.info ? "proj" : "clock"
@@ -71,6 +72,16 @@ Item {
         radius: root.radius
     }
 
+    // Brillo del color del nivel más grave mientras hay avisos.
+    RectangularShadow {
+        anchors.fill: parent
+        radius: root.radius
+        blur: 26
+        visible: root.state_ === "idle" && root.rest === "alert" && Toasts.count > 0
+        color: Theme.alpha(Toasts.colorOf(Toasts.worst), 0.45)
+        z: -1
+    }
+
     // Clic en la isla (fuera de los botones del contenido).
     MouseArea {
         anchors.fill: parent
@@ -85,14 +96,10 @@ Item {
             case "idle":
                 if (mouse.button === Qt.LeftButton && ["focus", "hsk", "proj"].includes(root.rest))
                     IslandState.expanded = root.rest;
+                else if (mouse.button === Qt.LeftButton && root.rest === "alert")
+                    Panels.open("side:info", root.output);
                 else
                     IslandState.openDash(IslandState.showsMedia ? "media" : "sum");
-                break;
-            case "notif":
-                const notification = IslandState.payload;
-                IslandState.dismiss();
-                if (notification && notification.tracked)
-                    Notifs.activate(notification);
                 break;
             case "media":
                 IslandState.openDash("media");
@@ -247,8 +254,6 @@ Item {
                 switch (root.state_) {
                 case "dash":
                     return dashComp;
-                case "notif":
-                    return notifComp;
                 case "mixer":
                     return mixerComp;
                 case "game":
@@ -283,7 +288,7 @@ Item {
                 case "fsum":
                     return fsumComp;
                 default:
-                    return {focus: focusBarComp, media: playingComp, hsk: hskBarComp, proj: projBarComp}[root.rest] ?? clockComp;
+                    return {alert: alertBarComp, focus: focusBarComp, media: playingComp, hsk: hskBarComp, proj: projBarComp}[root.rest] ?? clockComp;
                 }
             }
             onLoaded: {
@@ -336,10 +341,7 @@ Item {
         id: dashComp
         Dashboard {}
     }
-    Component {
-        id: notifComp
-        NotifView {}
-    }
+    Component { id: alertBarComp; AlertBar {} }
     Component { id: mixerComp; MixerView {} }
     Component { id: gameComp; GameView {} }
     Component { id: ccComp; ClaudeView {} }

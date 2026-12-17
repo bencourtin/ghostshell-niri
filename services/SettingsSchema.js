@@ -692,7 +692,7 @@ var rich = {
   ]
  },
  "notif": {
-  "intro": "Cómo aparecen los avisos en la isla.",
+  "intro": "Cómo aparecen las tarjetas de aviso y qué dice la isla.",
   "groups": [
    {
     "name": "Aspecto",
@@ -700,7 +700,7 @@ var rich = {
     "rows": [
      {
       "id": "nt.isl",
-      "l": "Mostrar en la isla",
+      "l": "Resumen en la isla",
       "t": "sw",
       "def": true,
       "h": "",
@@ -722,13 +722,12 @@ var rich = {
       "id": "nt.max",
       "l": "Máximo visibles a la vez",
       "t": "sl",
-      "def": 3,
+      "def": 4,
       "h": "",
       "i": "bell",
       "min": 1,
       "max": 6,
-      "unit": "",
-      "na": "La isla muestra un aviso cada vez"
+      "unit": ""
      },
      {
       "id": "nt.grp",
@@ -738,6 +737,14 @@ var rich = {
       "h": "",
       "i": "bell",
       "na": "El panel de Avisos siempre agrupa"
+     },
+     {
+      "id": "nt.hide",
+      "l": "Ocultar vista previa de mensajes",
+      "t": "sw",
+      "def": false,
+      "h": "",
+      "i": "eye"
      },
      {
       "id": "nt.snd",

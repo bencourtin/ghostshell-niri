@@ -17,7 +17,7 @@ import Quickshell.Services.Notifications
 //   Notifs.unread       cuántas llegaron desde la última vez que se abrió Avisos
 //   Notifs.dnd          No molestar: se guardan, pero la isla no las anuncia
 //                       (las críticas sí)
-//   Notifs.incoming(n)  señal para la isla central: "anunciar esta"
+//   Notifs.incoming(n)  señal para las tarjetas (Toasts): "mostrar esta"
 //
 // IPC: qs ipc -p ~/proyectos/niri-shell call notifs dnd|clear|toggle
 
@@ -79,7 +79,8 @@ Singleton {
         return order.map(k => map[k]);
     }
 
-    signal incoming(var notification)
+    signal incoming(var notification)   // se puede mostrar (ver Toasts)
+    signal retained()                   // No molestar la dejó pendiente
 
     function receive(n) {
         const id = n.id;
@@ -114,11 +115,14 @@ Singleton {
             if (held)
                 Focus.noteHeld();
         }
-        if (!restored && (!dnd || n.urgency === NotificationUrgency.Critical) && announces(n.appName || "")) {
+        if (!restored && announces(n.appName || "")) {
+            if (dnd && n.urgency !== NotificationUrgency.Critical) {
+                retained();
+                return;
+            }
             if (Prefs.value("nt.snd"))
                 chime.running = true;
-            if (Prefs.value("nt.isl"))
-                incoming(n);
+            incoming(n);
         }
     }
 
