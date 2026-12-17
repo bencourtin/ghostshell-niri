@@ -8,7 +8,7 @@ Se abre con `> fondos` en el lanzador, desde Ajustes > Fondo, o
   selector la copia a la carpeta.
 
 Elegir un fondo lo aplica de verdad (vista previa) con el script del rice.
-Cancelar, Esc o un clic fuera vuelven al anterior. Lo descargado queda en
+Cancelar o Esc vuelven al anterior; un clic fuera conserva el elegido. Lo descargado queda en
 `~/.cache/niri-shell/walls` y solo pasa a tu carpeta con **Aplicar**.
 
 Piezas: `services/WallPickerState.qml`, `panels/WallPicker.qml`.

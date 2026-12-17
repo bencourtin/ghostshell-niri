@@ -32,6 +32,7 @@ Singleton {
     property string chosen: ""          // ruta en vista previa ("" = sin cambios)
     property bool fromWeb: false
     property bool _committed: false
+    property bool _cancelled: false
     property double _lastSearch: 0
 
     onOpenChanged: {
@@ -40,12 +41,21 @@ Singleton {
             chosen = "";
             fromWeb = false;
             _committed = false;
+            _cancelled = false;
             status = "";
             return;
         }
         download.running = false;
-        if (!_committed && chosen !== "" && previous !== "")
-            Wallpapers.apply(previous);
+        if (_committed || chosen === "")
+            return;
+        // Solo "Cancelar" / Esc deshacen la vista previa; cerrar de otra
+        // forma (clic fuera) conserva el fondo elegido.
+        if (_cancelled) {
+            if (previous !== "")
+                Wallpapers.apply(previous);
+        } else {
+            commit();
+        }
     }
 
     // ---------- locales ----------
@@ -191,18 +201,22 @@ Singleton {
     }
 
     // ---------- cerrar ----------
-    function apply() {
-        if (downloading)
-            return;
+    function commit() {
         _committed = true;
         if (fromWeb) {
             keep.target = Config.wallpaper.dir + "/" + chosen.split("/").pop();
             keep.command = ["cp", "-n", "--", chosen, keep.target];
             keep.running = true;
         }
+    }
+    function apply() {
+        if (downloading)
+            return;
+        commit();
         Panels.close();
     }
     function cancel() {
+        _cancelled = true;
         Panels.close();
     }
     Process {
