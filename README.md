@@ -139,3 +139,7 @@ control, dashboard, clima, Ajustes y chat IA. Notas de diseño:
 [docs/ajustes.md](docs/ajustes.md) (hito 5),
 [docs/chat-ia.md](docs/chat-ia.md) (hito 6),
 [docs/estudio.md](docs/estudio.md) (estudio, enfoque, proyecto e historial).
+
+## Licencia
+
+MIT, ver [LICENSE](LICENSE).
