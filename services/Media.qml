@@ -21,10 +21,29 @@ Singleton {
     id: root
 
     // playerctld solo reexpone a otro reproductor: saldría duplicado.
-    readonly property var players: Mpris.players.values.filter(p => !isProxy(p))
+    readonly property var players: Mpris.players.values.filter(p => !isProxy(p) && !isPreview(p))
     function isProxy(p): bool {
         return p.dbusName === "org.mpris.MediaPlayer2.playerctld";
     }
+    // Vista previa de YouTube (al pasar el puntero por una miniatura): Firefox
+    // la anuncia como si fuera una canción, pero la URL es la de la portada,
+    // búsqueda, canal... y no la de un video. Un título que ya sonó en su
+    // página se acepta igual, para no perder el minirreproductor.
+    property var watched: ({})
+    function url(p): string {
+        return String(p.metadata["xesam:url"] ?? "");
+    }
+    function isVideoPage(u: string): bool {
+        return !/^https?:\/\/(www\.|m\.)?youtube\.com\//.test(u) || /youtube\.com\/(watch|shorts|live|embed)\b/.test(u);
+    }
+    function isPreview(p): bool {
+        return !isVideoPage(url(p)) && !watched[p.trackTitle];
+    }
+    function remember(p) {
+        if (p.trackTitle && /youtube\.com\/(watch|shorts|live)\b/.test(url(p)) && !watched[p.trackTitle])
+            watched = Object.assign({}, watched, {[p.trackTitle]: true});
+    }
+
     // dbusName del último reproductor que pasó a "reproduciendo".
     property string lastStarted: ""
 
@@ -54,6 +73,10 @@ Singleton {
         delegate: Connections {
             required property MprisPlayer modelData
             target: modelData
+            Component.onCompleted: root.remember(modelData)
+            function onMetadataChanged() {
+                root.remember(modelData);
+            }
             function onIsPlayingChanged() {
                 if (modelData.isPlaying && !root.isProxy(modelData))
                     root.lastStarted = modelData.dbusName;
