@@ -10,6 +10,20 @@ repositorio (ver [Dependencias](#dependencias)).
 
 Probado con **Quickshell 0.3.2**, **niri 26.04** y **matugen 4.2.0**.
 
+![Demostración: avisos, dashboard, centro de control, modo oscuro y lanzador](docs/showcase/demo.gif)
+
+| Notificaciones | Dashboard (oscuro) |
+|---|---|
+| ![Tarjetas de aviso](docs/showcase/notificaciones.jpg) | ![Dashboard](docs/showcase/dashboard-oscuro.jpg) |
+| **Rendimiento** | **Centro de control** |
+| ![Rendimiento](docs/showcase/rendimiento.jpg) | ![Centro de control](docs/showcase/centro-de-control.jpg) |
+| **Clima** | **Ajustes de tema** |
+| ![Clima](docs/showcase/clima.jpg) | ![Ajustes](docs/showcase/ajustes-tema.jpg) |
+| **Lanzador** | **Menú de apagado** |
+| ![Lanzador](docs/showcase/lanzador.jpg) | ![Menú de apagado](docs/showcase/apagado.jpg) |
+
+Capturas tomadas en un niri anidado, con datos de ejemplo.
+
 ## Ejecutar
 
 Los ejemplos suponen el repositorio clonado en `~/proyectos/niri-shell`. Los
