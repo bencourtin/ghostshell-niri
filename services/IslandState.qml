@@ -82,6 +82,16 @@ Singleton {
             fsum: 10000
         })
 
+    // Regla de puertos: los avisos de estas apps (Steam, Discord, War Thunder)
+    // son habituales y poco interesantes; salen solo 5 s en vez de 10 s.
+    // Se compara con el nombre del proceso que escucha (`ss`, truncado a 15).
+    readonly property int quietPortMs: 5000
+    readonly property var quietPortApps: ["steam", "steamwebhelper", "discord", "discord-phoenix", "vesktop", "aces", "aces.exe", "warthunder", "war thunder"]
+    function portDuration(port): int {
+        const name = String(port?.name ?? "").toLowerCase();
+        return quietPortApps.includes(name) ? quietPortMs : durations.port;
+    }
+
     function openDash(tab: string) {
         if (tab)
             dashTab = tab;
@@ -103,7 +113,7 @@ Singleton {
         // vol se refresca sin reiniciar la animación si ya está visible.
         payload = data;
         flash = kind;
-        timer.interval = durations[kind];
+        timer.interval = kind === "port" ? portDuration(data) : durations[kind];
         timer.restart();
     }
     // Con el puntero sobre el aviso de placa no corre el tiempo.
