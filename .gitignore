@@ -7,3 +7,6 @@ __pycache__/
 # Secretos y registros locales
 .env
 *.log
+
+# Compilado por scripts/build-net.sh
+bin/

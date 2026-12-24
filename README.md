@@ -108,6 +108,8 @@ docs/                  notas de diseño y del pipeline
 
 Obligatorias: `quickshell`, `niri`, `matugen`, `python`.
 
+Para Ajustes > Red y puertos: `rust` (compila `scripts/net.rs` la primera vez).
+
 Fuentes: Space Grotesk (Google Fonts, licencia OFL), JetBrainsMono Nerd Font y
 Noto Sans CJK (`noto-fonts-cjk`).
 

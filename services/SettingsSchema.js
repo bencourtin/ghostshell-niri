@@ -1644,8 +1644,8 @@ var rich = {
       "id": "pr.port",
       "l": "Avisar de puertos nuevos expuestos a la LAN",
       "t": "sw",
-      "def": true,
-      "h": "Va con Red y puertos",
+      "def": false,
+      "h": "Revisa los puertos cada 5 s en segundo plano",
       "i": "globe",
       "cfg": "net.portAlert"
      }

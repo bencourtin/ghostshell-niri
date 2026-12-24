@@ -440,7 +440,7 @@ ColumnLayout {
         OptionRow {
             name: "Avisar de puertos nuevos expuestos a la LAN"
             value: Config.net.portAlert ? "activado" : "apagado"
-            tooltip: "Muestra un aviso en la isla, una vez por puerto"
+            tooltip: "Revisa los puertos cada 5 s en segundo plano y avisa en la isla, una vez por puerto"
             onClicked: Config.net.portAlert = !Config.net.portAlert
         }
     }

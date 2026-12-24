@@ -192,7 +192,7 @@ Singleton {
 
             // ---------- Red y puertos ----------
             property JsonObject net: JsonObject {
-                property bool portAlert: true       // avisar de puertos nuevos expuestos a la LAN
+                property bool portAlert: false      // avisar de puertos nuevos expuestos a la LAN (sondea cada 5 s)
             }
 
             // ---------- Electrónica ----------

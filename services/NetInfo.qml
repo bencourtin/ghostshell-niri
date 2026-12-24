@@ -6,10 +6,11 @@ import Quickshell.Io
 // (pragma e imports van primero, antes de cualquier comentario: ver Config.qml)
 
 // NetInfo: datos de Ajustes > Red y puertos y aviso de puerto nuevo.
-// Todo lo lee scripts/net.py; aquí solo se guarda y se decide cuándo pedirlo.
+// Todo lo lee bin/net (scripts/net.rs); aquí solo se guarda y se decide cuándo
+// pedirlo. Con la página cerrada y el aviso apagado no se ejecuta nada.
 //
 //   * Con la página abierta (`watching`) se refresca la pestaña visible.
-//   * Con Config.net.portAlert se miran los puertos cada 5 s y se emite
+//   * Con Config.net.portAlert (apagado por defecto) se miran los puertos cada 5 s y se emite
 //     newPort una vez por cada puerto nuevo expuesto a la LAN.
 //   * Cerrar pide dos clics: requestClose().
 //   * Escanear la LAN solo ocurre al llamar scan(), nunca solo.
@@ -39,7 +40,22 @@ Singleton {
     signal newPort(var port)
 
     function command(args: var): var {
-        return ["setpriv", "--pdeathsig", "TERM", "/usr/bin/python3", "-I", Quickshell.shellPath("scripts/net.py"), ...args];
+        return ["setpriv", "--pdeathsig", "TERM", Quickshell.shellPath("bin/net"), ...args];
+    }
+
+    // bin/net se compila la primera vez que hace falta (y si cambia net.rs).
+    property bool built: false
+    readonly property bool needed: watching || Config.net.portAlert
+    onNeededChanged: if (needed && !built)
+        builder.running = true
+    Process {
+        id: builder
+        command: [Quickshell.shellPath("scripts/build-net.sh")]
+        onExited: code => {
+            root.built = code === 0;
+            root.message = root.built ? "" : "No se pudo compilar scripts/net.rs: falta rust (rustc)";
+            root.poll();
+        }
     }
     function parse(text: string): var {
         try {
@@ -51,7 +67,7 @@ Singleton {
 
     function poll() {
         // Mientras se pide confirmación la lista no se mueve bajo el puntero.
-        if (!watching || asking !== "")
+        if (!built || !watching || asking !== "")
             return;
         const job = [portsJob, connsJob, devicesJob][tab];
         // La cabecera (IP, latencia, expuestos) sale de la lista de puertos.
@@ -196,7 +212,7 @@ Singleton {
         seen[key] = true;
     }
     Timer {
-        running: Config.net.portAlert
+        running: root.built && Config.net.portAlert
         interval: 5000
         repeat: true
         triggeredOnStart: true
