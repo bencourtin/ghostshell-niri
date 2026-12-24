@@ -295,7 +295,7 @@ Singleton {
     }
     function iconOf(a): string {
         if (a.icon === undefined)
-            a.icon = Quickshell.iconPath(a.app.icon, true);
+            a.icon = Apps.icon(a.app.icon);
         return a.icon;
     }
     Timer {
@@ -306,6 +306,7 @@ Singleton {
     Connections {
         target: Apps
         function onAllChanged() { reindex.restart(); }
+        function onSteamIconsChanged() { reindex.restart(); }
     }
     Connections {
         target: Config

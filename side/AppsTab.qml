@@ -151,7 +151,7 @@ ColumnLayout {
                                 IconImage {
                                     anchors.centerIn: parent
                                     implicitSize: 28
-                                    source: Quickshell.iconPath(cell.modelData.icon, true)
+                                    source: Apps.icon(cell.modelData.icon)
                                     asynchronous: true
                                     Icon {
                                         anchors.centerIn: parent

@@ -43,6 +43,34 @@ Singleton {
         return "Sistema";
     }
 
+    // ---------- iconos ----------
+    // Papirus trae su propio dibujo para algunos juegos (War Thunder era un
+    // tanque). Steam instala el logo de verdad en ~/.local/share/icons: si está,
+    // gana ese, en su tamaño más grande.
+    property var steamIcons: ({})       // steam_icon_ID -> ruta
+    function icon(name: string): string {
+        return steamIcons[name] ? "file://" + steamIcons[name] : Quickshell.iconPath(name, true);
+    }
+    onAllChanged: steamScan.running = true      // al arrancar y al instalar un juego
+    Process {
+        id: steamScan
+        command: ["find", Quickshell.env("HOME") + "/.local/share/icons/hicolor", "-name", "steam_icon_*.png"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const best = {}, size = {};
+                for (const path of text.split("\n")) {
+                    const m = path.match(/\/(\d+)x\d+\/apps\/(steam_icon_\d+)\.png$/);
+                    if (m && Number(m[1]) > (size[m[2]] ?? 0)) {
+                        size[m[2]] = Number(m[1]);
+                        best[m[2]] = path;
+                    }
+                }
+                if (JSON.stringify(best) !== JSON.stringify(root.steamIcons))
+                    root.steamIcons = best;
+            }
+        }
+    }
+
     function asText(v) {
         return Array.isArray(v) ? v.join(" ") : (v ?? "").toString();
     }
