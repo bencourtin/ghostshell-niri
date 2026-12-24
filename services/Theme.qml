@@ -179,7 +179,7 @@ Singleton {
     // Todo lo que afecta a los colores, en una sola cadena: si cambia
     // cualquiera de esos valores (desde IPC, ajustes o editando config.json),
     // se regenera. El Timer agrupa cambios seguidos (p. ej. arrastrar un slider).
-    readonly property string genKey: [Config.theme.source, Config.theme.wallpaper, Config.theme.seedColor, Config.theme.mode, Config.theme.scheme, Config.theme.contrast, Config.theme.applyObsidian, Config.theme.applySpotify, Config.theme.applyNautilus].join("|")
+    readonly property string genKey: [Config.theme.source, Config.theme.wallpaper, Config.theme.seedColor, Config.theme.mode, Config.theme.scheme, Config.theme.contrast, Config.theme.applyObsidian, Config.theme.applySpotify, Config.theme.applyNautilus, Config.theme.applyZed].join("|")
     onGenKeyChanged: regenTimer.restart()
 
     function regenerate() {
@@ -192,7 +192,7 @@ Singleton {
         const t = Config.theme;
         // Arreglo de argumentos: cada valor llega tal cual al script,
         // sin pasar por un shell que pudiera interpretarlo.
-        gen.command = [Quickshell.shellDir + "/scripts/theme.sh", "--mode", t.mode, "--scheme", t.scheme, "--contrast", Number(t.contrast).toFixed(2), "--source", t.source, "--wallpaper", t.wallpaper, "--color", t.seedColor, "--apps", [t.applyObsidian ? "obsidian" : "", t.applySpotify ? "spotify" : "", t.applyNautilus ? "nautilus" : ""].filter(a => a).join(",")];
+        gen.command = [Quickshell.shellDir + "/scripts/theme.sh", "--mode", t.mode, "--scheme", t.scheme, "--contrast", Number(t.contrast).toFixed(2), "--source", t.source, "--wallpaper", t.wallpaper, "--color", t.seedColor, "--apps", [t.applyObsidian ? "obsidian" : "", t.applySpotify ? "spotify" : "", t.applyNautilus ? "nautilus" : "", t.applyZed ? "zed" : ""].filter(a => a).join(",")];
         root.generating = true;
         gen.running = true;
     }

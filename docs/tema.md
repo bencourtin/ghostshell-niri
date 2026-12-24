@@ -159,3 +159,27 @@ window-rule {
     }
 }
 ```
+
+## Zed
+
+El interruptor **Zed** de Ajustes → Tema → "Aplicar tema a" genera
+`~/.config/zed/themes/matugen.json` con cuatro temas: Matugen Dark y Matugen Light
+(vidrio) y sus versiones Solid, sin transparencia. Elige uno en Zed una sola vez con
+Ctrl+K Ctrl+T; después cambia solo con el fondo, también con Zed abierto. Apagar el
+interruptor borra ese archivo.
+
+Matugen escribe la paleta (`matugen/templates/zed.json`) y `scripts/zed.py` arma el
+tema. Los colores del código son los de la maqueta y no dependen del fondo; el acento
+sí. Si el acento se parece a uno de ellos, ese pasa a usar el color terciario.
+
+El shell no toca `~/.config/zed/settings.json`. Para que siga el modo claro u oscuro
+y para que el vidrio se vea bien en niri:
+
+```json
+"theme": { "mode": "system", "light": "Matugen Light", "dark": "Matugen Dark" },
+"window_decorations": "server"
+```
+
+Con `"server"` niri dibuja el borde alrededor. Sin eso lo pinta también detrás de la
+ventana y se transparenta. El desenfoque lo pide Zed: no hace falta una regla en niri.
+Probado con Zed 1.33.

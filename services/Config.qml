@@ -117,6 +117,7 @@ Singleton {
                 // "Aplicar tema a": plantillas opcionales de matugen.
                 property bool applyObsidian: true
                 property bool applySpotify: false   // requiere preparar Spicetify (docs/tema.md)
+                property bool applyZed: false       // genera ~/.config/zed/themes/matugen.json
                 property bool applyNautilus: false  // @import en gtk.css, con diff previo
             }
 

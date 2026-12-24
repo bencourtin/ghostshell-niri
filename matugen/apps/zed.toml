@@ -1,0 +1,9 @@
+# Plantilla opcional de Zed: scripts/theme.sh la corre solo si su interruptor de
+# Ajustes > Tema > "Aplicar tema a" está encendido. Matugen solo escribe la
+# paleta; el tema lo arma scripts/zed.py, para no repetir cada clave cuatro veces.
+
+[config]
+
+[templates.zed]
+input_path  = '../templates/zed.json'
+output_path = '~/.local/state/niri-shell/zed-colors.json'

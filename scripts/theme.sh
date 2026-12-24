@@ -80,6 +80,7 @@ matugen "${from[@]}" -c "$here/matugen/config.toml" "${args[@]}"
 
 # Luego cada app encendida. Que una falle no deja al shell sin recargar.
 for app in "${apps[@]}"; do
-    matugen "${from[@]}" -c "$here/matugen/apps/$app.toml" "${args[@]}" ||
+    { matugen "${from[@]}" -c "$here/matugen/apps/$app.toml" "${args[@]}" &&
+        { [[ $app != zed ]] || "$here/scripts/zed.py" build; }; } ||
         echo "theme.sh: no se pudo aplicar el tema a $app" >&2
 done

@@ -160,10 +160,10 @@ ColumnLayout {
         title: "Aplicar tema a"
         ChipGroup {
             Layout.fillWidth: true
-            options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"], ["spotify", "Spotify"], ["obsidian", "Obsidian"], ["nautilus", "Nautilus"]]
+            options: [["qs", "Quickshell"], ["niri", "Bordes de niri"], ["term", "Terminal"], ["gtk", "GTK"], ["qt", "Qt"], ["ff", "Firefox"], ["spotify", "Spotify"], ["obsidian", "Obsidian"], ["nautilus", "Nautilus"], ["zed", "Zed"]]
             multi: true
             // Quickshell va siempre; Obsidian y Spotify se encienden y apagan (no instalan nada).
-            current: ["qs", Config.theme.applyObsidian ? "obsidian" : "", Config.theme.applySpotify ? "spotify" : "", Config.theme.applyNautilus ? "nautilus" : ""]
+            current: ["qs", Config.theme.applyObsidian ? "obsidian" : "", Config.theme.applySpotify ? "spotify" : "", Config.theme.applyNautilus ? "nautilus" : "", Config.theme.applyZed ? "zed" : ""]
             disabled: ["niri", "term", "gtk", "qt", "ff"]
             onPicked: value => {
                 if (value === "obsidian")
@@ -172,6 +172,12 @@ ColumnLayout {
                     Config.theme.applySpotify = !Config.theme.applySpotify;
                 else if (value === "nautilus")
                     root.nautilus(Config.theme.applyNautilus ? "off" : "diff");
+                else if (value === "zed") {
+                    // Encender regenera (Theme.genKey); apagar borra el tema generado.
+                    Config.theme.applyZed = !Config.theme.applyZed;
+                    if (!Config.theme.applyZed)
+                        Quickshell.execDetached([Quickshell.shellDir + "/scripts/zed.py", "off"]);
+                }
             }
             disabledTip: "Escribiría en la configuración de otra app (p. ej. ~/.config/niri/colors.kdl): pendiente de tu aprobación"
         }
@@ -202,6 +208,15 @@ ColumnLayout {
             visible: Config.theme.applyNautilus
             wrapMode: Text.Wrap
             text: "Nautilus toma los colores al reabrirlo (nautilus -q)."
+            color: Theme.muted
+            font.family: Theme.font.sans
+            font.pixelSize: 11
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: Config.theme.applyZed
+            wrapMode: Text.Wrap
+            text: "En Zed, elige una vez Matugen Dark o Matugen Light con Ctrl+K Ctrl+T (las versiones Solid van sin transparencia). Después sigue al fondo solo."
             color: Theme.muted
             font.family: Theme.font.sans
             font.pixelSize: 11
