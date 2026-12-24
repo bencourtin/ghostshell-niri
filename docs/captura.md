@@ -1,7 +1,7 @@
 # Captura, OCR y grabación (backlog 14)
 
 Se abre con `> captura` en el lanzador o
-`qs ipc -p ~/proyectos/niri-shell call panels toggle shot`. `Impr Pant` sigue
+`qs ipc -p ~/Projects/niri-shell call panels toggle shot`. `Impr Pant` sigue
 abriendo la herramienta de niri.
 
 - **Región** (arrastrar), **Ventana** (la que tenía el foco) o **Pantalla**.
@@ -12,7 +12,7 @@ abriendo la herramienta de niri.
   `tesseract tesseract-data-spa tesseract-data-eng`.
 - **Grabar:** región o pantalla, 60 fps, audio del sistema (sin micrófono), a
   `~/Videos/Recordings`. Se detiene desde la isla o con
-  `qs ipc -p ~/proyectos/niri-shell call capture stop`. Necesita
+  `qs ipc -p ~/Projects/niri-shell call capture stop`. Necesita
   `gpu-screen-recorder`. Las zonas de menos de 128 px de alto salen con franjas
   negras: es el mínimo del codificador.
 

@@ -19,7 +19,7 @@ import Quickshell.Services.Notifications
 //                       (las críticas sí)
 //   Notifs.incoming(n)  señal para las tarjetas (Toasts): "mostrar esta"
 //
-// IPC: qs ipc -p ~/proyectos/niri-shell call notifs dnd|clear|toggle
+// IPC: qs ipc -p ~/Projects/niri-shell call notifs dnd|clear|toggle
 
 Singleton {
     id: root

@@ -1,7 +1,7 @@
 # Historial del portapapeles (backlog 14)
 
 Se abre con `> portapapeles` en el lanzador o
-`qs ipc -p ~/proyectos/niri-shell call panels toggle clip`.
+`qs ipc -p ~/Projects/niri-shell call panels toggle clip`.
 
 - Clic copia; Intro copia y cierra; ↑↓ elige, Ctrl+P fija, Ctrl+Supr borra.
 - Guarda texto e imágenes: 100 entradas sin fijar, hasta 10 MB cada una. Las

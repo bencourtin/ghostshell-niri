@@ -3,9 +3,9 @@
 Super+D lo abre en el monitor con foco y Esc lo cierra. Por IPC:
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call launcher toggle
-qs ipc -p ~/proyectos/niri-shell call launcher search "w "   # abre ya en un modo
-qs ipc -p ~/proyectos/niri-shell call launcher stats         # tiempos medidos
+qs ipc -p ~/Projects/niri-shell call launcher toggle
+qs ipc -p ~/Projects/niri-shell call launcher search "w "   # abre ya en un modo
+qs ipc -p ~/Projects/niri-shell call launcher stats         # tiempos medidos
 ```
 
 | Prefijo | Modo |

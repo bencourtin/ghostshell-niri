@@ -27,7 +27,7 @@ En `~/.claude/settings.json`, clave `hooks` (afecta a todas las sesiones):
 
 ```json
 "hooks": {
-  "UserPromptSubmit":  [{"hooks": [{"type": "command", "command": "/usr/bin/python3", "args": ["/home/USUARIO/proyectos/niri-shell/scripts/claude-hook.py"], "timeout": 5}]}],
+  "UserPromptSubmit":  [{"hooks": [{"type": "command", "command": "/usr/bin/python3", "args": ["/home/USUARIO/Projects/niri-shell/scripts/claude-hook.py"], "timeout": 5}]}],
   "PreToolUse":        [ ...igual, con "async": true ],
   "PostToolUse":       [ ...igual, con "async": true ],
   "PermissionRequest": [ ...igual, con "timeout": 600 ],

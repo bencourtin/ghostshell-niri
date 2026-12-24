@@ -1,6 +1,6 @@
 # Red y puertos
 
-Ajustes > Red y puertos, o `qs ipc -p ~/proyectos/niri-shell call settings open net`.
+Ajustes > Red y puertos, o `qs ipc -p ~/Projects/niri-shell call settings open net`.
 
 Los datos los lee `bin/net`, un programa en Rust sin dependencias. Se compila solo
 al abrir la página por primera vez (`scripts/build-net.sh`, requiere `rustc`) y

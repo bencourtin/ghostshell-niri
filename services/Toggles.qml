@@ -12,8 +12,8 @@ pragma Singleton
 //                proceso y wlsunset restaura la gama normal.
 //
 // IPC (para atajos de niri):
-//   qs ipc -p ~/proyectos/niri-shell call toggles caffeine
-//   qs ipc -p ~/proyectos/niri-shell call toggles nightLight
+//   qs ipc -p ~/Projects/niri-shell call toggles caffeine
+//   qs ipc -p ~/Projects/niri-shell call toggles nightLight
 
 import QtQuick
 import Quickshell

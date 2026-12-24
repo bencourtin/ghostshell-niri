@@ -22,7 +22,7 @@ import Quickshell.Io
 //   * se lanzó desde el menú y no apareció en 5 minutos           -> apagar
 //   * se activó a mano y nunca hubo juego                        -> se queda
 //
-// IPC: qs ipc -p ~/proyectos/niri-shell call game toggle
+// IPC: qs ipc -p ~/Projects/niri-shell call game toggle
 
 Singleton {
     id: root

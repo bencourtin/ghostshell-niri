@@ -44,7 +44,7 @@ propietario de ese bus sea la instancia de Quickshell que acabas de abrir:
 
 ```sh
 dbus-run-session -- bash
-qs -p ~/proyectos/niri-shell &
+qs -p ~/Projects/niri-shell &
 shell_prueba=$!
 busctl --user status org.freedesktop.Notifications
 ```
@@ -106,10 +106,10 @@ Se abre desde la isla de apps; pestañas Avisos · Apps · Clima · (Chat IA, hi
 ## IPC nuevos
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call island dash          # abrir/cerrar dashboard
-qs ipc -p ~/proyectos/niri-shell call island tab media     # sum|media|perf|dev
-qs ipc -p ~/proyectos/niri-shell call panels toggle side:clima   # side:info|apps|clima
-qs ipc -p ~/proyectos/niri-shell call notifs dnd|clear|toggle|count
+qs ipc -p ~/Projects/niri-shell call island dash          # abrir/cerrar dashboard
+qs ipc -p ~/Projects/niri-shell call island tab media     # sum|media|perf|dev
+qs ipc -p ~/Projects/niri-shell call panels toggle side:clima   # side:info|apps|clima
+qs ipc -p ~/Projects/niri-shell call notifs dnd|clear|toggle|count
 ```
 
 ## Trampas encontradas

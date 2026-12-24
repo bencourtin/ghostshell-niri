@@ -18,7 +18,7 @@ pragma Singleton
 // Si llega uno de menor prioridad mientras se muestra otro, se descarta.
 // Con el dashboard abierto no se interrumpe nada.
 //
-// IPC: qs ipc -p ~/proyectos/niri-shell call island dash|close|test <estado>
+// IPC: qs ipc -p ~/Projects/niri-shell call island dash|close|test <estado>
 
 import QtQuick
 import Quickshell

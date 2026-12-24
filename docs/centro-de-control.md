@@ -4,7 +4,7 @@
 
 | Panel | Desde la barra | IPC |
 |---|---|---|
-| Centro de control | clic derecho en el engranaje | `qs ipc -p ~/proyectos/niri-shell call panels toggle control` |
+| Centro de control | clic derecho en el engranaje | `qs ipc -p ~/Projects/niri-shell call panels toggle control` |
 | Menú de apagado | botón de apagado, o el ícono ⏻ del centro de control | `... call panels toggle power` |
 | Cerrar | clic fuera, Esc o el mismo botón | `... call panels close` |
 
@@ -64,8 +64,8 @@ Cabecera: editar accesos sin implementar; ajustes; recargar shell
 
 IPC de los interruptores (para atajos):
 ```sh
-qs ipc -p ~/proyectos/niri-shell call toggles caffeine
-qs ipc -p ~/proyectos/niri-shell call toggles nightLight
+qs ipc -p ~/Projects/niri-shell call toggles caffeine
+qs ipc -p ~/Projects/niri-shell call toggles nightLight
 ```
 
 ## Menú de apagado (punto 7 de v1)

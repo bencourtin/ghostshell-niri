@@ -4,8 +4,8 @@ Se abre con **clic izquierdo en el engranaje**, desde "Todos los ajustes" del
 centro de control, o por IPC:
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call panels toggle settings
-qs ipc -p ~/proyectos/niri-shell call settings open theme   # home|general|wall|theme|store|bar|ai|screen|adv
+qs ipc -p ~/Projects/niri-shell call panels toggle settings
+qs ipc -p ~/Projects/niri-shell call settings open theme   # home|general|wall|theme|store|bar|ai|screen|adv
 ```
 
 Es un diálogo centrado de 960×744 en la capa de paneles (como el resto de

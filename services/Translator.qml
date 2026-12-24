@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 // Translator: traduce la selección (primary) con un modelo local.
-// IPC: qs ipc -p ~/proyectos/niri-shell call translate toggle
+// IPC: qs ipc -p ~/Projects/niri-shell call translate toggle
 
 Singleton {
     id: root

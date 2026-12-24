@@ -18,7 +18,7 @@ críticos) y descarga los modelos de Ollama. No modifica tus ajustes guardados.
 proceso `reaper` de Steam). Si lo lanzas desde el menú y no llega a abrirse, se
 apaga a los 5 minutos. Activado a mano y sin juego, se queda encendido. El
 botón de mando queda resaltado mientras está activo. También: `> modo juego` en el lanzador y
-`qs ipc -p ~/proyectos/niri-shell call game toggle`.
+`qs ipc -p ~/Projects/niri-shell call game toggle`.
 
 **VRAM:** `nvidia-smi pmon` por proceso; un proceso es «Juego» si su entorno
 tiene `SteamAppId`. Solo se mide con el menú o la vista abiertos.

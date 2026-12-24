@@ -1,7 +1,7 @@
 // niri-shell: punto de entrada.
 //
 // Ejecutar desde la carpeta del proyecto (sin enlazarlo a ~/.config/quickshell):
-//   qs -p ~/proyectos/niri-shell
+//   qs -p ~/Projects/niri-shell
 //
 // Hitos 1-5: tema, barra, centro de control, isla dinámica, paneles y ajustes.
 

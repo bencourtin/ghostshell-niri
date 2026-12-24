@@ -55,16 +55,16 @@ menos opacidad, el texto oscuro pierde contraste sobre wallpapers oscuros.
 ## IPC
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call theme status
-qs ipc -p ~/proyectos/niri-shell call theme setMode light|dark
-qs ipc -p ~/proyectos/niri-shell call theme toggleMode
-qs ipc -p ~/proyectos/niri-shell call theme setScheme expressive
-qs ipc -p ~/proyectos/niri-shell call theme setContrast 0.5      # -1..1
-qs ipc -p ~/proyectos/niri-shell call theme setSource wallpaper|color
-qs ipc -p ~/proyectos/niri-shell call theme setColor '#5ee6d0'   # pasa a origen "color"
-qs ipc -p ~/proyectos/niri-shell call theme setOpacity 82        # 30..100
-qs ipc -p ~/proyectos/niri-shell call theme setBlur 22           # 0..40
-qs ipc -p ~/proyectos/niri-shell call theme regenerate           # p. ej. tras cambiar el wallpaper
+qs ipc -p ~/Projects/niri-shell call theme status
+qs ipc -p ~/Projects/niri-shell call theme setMode light|dark
+qs ipc -p ~/Projects/niri-shell call theme toggleMode
+qs ipc -p ~/Projects/niri-shell call theme setScheme expressive
+qs ipc -p ~/Projects/niri-shell call theme setContrast 0.5      # -1..1
+qs ipc -p ~/Projects/niri-shell call theme setSource wallpaper|color
+qs ipc -p ~/Projects/niri-shell call theme setColor '#5ee6d0'   # pasa a origen "color"
+qs ipc -p ~/Projects/niri-shell call theme setOpacity 82        # 30..100
+qs ipc -p ~/Projects/niri-shell call theme setBlur 22           # 0..40
+qs ipc -p ~/Projects/niri-shell call theme regenerate           # p. ej. tras cambiar el wallpaper
 ```
 
 Cada función valida su argumento y devuelve `ok` o el motivo del rechazo.
@@ -91,15 +91,15 @@ Cada función valida su argumento y devuelve `ok` o el motivo del rechazo.
 
 ## Prueba del vidrio en niri
 
-Ejecuta `qs -p ~/proyectos/niri-shell/preview.qml`. En la ventana puedes cambiar
+Ejecuta `qs -p ~/Projects/niri-shell/preview.qml`. En la ventana puedes cambiar
 el modo y el esquema. La vista usa la configuración del proyecto y el mismo
 componente Glass de la barra. Para comparar sobre un fondo con detalle,
 ejecuta en otra terminal:
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell/preview.qml call theme status
-qs ipc -p ~/proyectos/niri-shell/preview.qml call theme setBlur 0
-qs ipc -p ~/proyectos/niri-shell/preview.qml call theme setBlur 22
+qs ipc -p ~/Projects/niri-shell/preview.qml call theme status
+qs ipc -p ~/Projects/niri-shell/preview.qml call theme setBlur 0
+qs ipc -p ~/Projects/niri-shell/preview.qml call theme setBlur 22
 ```
 
 Cero retira la región de desenfoque. Un valor positivo la activa y niri decide

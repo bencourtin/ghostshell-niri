@@ -26,13 +26,13 @@ Capturas tomadas en un niri anidado, con datos de ejemplo.
 
 ## Ejecutar
 
-Los ejemplos suponen el repositorio clonado en `~/proyectos/niri-shell`. Los
+Los ejemplos suponen el repositorio clonado en `~/Projects/niri-shell`. Los
 ajustes traen esa ruta en la lista de repos del dashboard.
 
 ```sh
-qs -p ~/proyectos/niri-shell                       # el shell
-qs -p ~/proyectos/niri-shell/preview.qml           # solo el tema, sin servicios de sesión
-qs ipc -p ~/proyectos/niri-shell call dev preview  # abrir/cerrar la vista
+qs -p ~/Projects/niri-shell                       # el shell
+qs -p ~/Projects/niri-shell/preview.qml           # solo el tema, sin servicios de sesión
+qs ipc -p ~/Projects/niri-shell call dev preview  # abrir/cerrar la vista
 ```
 
 No hace falta enlazarlo a `~/.config/quickshell`: corre desde esta carpeta y

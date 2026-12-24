@@ -66,7 +66,7 @@ ColumnLayout {
             name: "Atajo de teclado"
             value: "Mod+A"
             available: false
-            tooltip: "Requiere agregar un bind en ~/.config/niri/config.kdl (con tu aprobación). Mientras: qs ipc -p ~/proyectos/niri-shell call chat open"
+            tooltip: "Requiere agregar un bind en ~/.config/niri/config.kdl (con tu aprobación). Mientras: qs ipc -p ~/Projects/niri-shell call chat open"
         }
     }
 

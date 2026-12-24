@@ -6,8 +6,8 @@ handoff y `greeter.dc.html`.
 **Estado:** instalador listo; falta ejecutarlo y probar con un reinicio.
 
 ```sh
-qs -p ~/proyectos/niri-shell/greeter                          # pantalla completa
-NIRI_GREETER_WINDOWED=1 qs -p ~/proyectos/niri-shell/greeter  # en ventana
+qs -p ~/Projects/niri-shell/greeter                          # pantalla completa
+NIRI_GREETER_WINDOWED=1 qs -p ~/Projects/niri-shell/greeter  # en ventana
 ```
 
 Sin `GREETD_SOCK` la autenticación es falsa (`mal` falla, `codigo` pide un

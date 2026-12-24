@@ -15,7 +15,7 @@ import qs.components
 // Discord se reconoce solo por el nombre de su flujo de audio; no se usa su
 // API ni se lee nada suyo.
 //
-// IPC: qs ipc -p ~/proyectos/niri-shell call focus start|pause|skip|end
+// IPC: qs ipc -p ~/Projects/niri-shell call focus start|pause|skip|end
 
 Singleton {
     id: root

@@ -1,6 +1,6 @@
 // Greeter de niri-shell (pantalla de inicio de sesión sobre greetd).
 //
-//   qs -p ~/proyectos/niri-shell/greeter      # vista previa: no autentica nada
+//   qs -p ~/Projects/niri-shell/greeter      # vista previa: no autentica nada
 //
 // Con GREETD_SOCK (lanzado por greetd) ocupa todas las pantallas y autentica.
 

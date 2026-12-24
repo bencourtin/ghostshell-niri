@@ -1,7 +1,7 @@
 # Selector de fondos (backlog 13)
 
 Se abre con `> fondos` en el lanzador, desde Ajustes > Fondo, o
-`qs ipc -p ~/proyectos/niri-shell call panels toggle walls`.
+`qs ipc -p ~/Projects/niri-shell call panels toggle walls`.
 
 - **Mis fondos:** la carpeta `wallpaper.dir`. ← → cambia, Intro aplica.
 - **Wallhaven:** solo SFW y ≥1920×1080, sin clave. Soltar una imagen en el

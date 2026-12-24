@@ -1,7 +1,7 @@
 # Chuleta de atajos (backlog 14)
 
 Se abre con `> atajos` en el lanzador, desde Ajustes > Atajos > Mapa de atajos, o
-`qs ipc -p ~/proyectos/niri-shell call panels toggle keys`. Esc o un clic fuera
+`qs ipc -p ~/Projects/niri-shell call panels toggle keys`. Esc o un clic fuera
 la cierran; ↑ ↓ y RePág/AvPág desplazan; el buscador mira descripción, teclas y
 acción.
 

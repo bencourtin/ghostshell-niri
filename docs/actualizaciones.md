@@ -2,7 +2,7 @@
 
 Cuando hay algo pendiente aparece una píldora con el número junto a la isla
 central. También se abre con `> actualizaciones` en el lanzador o
-`qs ipc -p ~/proyectos/niri-shell call panels toggle updates`.
+`qs ipc -p ~/Projects/niri-shell call panels toggle updates`.
 
 - **Consulta:** `checkupdates` (repos, sin tocar la base de datos del sistema) y
   `paru -Qua` (AUR). Al arrancar, cada 3 horas y tras cada operación de pacman.

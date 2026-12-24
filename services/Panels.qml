@@ -11,10 +11,10 @@ pragma Singleton
 //   Panels.close()
 //
 // IPC (útil para atajos de niri):
-//   qs ipc -p ~/proyectos/niri-shell call panels toggle control
-//   qs ipc -p ~/proyectos/niri-shell call panels toggle power
-//   qs ipc -p ~/proyectos/niri-shell call panels toggle side:clima
-//   qs ipc -p ~/proyectos/niri-shell call panels close
+//   qs ipc -p ~/Projects/niri-shell call panels toggle control
+//   qs ipc -p ~/Projects/niri-shell call panels toggle power
+//   qs ipc -p ~/Projects/niri-shell call panels toggle side:clima
+//   qs ipc -p ~/Projects/niri-shell call panels close
 
 import QtQuick
 import Quickshell
@@ -69,7 +69,7 @@ Singleton {
         }
     }
 
-    // qs ipc -p ~/proyectos/niri-shell call settings open theme
+    // qs ipc -p ~/Projects/niri-shell call settings open theme
     IpcHandler {
         target: "settings"
         function open(section: string): string {

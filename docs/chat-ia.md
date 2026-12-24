@@ -44,12 +44,12 @@ libre como argumento de configuración).
 ## IPC
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call chat open
-qs ipc -p ~/proyectos/niri-shell call chat provider gpt     # claude | gpt
-qs ipc -p ~/proyectos/niri-shell call chat send "hola"
-qs ipc -p ~/proyectos/niri-shell call chat busy
-qs ipc -p ~/proyectos/niri-shell call chat last
-qs ipc -p ~/proyectos/niri-shell call chat reset
+qs ipc -p ~/Projects/niri-shell call chat open
+qs ipc -p ~/Projects/niri-shell call chat provider gpt     # claude | gpt
+qs ipc -p ~/Projects/niri-shell call chat send "hola"
+qs ipc -p ~/Projects/niri-shell call chat busy
+qs ipc -p ~/Projects/niri-shell call chat last
+qs ipc -p ~/Projects/niri-shell call chat reset
 ```
 
 ## Trampas encontradas

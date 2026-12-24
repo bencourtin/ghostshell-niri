@@ -75,7 +75,7 @@ La isla conserva el mezclador abierto hasta pulsar ×, Esc o hacer clic fuera.
 Los avisos pendientes se muestran al cerrarlo. Para abrirlo desde una terminal:
 
 ```sh
-qs ipc -p ~/proyectos/niri-shell call panels toggle mixer
+qs ipc -p ~/Projects/niri-shell call panels toggle mixer
 ```
 
 

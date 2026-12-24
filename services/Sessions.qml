@@ -9,7 +9,7 @@ import Quickshell
 // cada una en su escritorio. Se editan en Ajustes > Lanzador.
 //
 // Cada app es una línea "escritorio orden", por ejemplo:
-//   1 zed ~/proyectos/niri-shell
+//   1 zed ~/Projects/niri-shell
 //   firefox                          (sin número: donde estés)
 //
 // Las órdenes se ejecutan con sus argumentos separados, sin pasar por un shell.

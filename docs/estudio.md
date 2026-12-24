@@ -16,8 +16,8 @@ Estudio y enfoque (el historial, en Notificaciones).
 - Isla en reposo: enfoque > música > tarjeta HSK > proyecto > reloj. Clic
   despliega; clic derecho abre siempre el dashboard.
 - Enfoque: centro de control, `> enfoque` en el lanzador, Ajustes o
-  `qs ipc -p ~/proyectos/niri-shell call focus start|pause|skip|end`.
-- Traductor: `qs ipc -p ~/proyectos/niri-shell call translate toggle` sobre el
+  `qs ipc -p ~/Projects/niri-shell call focus start|pause|skip|end`.
+- Traductor: `qs ipc -p ~/Projects/niri-shell call translate toggle` sobre el
   texto seleccionado. Necesita `ollama` (con un modelo) y `pypinyin`.
 - Historial: botón en la pestaña Avisos o `> historial`.
 
