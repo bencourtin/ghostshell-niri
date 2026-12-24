@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Launcher</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.97}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+@keyframes lc-caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes lc-in{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lc-row{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes lc-breathe{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.85;transform:scale(1.04)}}
+@keyframes lc-sweep{0%{left:-30%}100%{left:100%}}
+@keyframes lc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.lc-sheen::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 110px);z-index:0}
+.lc-sheen>*{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){button{transition:none}.lc *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<main class="lc" style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between"><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">Super + D</span></div>
+
+  <div aria-hidden="true" style="position:absolute;left:40px;top:560px;width:520px;height:320px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);backdrop-filter:blur(6px)"><div style="height:34px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 14px"><span style="width:9px;height:9px;border-radius:5px;background:var(--line)"></span><span style="width:9px;height:9px;border-radius:5px;background:var(--line)"></span></div></div>
+  <div aria-hidden="true" style="position:absolute;left:520px;top:600px;width:420px;height:280px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid var(--line)"></div>
+
+  <div aria-hidden="true" style="{{glow}}"></div>
+  <sc-if value="{{showIsland}}" hint-placeholder-val="{{ true }}"><section class="lc-sheen" aria-label="Launcher" style="position:absolute;left:60px;top:76px;width:860px;border-radius:34px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(26px);box-sizing:border-box;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset;animation:lc-in .42s cubic-bezier(.2,.9,.3,1.15)">
+    <div style="position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;height:68px;padding:0 24px;border-bottom:1px solid var(--line)">
+      <span aria-hidden="true" style="position:absolute;left:-30%;bottom:-1px;height:2px;width:30%;background:linear-gradient(90deg,transparent,var(--ac),transparent);animation:lc-sweep 2.8s ease-in-out infinite"></span>
+      <span style="{{icSearch}}"></span>
+      <span class="m" style="flex:1;font-size:18px;display:flex;align-items:center;gap:2px"><sc-if value="{{qPre}}" hint-placeholder-val="{{ true }}"><span style="{{prePill}}">{{qPre}}</span></sc-if><span style="{{qStyle}}">{{q}}</span><span style="width:2px;height:22px;background:var(--ac);animation:lc-caret 1.1s steps(1) infinite"></span></span>
+      <sc-if value="{{qBadge}}" hint-placeholder-val="{{ false }}"><span class="m" style="{{badgeS}}">{{qBadge}}</span></sc-if>
+      <span class="m" style="font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:4px 8px">Esc</span>
+    </div>
+    <div role="tablist" aria-label="Modo de búsqueda" style="display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);overflow:hidden">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="11"><button role="tab" aria-selected="{{c.on}}" aria-label="{{c.aria}}" title="{{c.aria}}" onClick="{{c.pick}}" style="{{c.style}}"><span aria-hidden="true" style="{{c.ico}}"></span><span style="{{c.lab}}">{{c.name}}<span class="m" style="font-size:10px;opacity:.7;margin-left:6px">{{c.key}}</span></span></button></sc-for>
+    </div>
+    <div style="display:flex;height:520px">
+      <div style="width:490px;box-sizing:border-box;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line);overflow:hidden">
+        <sc-for list="{{secs}}" as="sec" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px">
+          <span class="m" style="font-size:10px;letter-spacing:.08em;color:var(--mut);padding:8px 10px 4px">{{sec.t}}</span>
+          <sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="4"><button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="{{r.box}}">
+            <span style="{{r.ico}}">{{r.letter}}<sc-if value="{{r.run}}" hint-placeholder-val="{{ false }}"><span aria-label="En ejecución" style="{{r.runS}}"></span></sc-if></span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;text-align:left"><strong style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span>{{r.na}}</span><span style="{{r.nmS}}">{{r.nm}}</span><span>{{r.nb}}</span></strong><span style="font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.s}}</span></span>
+            <span class="m" style="font-size:10px;color:var(--mut)">{{r.hint}}</span>
+          </button></sc-for>
+        </div></sc-for>
+      </div>
+      <div style="flex:1;box-sizing:border-box;padding:20px 22px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+        <div style="{{pvBox}}">{{pvText}}</div>
+        <div><strong style="font-size:18px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{pvTitle}}</strong><span style="display:block;font-size:12px;color:var(--mut);margin-top:2px">{{pvSub}}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{pvTags}}" as="t" hint-placeholder-count="2"><span style="{{t.s}}">{{t.t}}</span></sc-for></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{pvBars}}" as="b" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--mut)">{{b.a}}</span><span class="m" style="font-size:10.5px">{{b.v}}</span></span><span style="{{b.track}}"><span style="{{b.fill}}"></span></span></div></sc-for></div>
+        <sc-if value="{{pvBody}}" hint-placeholder-val="{{ false }}"><div class="m" style="{{pvBodyS}}">{{pvBody}}</div></sc-if>
+        <div style="display:flex;flex-direction:column;gap:5px"><sc-for list="{{pvKv}}" as="k" hint-placeholder-count="4"><span style="display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px solid var(--line);padding-bottom:5px"><span style="color:var(--mut)">{{k.a}}</span><span class="m" style="font-size:11px;text-align:right">{{k.b}}</span></span></sc-for></div>
+        <span style="flex:1"></span>
+        <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{pvAct}}" as="a" hint-placeholder-count="2"><span style="{{a.s}}"><span>{{a.t}}</span><span class="m" style="font-size:10px;opacity:.75">{{a.k}}</span></span></sc-for></div>
+      </div>
+    </div>
+    <div class="m" style="display:flex;gap:18px;align-items:center;height:44px;padding:0 24px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut)"><span>↑↓ mover</span><span>Enter abrir</span><span>Tab cambiar de modo</span><span>Ctrl+Enter acción secundaria</span><span>Alt+1–9 elegir</span><span style="flex:1"></span><span>{{count}}</span></div>
+  </section></sc-if>
+
+  <div style="position:absolute;left:60px;top:794px;width:860px;display:flex;align-items:center;gap:8px;border-radius:30px;background:var(--card);border:1px solid var(--line);padding:8px 14px;box-sizing:border-box"><span class="m" style="font-size:10.5px;color:var(--mut);padding-right:6px;white-space:nowrap">DEMO · lo que escribes en «Todo», sin prefijo</span><span style="flex:1"></span>
+    <sc-for list="{{exs}}" as="e" hint-placeholder-count="5"><button onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="{{e.style}}">{{e.t}}</button></sc-for></div>
+
+  <div style="position:absolute;left:960px;top:76px;width:420px;display:flex;flex-direction:column;gap:10px">
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:5px"><strong style="font-size:13px">Prefijos</strong><span style="font-size:11.5px;color:var(--mut)">Sin prefijo busca en todo. El prefijo fija el modo; los chips de arriba hacen lo mismo con el ratón.</span>
+      <sc-for list="{{prefixes}}" as="p" hint-placeholder-count="11"><span style="display:flex;gap:10px;align-items:baseline;font-size:12px"><span class="m" style="width:34px;color:var(--ac);font-weight:600">{{p.k}}</span><span style="flex:1;color:var(--mut)">{{p.t}}</span></span></sc-for>
+    </div>
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;line-height:1.4"><strong style="font-size:13px">Reglas</strong>
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="8"><span style="display:flex;gap:10px"><span style="{{r.dot}}"></span><span style="flex:1;color:var(--mut)">{{r.t}}</span></span></sc-for>
+    </div>
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:6px"><span class="m" style="font-size:10.5px;color:var(--mut);padding:0 2px">DEMO</span><button onClick="{{replay}}" style="height:44px;padding:0 12px;border-radius:22px;background:var(--soft);font-size:11.5px;white-space:nowrap;flex:none">Reproducir entrada</button><span style="flex:1"></span>
+      <div role="group" aria-label="Paleta" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:32px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+    </div>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['violeta', '#c3b0ff'], ['noche', '#5ee6d0'], ['bosque', '#9be08a'], ['atardecer', '#ffb08a'], ['oceano', '#74d4ff'], ['arena', '#e3c54a']];
+const G = {
+  search: (c) => `<circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/>`,
+  bolt: (c) => `<path d='M13 2L4 14h7l-1 8 9-12h-7z'/>`,
+  crop: (c) => `<path d='M6 2v14h14M2 6h14v14'/>`,
+  rec: (c) => `<circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='3' fill='${c}'/>`,
+  lock: (c) => `<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>`,
+  win: (c) => `<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18'/>`,
+  clip: (c) => `<rect x='6' y='4' width='12' height='17' rx='2'/><path d='M9 4V3h6v1M9 10h6M9 14h6'/>`,
+  calc: (c) => `<rect x='5' y='3' width='14' height='18' rx='2'/><path d='M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2'/>`,
+  lang: (c) => `<path d='M3 6h10M8 4v2M5 6q2 6 7 8M11 6q-1 5-7 8M13 20l4-10 4 10M14.4 17h5.2'/>`,
+  gpu: (c) => `<rect x='6' y='6' width='12' height='12' rx='2'/><path d='M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4'/>`,
+  user: (c) => `<circle cx='12' cy='8' r='4'/><path d='M4 21q1-7 8-7t8 7'/>`,
+  file: (c) => `<path d='M6 2h8l5 5v15H6z'/><path d='M14 2v5h5'/>`,
+  link: (c) => `<path d='M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'/>`,
+  image: (c) => `<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2'/><path d='M4 18l5-4 4 3 3-2 4 3'/>`,
+  text: (c) => `<path d='M5 6h14M12 6v14M9 20h6'/>`,
+  pin: (c) => `<path d='M9 3h6l-1 6 3 3H7l3-3zM12 12v9'/>`,
+  swatch: (c) => `<circle cx='12' cy='12' r='8'/><path d='M12 4v16M4 12h16'/>`,
+  home: (c) => `<path d='M4 11l8-7 8 7v9H4z'/><path d='M10 20v-6h4v6'/>`,
+  grid: (c) => `<rect x='4' y='4' width='6' height='6' rx='1.5'/><rect x='14' y='4' width='6' height='6' rx='1.5'/><rect x='4' y='14' width='6' height='6' rx='1.5'/><rect x='14' y='14' width='6' height='6' rx='1.5'/>`,
+  smile: (c) => `<circle cx='12' cy='12' r='9'/><path d='M8 14q4 4 8 0M9 9.5h.01M15 9.5h.01'/>`,
+  cpu: (c) => `<rect x='7' y='7' width='10' height='10' rx='2'/><rect x='10' y='10' width='4' height='4'/><path d='M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'/>`,
+  sliders: (c) => `<path d='M4 7h10M18 7h2M4 17h2M10 17h10'/><circle cx='16' cy='7' r='2'/><circle cx='8' cy='17' r='2'/>`,
+  layers: (c) => `<path d='M12 3l9 5-9 5-9-5z'/><path d='M3 13l9 5 9-5'/>`,
+  vol: (c) => `<path d='M4 10v4h4l5 4V6l-5 4z'/><path d='M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11'/>`,
+  moon: (c) => `<path d='M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'/>`,
+  folder: (c) => `<path d='M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'/>`,
+  palette: (c) => `<path d='M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3A9 9 0 0 0 12 3z'/><path d='M8 11h.01M12 8h.01M16 11h.01'/>`,
+  bell: (c) => `<path d='M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z'/><path d='M10 21h4'/>`
+};
+const svgu = (inner) => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${inner}</svg>`) + '")';
+const ic = (k, col, sz) => 'display:block;flex:none;width:' + sz + 'px;height:' + sz + 'px;background:' + svgu(`<g fill='none' stroke='${col}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>${G[k](col)}</g>`) + ' center/contain no-repeat';
+const A = (letter, hue, n, s, hint, p) => ({ app: 1, letter, hue, n, s, hint, p });
+const X = (g, n, s, hint, p) => ({ g, n, s, hint, p });
+const act = (a, b, c, d) => [[a || 'Abrir', 'Enter']].concat(b ? [[b, c || '']] : [], d ? [[d, '']] : []);
+const MODES = {
+  inicio: { q: '', ph: 'Apps, ventanas, cálculo o > comando', ms: '', secs: [
+    ['RECIENTES', [
+      A('F', 28, 'Firefox', 'Navegador · 2 ventanas abiertas', '', { vis: 'tile', run: 1, tags: ['Navegador', 'Abierto'], bars: [['Memoria', 18, '5,8 GB']], kv: [['Última vez', 'hace 3 min'], ['Ventanas', '2 · espacios 1 y 3']], act: act('Abrir', 'Nueva ventana privada', 'Ctrl+Enter') }),
+      A('Z', 215, 'Zed', 'Editor · hace 12 min', '', { vis: 'tile', run: 1, tags: ['Editor', 'Abierto'], bars: [['Memoria', 6, '1,9 GB']], kv: [['Proyecto', '~/shell'], ['Abierto', '168 veces']], act: act('Abrir', 'Abrir proyecto reciente', 'Ctrl+Enter') }),
+      A('O', 268, 'Obsidian', 'Notas · bóveda Nibo Book', '', { vis: 'tile', tags: ['Notas'], kv: [['Bóveda', 'Nibo Book'], ['Última nota', 'hace 1 h']], act: act('Abrir') })]],
+    ['HOY', [
+      X('layers', 'Sesión: Estudio de chino', 'Isla de estudio, foco y tarjetas', '@', { vis: 'ico', g: 'layers', tags: ['Sesión', 'Perfil Estudio'], kv: [['Abre', 'Isla de estudio, foco 25:00'], ['Silencia', 'notificaciones'], ['Última vez', 'ayer']], act: act('Iniciar sesión', 'Editar sesión', 'Ctrl+E') }),
+      X('lang', '12 tarjetas HSK por repasar', 'Repaso de hoy · racha de 9 días', '', { vis: 'text', big: '12', tags: ['HSK', 'Estudio'], bars: [['Repaso de hoy', 40, '5 de 12 hechas', 'ac']], kv: [['Racha', '9 días'], ['Tiempo estimado', '6 min']], act: act('Empezar repaso', 'Abrir el diccionario', 'Ctrl+Enter') })]],
+    ['ACCIONES RÁPIDAS', [
+      X('bolt', 'Activar modo juego', 'Congela animaciones y notificaciones', '>', { vis: 'ico', g: 'bolt', tags: ['Shell'], kv: [['Estado', 'Desactivado'], ['Efecto', 'Sin animaciones, avisos retenidos']], act: act('Activar') }),
+      X('crop', 'Captura de área', 'Guarda en ~/Imágenes', 'Print', { vis: 'ico', g: 'crop', tags: ['Shell'], kv: [['Destino', '~/Imágenes/Capturas']], act: act('Capturar') })]]
+  ] },
+  todo: { q: 'fire', ms: '4 ms', secs: [
+    ['APLICACIONES', [
+      A('F', 28, 'Firefox', 'Navegador · 2 ventanas abiertas', 'Enter', { vis: 'tile', run: 1, tags: ['Navegador', 'Abierto'], bars: [['Memoria', 18, '5,8 GB']], kv: [['Última vez', 'hace 3 min'], ['Coincidencia', 'inicio de palabra']], act: act('Abrir', 'Nueva ventana privada', 'Ctrl+Enter') }),
+      A('C', 355, 'Firewall Config', 'Administración de red', '', { vis: 'tile', tags: ['Sistema'], kv: [['Última vez', 'nunca'], ['Requiere', 'permisos de administrador']], act: act('Abrir') })]],
+    ['VENTANAS', [X('win', 'Firefox — GitHub', 'Espacio de trabajo 1', 'w', { vis: 'thumb', kv: [['Espacio', '1'], ['Monitor', 'DP-1']], act: act('Ir a la ventana', 'Cerrar ventana', 'Ctrl+W') })]],
+    ['ARCHIVOS', [X('file', 'firefox-notas.md', '~/Documentos/notas', '', { vis: 'ico', g: 'file', tags: ['Markdown'], body: '# Notas de Firefox\n- perfil aislado para pruebas\n- revisar extensiones', kv: [['Modificado', 'ayer 21:40'], ['Tamaño', '3,2 KB']], act: act('Abrir', 'Mostrar en carpeta', 'Ctrl+Enter') })]]
+  ] },
+  acc: { q: '> juego', ms: '2 ms', secs: [
+    ['ACCIONES DEL SHELL', [
+      X('bolt', 'Activar modo juego', 'Congela animaciones y notificaciones', 'Enter', { vis: 'ico', g: 'bolt', tags: ['Shell'], kv: [['Estado', 'Desactivado'], ['Efecto', 'Sin animaciones, avisos retenidos']], act: act('Activar') }),
+      X('user', 'Perfil: Juego', 'Cambia widgets, brillo y avisos', '', { vis: 'ico', g: 'user', tags: ['Perfil'], kv: [['Perfil actual', 'Desarrollo'], ['Cambia', 'Isla, widgets, notificaciones']], act: act('Cambiar perfil') }),
+      X('rec', 'Guardar replay', 'Últimos 60 s', '', { vis: 'ico', g: 'rec', tags: ['Shell'], kv: [['Duración', '60 s']], act: act('Guardar ahora') }),
+      X('gpu', 'Límite de potencia de la GPU', 'Pide confirmación y permisos', '', { vis: 'ico', g: 'gpu', tags: ['Requiere permisos'], bars: [['Límite actual', 80, '320 W de 400 W', 'ac']], kv: [['Requiere', 'permisos de administrador']], act: act('Elegir límite…') })]]
+  ] },
+  win: { q: 'w ', ph: 'Buscar ventanas abiertas…', ms: '1 ms', secs: [
+    ['VENTANAS ABIERTAS', [
+      X('win', 'Firefox — GitHub', 'Espacio 1 · DP-1', '', { vis: 'thumb', kv: [['Espacio', '1'], ['Programa', 'Firefox']], act: act('Ir a la ventana', 'Cerrar ventana', 'Ctrl+W') }),
+      X('win', 'Zed — shell', 'Espacio 2 · DP-1', 'Enter', { vis: 'thumb', kv: [['Espacio', '2'], ['Programa', 'Zed']], act: act('Ir a la ventana', 'Cerrar ventana', 'Ctrl+W') }),
+      X('win', 'Terminal — ~/shell', 'Espacio 2 · DP-1', '', { vis: 'thumb', kv: [['Espacio', '2'], ['Programa', 'Terminal']], act: act('Ir a la ventana', 'Cerrar ventana', 'Ctrl+W') }),
+      X('win', 'Obsidian — Nibo Book', 'Espacio 3 · DP-1', '', { vis: 'thumb', kv: [['Espacio', '3'], ['Programa', 'Obsidian']], act: act('Ir a la ventana', 'Cerrar ventana', 'Ctrl+W') }),
+      X('win', 'War Thunder', 'Espacio 4 · pantalla completa', '', { vis: 'thumb', kv: [['Espacio', '4'], ['Modo juego', 'activo']], act: act('Ir a la ventana') })]]
+  ] },
+  clip: { q: 'c ', ph: 'Buscar en el portapapeles…', ms: '2 ms', secs: [
+    ['FIJADO', [X('pin', 'niri validate && niri msg reload-config', 'Texto · fijado', 'Enter', { vis: 'text', big: 'Aa', tags: ['Texto', 'Fijado'], body: 'niri validate && niri msg reload-config', kv: [['Caracteres', '38'], ['Copiado', 'fijado']], act: act('Pegar', 'Desfijar', 'Ctrl+P') })]],
+    ['HOY', [
+      X('link', 'github.com/…/shell/pulls', 'Enlace · hace 8 min', '', { vis: 'text', big: '↗', tags: ['Enlace'], body: 'https://github.com/…/shell/pulls', kv: [['Dominio', 'github.com'], ['Copiado', 'hace 8 min']], act: act('Pegar', 'Abrir enlace', 'Ctrl+Enter') }),
+      X('image', 'Captura 14:02.png', 'Imagen · 1920×1080', '', { vis: 'thumb', tags: ['Imagen'], kv: [['Tamaño', '1920×1080'], ['Copiado', 'hace 2 h']], act: act('Pegar', 'Guardar como…', 'Ctrl+S') }),
+      X('swatch', '#5ee6d0', 'Color', '', { vis: 'color', big: '#5ee6d0', tags: ['Color'], kv: [['HEX', '#5ee6d0'], ['RGB', '94, 230, 208']], act: act('Pegar') }),
+      X('text', 'journalctl -u quickshell -f', 'Texto · hace 40 min', '', { vis: 'text', big: 'Aa', tags: ['Texto'], body: 'journalctl -u quickshell -f', kv: [['Caracteres', '27']], act: act('Pegar') })]]
+  ] },
+  calc: { q: '= 2*(3+4)^2', ms: '1 ms', secs: [
+    ['CALCULADORA', [X('calc', '98', '2 × (3 + 4)²', 'Enter', { vis: 'text', big: '98', kv: [['Expresión', '2*(3+4)^2'], ['Hexadecimal', '0x62'], ['Binario', '1100010']], act: act('Copiar resultado', 'Copiar expresión', 'Ctrl+Enter') })]],
+    ['CONVERSIÓN', [X('calc', '12 km = 7,46 mi', 'Longitud', '', { vis: 'text', big: '7,46', kv: [['Entrada', '12 km'], ['Salida', 'millas']], act: act('Copiar') }), X('calc', '30 °C = 86 °F', 'Temperatura', '', { vis: 'text', big: '86°', kv: [['Entrada', '30 °C'], ['Salida', '°F']], act: act('Copiar') })]],
+    ['HISTORIAL', [X('calc', '1280 × 0,19 = 243,2', 'ayer', '', { vis: 'text', big: '243,2', kv: [['Expresión', '1280*0.19']], act: act('Copiar') })]]
+  ] },
+  tr: { q: 'zh gracias', ms: '3 ms', secs: [
+    ['TRADUCCIÓN · diccionario local', [
+      X('lang', '谢谢', 'xièxie · gracias', 'Enter', { vis: 'text', big: '谢谢', tags: ['HSK 1', 'Cortés'], body: '谢谢你的帮助\nxièxie nǐ de bāngzhù\n= gracias por tu ayuda', kv: [['Pinyin', 'xièxie'], ['Uso', 'general, cortés']], act: act('Copiar', 'Añadir a tarjetas de estudio', 'Ctrl+Enter') }),
+      X('lang', '多谢', 'duōxiè · muchas gracias', '', { vis: 'text', big: '多谢', tags: ['Informal'], kv: [['Pinyin', 'duōxiè'], ['Uso', 'informal']], act: act('Copiar', 'Añadir a tarjetas de estudio', 'Ctrl+Enter') }),
+      X('lang', '感谢', 'gǎnxiè · agradecer', '', { vis: 'text', big: '感谢', tags: ['Formal'], kv: [['Pinyin', 'gǎnxiè'], ['Uso', 'más formal']], act: act('Copiar', 'Añadir a tarjetas de estudio', 'Ctrl+Enter') })]]
+  ] },
+  emo: { q: ': gato', ms: '2 ms', secs: [
+    ['EMOJIS · «gato»', [
+      A('🐱', 45, 'gato', 'U+1F431 · cara de gato', 'Enter', { vis: 'tile', tags: ['animal', 'mascota'], kv: [['Código', 'U+1F431'], ['Grupo', 'Animales']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter', 'Copiar el nombre') }),
+      A('😸', 50, 'gato sonriente', 'U+1F638', '', { vis: 'tile', tags: ['cara', 'gato'], kv: [['Código', 'U+1F638'], ['Grupo', 'Caras']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter') }),
+      A('🐈', 38, 'gato doméstico', 'U+1F408', '', { vis: 'tile', tags: ['animal'], kv: [['Código', 'U+1F408'], ['Grupo', 'Animales']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter') }),
+      A('😻', 340, 'gato con ojos de corazón', 'U+1F63B', '', { vis: 'tile', tags: ['cara', 'amor'], kv: [['Código', 'U+1F63B'], ['Grupo', 'Caras']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter') })]],
+    ['RECIENTES', [
+      A('👍', 48, 'pulgar arriba', 'U+1F44D · usado 31 veces', '', { vis: 'tile', tags: ['mano'], kv: [['Código', 'U+1F44D'], ['Tonos', '6 disponibles']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter') }),
+      A('🚀', 215, 'cohete', 'U+1F680 · usado 12 veces', '', { vis: 'tile', tags: ['transporte'], kv: [['Código', 'U+1F680']], act: act('Copiar emoji', 'Pegar en la ventana activa', 'Ctrl+Enter') })]]
+  ] },
+  proc: { q: 'p ', ph: 'Buscar procesos…', ms: '6 ms', secs: [
+    ['PROCESOS · por uso de CPU', [
+      X('cpu', 'python · entrenamiento QuadraQ', 'PID 5521 · PPO en la RTX 3080', '41 %', { vis: 'ico', g: 'cpu', tags: ['Tuyo', 'GPU'], bars: [['CPU', 41, '41 %'], ['RAM', 12, '3,8 GB de 32 GB'], ['GPU', 92, '92 % · 7,1 de 10 GB']], kv: [['Activo', '2 h 14 min'], ['Comando', 'python train.py']], act: act('Terminar (pide confirmación)', 'Forzar cierre (SIGKILL)', 'Ctrl+K', 'Abrir el monitor') }),
+      X('cpu', 'firefox', 'PID 3310 · 9 procesos', '18 %', { vis: 'ico', g: 'cpu', tags: ['Tuyo'], bars: [['CPU', 18, '18 %'], ['RAM', 18, '5,8 GB de 32 GB']], kv: [['Activo', '5 h 02 min']], act: act('Terminar (pide confirmación)', 'Forzar cierre (SIGKILL)', 'Ctrl+K', 'Abrir el monitor') }),
+      X('cpu', 'zed', 'PID 4021 · editor', '6 %', { vis: 'ico', g: 'cpu', tags: ['Tuyo'], bars: [['CPU', 6, '6 %'], ['RAM', 6, '1,9 GB de 32 GB']], kv: [['Activo', '3 h 40 min']], act: act('Terminar (pide confirmación)', 'Forzar cierre (SIGKILL)', 'Ctrl+K') }),
+      X('cpu', 'quickshell', 'PID 2140 · el propio shell', '3 %', { vis: 'ico', g: 'cpu', tags: ['Shell'], bars: [['CPU', 3, '3 %'], ['RAM', 1, '412 MB']], kv: [['Activo', '1 día 4 h']], act: act('Reiniciar el shell', 'Ver el registro', 'Ctrl+L') }),
+      X('cpu', 'niri', 'PID 1102 · compositor', '1 %', { vis: 'ico', g: 'cpu', tags: ['Sistema', 'Protegido'], bars: [['CPU', 1, '1 %'], ['RAM', 1, '180 MB']], kv: [['Nota', 'No se puede cerrar desde aquí']], act: act('Ver detalles') })]]
+  ] },
+  aj: { q: 's ', ph: 'Buscar un ajuste…', ms: '2 ms', secs: [
+    ['AUDIO', [
+      X('vol', 'Volumen', 'Altavoces', '60 %', { vis: 'ico', g: 'vol', tags: ['Audio'], bars: [['Volumen', 60, '60 %', 'ac']], kv: [['Salida', 'Altavoces']], act: act('Subir 5 %', 'Silenciar', 'Ctrl+M', 'Bajar 5 %') }),
+      X('vol', 'Salida de audio', 'Altavoces · auriculares · HDMI', '', { vis: 'ico', g: 'vol', tags: ['Audio'], kv: [['Actual', 'Altavoces'], ['Disponibles', 'Auriculares, HDMI']], act: act('Cambiar de salida') })]],
+    ['PANTALLA Y ESTILO', [
+      X('moon', 'Modo noche', 'Tono cálido en la pantalla', 'Apagado', { vis: 'ico', g: 'moon', tags: ['Pantalla'], kv: [['Estado', 'Apagado'], ['Horario', 'puesta de sol']], act: act('Activar') }),
+      X('palette', 'Tema claro u oscuro', 'Matugen dinámico', 'Claro', { vis: 'ico', g: 'palette', tags: ['Matugen'], kv: [['Actual', 'Claro dinámico']], act: act('Cambiar a oscuro', 'Regenerar colores', 'Ctrl+Enter') }),
+      X('image', 'Siguiente fondo', 'Regenera la paleta con Matugen', '', { vis: 'ico', g: 'image', tags: ['Matugen'], kv: [['Carpeta', '~/Imágenes/Fondos']], act: act('Cambiar fondo') })]],
+    ['AVISOS', [X('bell', 'No molestar', 'Retiene los avisos', 'Apagado', { vis: 'ico', g: 'bell', tags: ['Avisos'], kv: [['Estado', 'Apagado']], act: act('Activar') })]]
+  ] },
+  ses: { q: '@ ', ph: 'Buscar sesiones o proyectos…', ms: '3 ms', secs: [
+    ['SESIONES DE TRABAJO', [
+      X('layers', 'Desarrollo del shell', 'Zed, terminal y GitHub', '1', { vis: 'ico', g: 'layers', tags: ['Perfil Desarrollo'], kv: [['Abre', 'Zed · Terminal · Firefox'], ['Espacios', '1 a 3'], ['Última vez', 'hoy']], act: act('Iniciar sesión', 'Editar sesión', 'Ctrl+E', 'Duplicar') }),
+      X('layers', 'Estudio de chino', 'Isla de estudio, foco y tarjetas', '2', { vis: 'ico', g: 'layers', tags: ['Perfil Estudio'], kv: [['Abre', 'Isla de estudio · diccionario'], ['Silencia', 'notificaciones'], ['Foco', '25:00']], act: act('Iniciar sesión', 'Editar sesión', 'Ctrl+E', 'Duplicar') }),
+      X('layers', 'Robots: entrenamiento y simulación', 'Terminal, monitor de GPU y Zed', '3', { vis: 'ico', g: 'layers', tags: ['Perfil Desarrollo', 'GPU'], kv: [['Abre', 'Terminal · monitor de GPU · Zed'], ['Carpeta', '~/QuadraQ']], act: act('Iniciar sesión', 'Editar sesión', 'Ctrl+E', 'Duplicar') }),
+      X('layers', 'Juego: War Thunder', 'Steam, modo juego y replay', '4', { vis: 'ico', g: 'layers', tags: ['Perfil Juego'], kv: [['Activa', 'modo juego y replay'], ['Abre', 'Steam']], act: act('Iniciar sesión', 'Editar sesión', 'Ctrl+E', 'Duplicar') })]],
+    ['PROYECTOS RECIENTES', [
+      X('folder', 'QuadraQ', '~/QuadraQ · hace 2 h', '', { vis: 'ico', g: 'folder', tags: ['Git · main'], kv: [['Ruta', '~/QuadraQ']], act: act('Abrir en Zed', 'Abrir en terminal', 'Ctrl+Enter', 'Abrir en Nautilus') }),
+      X('folder', 'hexapodo', '~/hexapodo · ayer', '', { vis: 'ico', g: 'folder', tags: ['Git · main'], kv: [['Ruta', '~/hexapodo']], act: act('Abrir en Zed', 'Abrir en terminal', 'Ctrl+Enter', 'Abrir en Nautilus') }),
+      X('folder', 'shell', '~/shell · hace 12 min', '', { vis: 'ico', g: 'folder', tags: ['Git · main', '3 cambios'], kv: [['Ruta', '~/shell']], act: act('Abrir en Zed', 'Abrir en terminal', 'Ctrl+Enter', 'Abrir en Nautilus') })]]
+  ] }
+};
+const EXS = [
+  { q: '2*(3+4)^2', ms: '1 ms', badge: 'cálculo automático', secs: [
+    ['CÁLCULO', [X('calc', '98', '2 × (3 + 4)² · se calculó solo', 'Enter', { vis: 'text', big: '98', tags: ['Cálculo automático'], kv: [['Expresión', '2*(3+4)^2'], ['Hexadecimal', '0x62'], ['Binario', '1100010']], act: act('Copiar resultado', 'Copiar expresión', 'Ctrl+Enter', 'Abrir en modo calculadora') })]],
+    ['HISTORIAL RECIENTE', [X('calc', '1280 × 0,19 = 243,2', 'ayer', '', { vis: 'text', big: '243,2', kv: [['Expresión', '1280*0.19']], act: act('Copiar') })]]] },
+  { q: '12 km en mi', ms: '1 ms', badge: 'conversión automática', secs: [
+    ['CONVERSIÓN', [X('calc', '12 km = 7,46 mi', 'Longitud · se convirtió sola', 'Enter', { vis: 'text', big: '7,46', tags: ['Conversión automática'], kv: [['Entrada', '12 km'], ['Salida', 'millas'], ['Factor', '1 km = 0,6214 mi']], act: act('Copiar resultado', 'Copiar con unidad', 'Ctrl+Enter') })]]] },
+  { q: '#5ee6d0', ms: '1 ms', badge: 'color detectado', secs: [
+    ['COLOR', [X('swatch', '#5ee6d0', 'Color · HEX', 'Enter', { vis: 'color', big: '#5ee6d0', tags: ['Color detectado'], kv: [['HEX', '#5ee6d0'], ['RGB', '94, 230, 208'], ['HSL', '170°, 73 %, 63 %']], act: act('Copiar HEX', 'Copiar RGB', 'Ctrl+Enter', 'Copiar HSL') })]]] },
+  { q: '7zip', ms: '3 ms', badge: '', secs: [
+    ['APLICACIONES', [A('7', 200, '7zip', 'Archivador · sin operadores, se busca como app', 'Enter', { vis: 'tile', tags: ['Archivador'], kv: [['Detección', 'sin operadores: se busca'], ['Última vez', 'hace 4 días']], act: act('Abrir') })]]] }
+];
+const EXL = ['fire', '2*(3+4)^2', '12 km en mi', '#5ee6d0', '7zip'];
+const CH = [['inicio', 'Inicio', '', 'home'], ['todo', 'Todo', '', 'grid'], ['acc', 'Acciones', '>', 'bolt'], ['win', 'Ventanas', 'w', 'win'], ['clip', 'Portapapeles', 'c', 'clip'], ['calc', 'Calculadora', '=', 'calc'], ['tr', 'Traducir', 'zh', 'lang'], ['emo', 'Emojis', ':', 'smile'], ['proc', 'Procesos', 'p', 'cpu'], ['aj', 'Ajustes', 's', 'sliders'], ['ses', 'Sesiones', '@', 'layers']];
+class Component extends DCLogic {
+  state = { mode: 'inicio', sel: 0, pal: 0, show: true, ex: 0 };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o), ac = PALS[st.pal][1], M0 = MODES[st.mode], M = st.mode === 'todo' && st.ex > 0 ? Object.assign({}, M0, EXS[st.ex - 1]) : M0;
+    const flat = []; M.secs.forEach((s) => s[1].forEach((r) => flat.push(r)));
+    const sel = Math.min(st.sel, flat.length - 1), cur = flat[sel];
+    const qm = (M.q || '').match(/^(zh|[>=:@wcps])(?:\s+(.*))?$/), pre = qm ? qm[1] : '', rest = qm ? (qm[2] || '') : (M.q || '');
+    const term = st.mode === 'calc' ? '' : rest.toLowerCase().trim();
+    const hl = (n) => { const i = term ? n.toLowerCase().indexOf(term) : -1; return i < 0 ? [n, '', ''] : [n.slice(0, i), n.slice(i, i + term.length), n.slice(i + term.length)]; };
+    let idx = -1;
+    const secs = M.secs.map(([t, rows]) => ({ t, rows: rows.map((r) => { idx++; const i = idx, on = i === sel, [na, nm, nb] = hl(r.n); return { na, nm, nb, nmS: 'color:var(--ac);text-shadow:0 0 12px color-mix(in srgb,' + ac + ' 55%,transparent)', s: r.s, hint: r.hint, on, pick: () => set({ sel: i }), run: !!(r.p && r.p.run), runS: 'position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:6px;background:#4ade80;box-shadow:0 0 0 2.5px rgb(24,28,38),0 0 10px #4ade80', letter: r.app ? r.letter : '', ico: r.app ? 'position:relative;flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(145deg,hsl(' + r.hue + ' 70% 62%),hsl(' + r.hue + ' 65% 40%));box-shadow:0 6px 14px -6px hsl(' + r.hue + ' 70% 50%)' : 'position:relative;' + ic(r.g, ac, 22) + ';padding:8px;box-sizing:content-box;border-radius:12px;background-color:color-mix(in srgb,' + ac + ' 16%,transparent)', box: 'display:flex;align-items:center;gap:12px;height:52px;border-radius:16px;padding:0 10px;text-align:left;width:100%;box-sizing:border-box;flex:none;animation:lc-row .34s cubic-bezier(.2,.9,.3,1) both;animation-delay:' + (i * 28) + 'ms;' + (on ? 'background:linear-gradient(90deg,color-mix(in srgb,' + ac + ' 28%,transparent),color-mix(in srgb,' + ac + ' 9%,transparent));box-shadow:inset 0 0 0 1.5px ' + ac + ',0 8px 22px -12px ' + ac : '') }; }) }));
+    const p = cur.p;
+    const vis = { tile: 'width:92px;height:92px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:40px;color:#fff;background:linear-gradient(145deg,hsl(' + (cur.hue || 200) + ' 70% 62%),hsl(' + (cur.hue || 200) + ' 65% 40%));box-shadow:0 14px 34px -14px hsl(' + (cur.hue || 200) + ' 70% 50%)', ico: 'width:92px;height:92px;border-radius:26px;background:color-mix(in srgb,' + ac + ' 16%,transparent);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px -16px ' + ac, text: 'min-width:92px;height:92px;box-sizing:border-box;padding:0 18px;border-radius:26px;background:color-mix(in srgb,' + ac + ' 16%,transparent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:' + ((p.big || '').length > 4 ? 22 : 44) + 'px;align-self:flex-start;box-shadow:0 14px 34px -16px ' + ac, color: 'width:92px;height:92px;border-radius:26px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;box-sizing:border-box;font:600 11px JetBrains Mono,monospace;color:#08140f;background:' + (p.big || '#888'), thumb: 'width:100%;height:112px;border-radius:14px;box-sizing:border-box;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,' + ac + ' 22%,transparent),rgba(255,255,255,.04));display:flex' }[p.vis];
+    const fl = p.vis === 'thumb' ? '' : ';animation:lc-float 4.2s ease-in-out infinite';
+    const pvBox = (p.vis === 'ico' ? vis + ';background-image:' + svgu(`<g fill='none' stroke='${ac}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>${G[p.g](ac)}</g>`) + ';background-size:46px;background-repeat:no-repeat;background-position:center' : vis) + fl;
+    const pvText = p.vis === 'tile' ? cur.letter : p.vis === 'text' ? p.big : p.vis === 'color' ? p.big : '';
+    const toneOf = (v) => v > 85 ? '#fb7185' : v > 60 ? '#fbbf24' : ac;
+    const chips = CH.map(([id, name, k, g]) => { const on = st.mode === id; return { name, key: k, aria: name + (k ? ' (prefijo ' + k + ')' : ''), on, pick: () => set({ mode: id, sel: 0, ex: 0 }), ico: ic(g, on ? '#0b0f14' : ac, 20), lab: 'display:block;white-space:nowrap;overflow:hidden;transition:max-width .3s ease,opacity .2s,margin .3s;max-width:' + (on ? 160 : 0) + 'px;opacity:' + (on ? 1 : 0) + ';margin-left:' + (on ? 8 : 0) + 'px', style: 'height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:0 ' + (on ? 16 : 12) + 'px;font-size:12px;flex:none;' + (on ? 'background:var(--ac);color:var(--on);font-weight:700;box-shadow:0 10px 24px -12px ' + ac : 'background:var(--soft)') }; });
+    const dot = (c) => 'width:8px;height:8px;border-radius:4px;background:' + c + ';margin-top:5px;flex:none';
+    return {
+      root: '--tx:#e8f0f4;--mut:#aebdc6;--on:#0b0f14;--card:color-mix(in srgb,' + ac + ' 7%,rgba(16,23,30,.8));--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 25%,transparent);--soft:color-mix(in srgb,' + ac + ' 12%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:radial-gradient(900px 600px at 25% 15%,color-mix(in srgb,' + ac + ' 38%,#241f32),transparent),radial-gradient(800px 600px at 85% 90%,#5a4a78,transparent),#16131f',
+      glow: 'position:absolute;left:100px;top:110px;width:780px;height:560px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,' + ac + ' 55%,transparent),transparent);filter:blur(50px);animation:lc-breathe 5s ease-in-out infinite;pointer-events:none',
+      showIsland: st.show, replay: () => { set({ show: false }); setTimeout(() => set({ show: true }), 140); },
+      qBadge: M.badge || '', badgeS: 'font-size:10.5px;padding:4px 10px;border-radius:12px;color:var(--ac);border:1px solid var(--ac);white-space:nowrap;margin-right:6px',
+      exs: EXL.map((t, i) => ({ t, on: st.mode === 'todo' && st.ex === i, pick: () => set({ mode: 'todo', ex: i, sel: 0 }), style: 'height:44px;border-radius:22px;padding:0 14px;font:500 12px JetBrains Mono,monospace;flex:none;' + (st.mode === 'todo' && st.ex === i ? 'background:var(--ac);color:var(--on);font-weight:600' : 'background:var(--soft)') })),
+      icSearch: ic('search', ac, 24), qPre: pre, prePill: 'display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:700;font-size:13px;margin-right:10px', q: rest || M.ph, qStyle: rest ? '' : 'color:var(--mut)',
+      chips, secs, pvBox, pvText, pvTitle: cur.n, pvSub: cur.s,
+      pvTags: (p.tags || []).map((t) => ({ t, s: 'height:24px;padding:0 10px;border-radius:12px;font-size:11px;display:inline-flex;align-items:center;background:var(--soft);border:1px solid var(--line)' })),
+      pvBars: (p.bars || []).map(([a, v, t, tone]) => ({ a, v: t, track: 'display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden', fill: 'display:block;height:100%;border-radius:3px;width:' + v + '%;background:' + (tone === 'ac' ? ac : toneOf(v)) + ';box-shadow:0 0 10px ' + (tone === 'ac' ? ac : toneOf(v)) })),
+      pvBody: p.body || '', pvBodyS: 'border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);padding:10px 12px;font-size:11.5px;line-height:1.5;max-height:68px;overflow:hidden;white-space:pre-line;word-break:break-word',
+      pvKv: p.kv.slice(0, (p.bars || p.body) ? 2 : 4).map(([a, b]) => ({ a, b })),
+      pvAct: p.act.map(([t, k], i) => ({ t, k, s: 'display:flex;justify-content:space-between;align-items:center;height:' + (i === 0 ? 44 : 38) + 'px;border-radius:22px;padding:0 18px;font-size:' + (i === 0 ? 13 : 12) + 'px;' + (i === 0 ? 'background:var(--ac);color:var(--on);font-weight:700;box-shadow:0 10px 24px -12px ' + ac : 'background:var(--soft)') })),
+      count: flat.length + (flat.length === 1 ? ' resultado' : ' resultados') + (M.ms ? ' · ' + M.ms : ''),
+      prefixes: [{ k: '', t: 'Todo: apps, ventanas, archivos y acciones, por frecuencia' }, { k: '>', t: 'Acciones del shell (modo juego, perfiles, replay, GPU)' }, { k: 'w', t: 'Ventanas abiertas, para saltar a una' }, { k: 'c', t: 'Historial del portapapeles, con fijados' }, { k: '=', t: 'Calculadora y conversión de unidades' }, { k: 'zh', t: 'Traducir con diccionario local (pinyin incluido)' }, { k: ':', t: 'Emojis, con los más usados primero' }, { k: 'p', t: 'Procesos, con CPU, RAM y GPU' }, { k: 's', t: 'Ajustes rápidos: audio, pantalla, avisos' }, { k: '@', t: 'Sesiones de trabajo y proyectos recientes' }, { k: 'f', t: 'Solo archivos' }, { k: '?', t: 'Buscar en la web (apagado por defecto)' }],
+      rules: [
+        { t: 'Se abre con Super + D (reemplaza al launcher actual) como una isla que baja desde la barra, con animación de resorte; Esc la cierra.', dot: dot('#c3b0ff') },
+        { t: 'Orden por coincidencia aproximada y frecuencia de uso; lo reciente sube. La parte que coincide se resalta. Vive cargado en memoria y busca en un índice local; el pie muestra los ms.', dot: dot('#60a5fa') },
+        { t: 'Nada sale a internet salvo el prefijo ? y solo si el usuario lo activa.', dot: dot('#4ade80') },
+        { t: 'Terminar un proceso siempre pide confirmación y muestra el comando. Solo procesos propios; niri y el shell no se cierran desde aquí.', dot: dot('#fbbf24') },
+        { t: 'Una sesión abre sus apps en sus espacios y aplica un perfil; no instala ni borra nada.', dot: dot('#fbbf24') },
+        { t: 'Ajustes y sesiones usan las herramientas del sistema (niri msg, wpctl, matugen). Emojis y traducción usan listas locales y copian con wl-copy.', dot: dot('#5ee6d0') },
+        { t: 'Los íconos de apps vienen de sus propios archivos .desktop; aquí hay marcadores de color. Todos los datos son de ejemplo.', dot: dot('#fb7185') },
+        { t: 'Con movimiento reducido no hay entrada animada, brillos que respiran ni cursor parpadeante.', dot: dot('#5ee6d0') }
+      ],
+      dots: PALS.map(([name, c], i) => ({ name, on: st.pal === i, pick: () => set({ pal: i }), style: 'display:block;width:22px;height:22px;border-radius:11px;background:' + c + ';box-shadow:0 0 0 ' + (st.pal === i ? 3 : 0) + 'px var(--card),0 0 0 ' + (st.pal === i ? 5 : 0) + 'px #fff' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

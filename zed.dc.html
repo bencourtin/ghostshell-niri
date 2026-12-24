@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editor: tema Zed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.95}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+.pill{height:44px;border-radius:22px;padding:0 16px}
+.ib{width:44px;height:44px;border-radius:22px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.row:hover{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</helmet>
+<main style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between"><span class="m" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span><span class="m" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">14:32</span></div>
+
+  <section aria-label="Ventana de Zed" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:90px;right:90px;top:82px;bottom:86px;display:flex;flex-direction:column;background:var(--glass);backdrop-filter:{{blurCss}}">
+    <header style="display:flex;align-items:center;gap:8px;padding:8px 12px 4px;flex:none">
+      <strong style="font-size:13px;padding:0 10px">shell-niri</strong>
+      <span class="m" style="height:32px;display:flex;align-items:center;padding:0 14px;border-radius:16px;background:var(--soft);font-size:11px">⎇ main</span>
+      <span style="flex:1"></span>
+      <button class="pill" onClick="{{runIt}}" style="background:var(--soft);font-size:12px">▶ {{runLabel}}</button>
+      <button class="pill" onClick="{{togglePalette}}" aria-pressed="{{palOpen}}" style="background:var(--soft);font-size:12px">Paleta de comandos <span class="m" style="color:var(--mut);margin-left:6px">Ctrl+Shift+P</span></button>
+    </header>
+
+    <div style="flex:1;min-height:0;display:flex">
+      <sc-if value="{{leftOn}}" hint-placeholder-val="{{ true }}"><nav aria-label="{{leftTitle}}" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;width:236px;flex:none;margin:6px 0 6px 10px;padding:10px;display:flex;flex-direction:column;gap:2px">
+        <strong style="font-size:12px;padding:6px 12px 8px;color:var(--mut)">{{leftTitle}}</strong>
+        <sc-if value="{{isProj}}" hint-placeholder-val="{{ true }}"><sc-for list="{{tree}}" as="f" hint-placeholder-count="10"><button class="row" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}"><span aria-hidden="true" style="width:12px;color:var(--mut)">{{f.mark}}</span>{{f.name}}<span style="flex:1"></span><span class="m" style="font-size:10px;color:var(--ac)">{{f.git}}</span></button></sc-for></sc-if>
+        <sc-if value="{{isGit}}" hint-placeholder-val="{{ false }}"><sc-for list="{{changes}}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:14px;font-size:12px"><span class="m" style="width:16px;font-weight:700;color:var(--ac)">{{c.k}}</span><span style="flex:1;min-width:0">{{c.name}}</span><span class="m" style="font-size:10px;color:var(--mut)">{{c.diff}}</span></div></sc-for>
+          <div style="height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;padding:0 16px;font-size:12px;color:var(--mut);margin-top:8px">{{commitMsg}}</div>
+          <button class="pill" onClick="{{commit}}" style="background:var(--ac);color:var(--on);font-weight:700;margin-top:6px">{{commitLabel}}</button></sc-if>
+      </nav></sc-if>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 10px">
+        <div style="display:flex;align-items:center;gap:4px;padding-bottom:6px"><div role="tablist" style="display:flex;gap:4px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="pill" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}<sc-if value="{{t.dirty}}" hint-placeholder-val="{{ false }}"><span aria-label="sin guardar" style="width:7px;height:7px;border-radius:4px;background:var(--ac);margin-left:8px"></span></sc-if></button></sc-for></div><span class="m" style="flex:1;text-align:right;font-size:11px;color:var(--mut);padding-right:6px">{{crumb}}</span></div>
+        <div style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;flex:1;min-height:0;display:flex;font-size:13px;line-height:26px" class="m">
+          <div style="flex:1;min-width:0;padding:12px 0;overflow:hidden">
+            <sc-for list="{{code}}" as="l" hint-placeholder-count="16"><div style="{{l.row}}"><span style="{{l.bar}}"></span><span style="width:36px;flex:none;text-align:right;padding-right:14px;color:var(--mut);opacity:.6">{{l.n}}</span><span style="white-space:pre"><sc-for list="{{l.toks}}" as="k" hint-placeholder-count="4"><span style="{{k.s}}">{{k.t}}</span></sc-for></span><sc-if value="{{l.hint}}" hint-placeholder-val="{{ false }}"><span style="color:var(--err);opacity:.85;margin-left:16px;font-size:11px;font-style:italic">{{l.hint}}</span></sc-if></div></sc-for>
+          </div>
+          <div aria-hidden="true" style="width:72px;flex:none;padding:14px 8px;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--line)"><sc-for list="{{mini}}" as="m" hint-placeholder-count="16"><span style="{{m}}"></span></sc-for></div>
+        </div>
+        <sc-if value="{{termOn}}" hint-placeholder-val="{{ false }}"><div role="log" aria-label="Terminal" class="m" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;height:150px;flex:none;margin-top:6px;padding:12px 16px;font-size:12px;line-height:20px"><div style="color:var(--mut)">~/shell-niri $ quickshell -c shell</div><sc-for list="{{logs}}" as="g" hint-placeholder-count="4"><div style="{{g.s}}">{{g.t}}</div></sc-for></div></sc-if>
+      </div>
+
+      <sc-if value="{{agentOn}}" hint-placeholder-val="{{ true }}"><aside aria-label="Agente" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;width:300px;flex:none;margin:6px 10px 6px 0;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:6px"><sc-for list="{{agents}}" as="a" hint-placeholder-count="2"><button aria-pressed="{{a.on}}" onClick="{{a.pick}}" style="{{a.style}}">{{a.name}}</button></sc-for></div>
+        <div style="align-self:flex-end;max-width:90%;padding:10px 14px;border-radius:18px;background:var(--ac);color:var(--on);font-size:12px">Agrega un estado «Puerto» a la isla</div>
+        <div style="padding:10px 14px;border-radius:18px;background:var(--soft);font-size:12px;line-height:1.5">Listo: añadí <span class="m">isPort</span> y su tamaño en el mapa de islas. Revisa el diff antes de aplicar.</div>
+        <div style="padding:8px 12px;border-radius:14px;border:1px solid var(--line);font-size:11px;display:flex;justify-content:space-between" class="m"><span>Island.qml</span><span style="color:var(--st)">+14 <span style="color:var(--err)">−2</span></span></div>
+        <span style="flex:1"></span>
+        <div style="height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;padding:0 16px;font-size:12px;color:var(--mut)">Pregunta o pide un cambio…</div>
+      </aside></sc-if>
+    </div>
+
+    <footer style="display:flex;align-items:center;gap:4px;padding:2px 12px 6px;flex:none;font-size:11px;color:var(--mut)" class="m">
+      <sc-for list="{{docks}}" as="d" hint-placeholder-count="4"><button aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="{{d.style}}">{{d.name}}</button></sc-for>
+      <span style="flex:1"></span><span style="padding:0 10px">1 error · 0 avisos</span><span style="padding:0 10px">QML</span><span style="padding:0 10px">Ln 12, Col 8</span>
+    </footer>
+
+    <sc-if value="{{palOpen}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Paleta de comandos" style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:50%;top:70px;margin-left:-260px;width:520px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.35);z-index:5">
+      <div style="height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;padding:0 18px;font-size:13px;color:var(--mut)">Escribe un comando…</div>
+      <sc-for list="{{cmds}}" as="c" hint-placeholder-count="5"><button class="row" onClick="{{c.pick}}" style="min-height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;text-align:left;font-size:13px"><span style="flex:1">{{c.name}}</span><span class="m" style="font-size:11px;color:var(--mut)">{{c.key}}</span></button></sc-for>
+      <button class="pill" onClick="{{togglePalette}}" style="align-self:flex-end;font-size:12px;color:var(--mut)">Cerrar</button>
+    </div></sc-if>
+  </section>
+
+  <div style="border-radius:22px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;position:absolute;left:90px;right:90px;bottom:14px;height:58px;padding:0 10px;display:flex;align-items:center;gap:8px">
+    <span class="m" style="font-size:11px;color:var(--mut);padding:0 10px">DEMO (no es parte de Zed)</span>
+    <div role="group" aria-label="Paleta de demostración" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:38px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+    <span style="flex:1"></span>
+    <button class="pill" onClick="{{toggleGlass}}" aria-pressed="{{glass}}" style="background:var(--soft)">{{glassLabel}}</button>
+    <button class="pill" onClick="{{toggleMode}}" style="background:var(--soft)">{{modeLabel}}</button>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['noche','#5ee6d0','#00695c'],['violeta','#c3b0ff','#5b45a8'],['bosque','#9be08a','#2f6b22'],['atardecer','#ffb08a','#9a4a12'],['oceano','#74d4ff','#00658a'],['arena','#e3c54a','#6f5d00']];
+const TREE = [['▾','qml',0,''],['','Island.qml',1,'M'],['','Bar.qml',1,''],['','Settings.qml',1,''],['▾','services',0,''],['','Niri.qml',1,''],['','Ports.qml',1,'A'],['▸','scripts',0,''],['','shell.qml',1,'']];
+// [texto, clase]; marca de git por línea: a = añadida, m = modificada
+const FILES = {
+  'Island.qml': { err: 11, hint: 'sizes[state] puede ser undefined', git: { 7: 'a', 8: 'a', 11: 'm' }, code: [
+    [['import ','k'],['QtQuick','t']],
+    [['import ','k'],['Quickshell','t']],
+    [['','x']],
+    [['Item ','t'],['{','x']],
+    [['  id: ','x'],['island','f']],
+    [['  property ','k'],['string ','t'],['state: ','x'],['"idle"','s']],
+    [['  readonly property ','k'],['var ','t'],['sizes: ','x'],['{','x']],
+    [['    serial: [','x'],['360','n'],[', ','x'],['120','n'],[', ','x'],['26','n'],['],','x']],
+    [['    port: [','x'],['380','n'],[', ','x'],['146','n'],[', ','x'],['28','n'],['],','x']],
+    [['  }','x']],
+    [['  // el ancho y el alto animan con spring','c']],
+    [['  width: ','x'],['sizes[state][0]','f']],
+    [['  Behavior on width ','k'],['{ ','x'],['SpringAnimation ','t'],['{ spring: ','x'],['3.2','n'],[' } }','x']],
+    [['}','x']] ] },
+  'Bar.qml': { err: -1, hint: '', git: {}, code: [
+    [['import ','k'],['QtQuick','t']],
+    [['import ','k'],['Quickshell','t']],
+    [['','x']],
+    [['PanelWindow ','t'],['{','x']],
+    [['  anchors.top: ','x'],['true','k']],
+    [['  implicitHeight: ','x'],['60','n']],
+    [['  color: ','x'],['"transparent"','s']],
+    [['  Row ','t'],['{ spacing: ','x'],['10','n'],[' }','x']],
+    [['}','x']] ] },
+  'Ports.qml': { err: -1, hint: '', git: { 1: 'a', 2: 'a', 3: 'a', 4: 'a', 5: 'a', 6: 'a', 7: 'a' }, code: [
+    [['import ','k'],['Quickshell.Io','t']],
+    [['','x']],
+    [['Process ','t'],['{','x']],
+    [['  command: [','x'],['"ss"','s'],[', ','x'],['"-H"','s'],[', ','x'],['"-tulnp"','s'],[']','x']],
+    [['  running: ','x'],['true','k']],
+    [['  // sin root, ss oculta procesos de otros usuarios','c']],
+    [['}','x']] ] }
+};
+const LOGS = [['INFO  shell: configuración cargada','ok'],['INFO  niri: socket conectado','ok'],['WARN  Island.qml:11 sizes[state] undefined','warn'],['INFO  recarga en caliente lista','ok']];
+const CMDS = [['Zed: abrir configuración','Ctrl+,'],['Tema: cambiar de tema','Ctrl+K Ctrl+T'],['Agente: hilo nuevo',''],['Git: confirmar cambios',''],['Terminal: mostrar u ocultar','Ctrl+`']];
+class Component extends DCLogic {
+  state = { pal: 5, dark: true, file: 'Island.qml', left: 'proj', term: false, agent: true, pal2: false, glass: true, who: 0, run: false, committed: false };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const ac = PALS[st.pal][st.dark ? 1 : 2];
+    const vars = st.dark
+      ? '--tx:#e8f0f4;--mut:#aebdc6;--on:#08140f;--err:#ffb4ab;--card:color-mix(in srgb,' + ac + ' 7%,' + (st.glass ? 'rgba(16,23,30,.72)' : '#10171e') + ');--glass:' + (st.glass ? 'color-mix(in srgb,' + ac + ' 8%,rgba(12,18,24,.62))' : 'color-mix(in srgb,' + ac + ' 8%,#0c1218)') + ';--kw:' + ac + ';--ty:#7fd4e6;--st:#9be08a;--nu:#ffb08a;--fn:#e3c54a'
+      : '--tx:#1f1b13;--mut:#5b5446;--on:#fff;--err:#ba1a1a;--card:color-mix(in srgb,' + ac + ' 4%,' + (st.glass ? 'rgba(253,249,239,.8)' : '#fdf9ef') + ');--glass:' + (st.glass ? 'color-mix(in srgb,' + ac + ' 8%,rgba(253,249,239,.7))' : 'color-mix(in srgb,' + ac + ' 8%,#fdf9ef)') + ';--kw:' + ac + ';--ty:#00658a;--st:#2f6b22;--nu:#9a4a12;--fn:#6f5d00';
+    const col = { k: 'var(--kw);font-weight:700', t: 'var(--ty)', s: 'var(--st)', n: 'var(--nu)', f: 'var(--fn)', c: 'var(--mut);font-style:italic', x: 'var(--tx)' };
+    const F = FILES[st.file];
+    const pill = (on) => 'height:32px;padding:0 12px;border-radius:16px;font:500 11px JetBrains Mono,monospace;' + (on ? 'background:var(--soft);color:var(--ac)' : 'color:var(--mut)');
+    const dock = (name, on, fn) => ({ name, on, pick: fn, style: 'min-height:44px;padding:0 12px;border-radius:22px;font:500 11px JetBrains Mono,monospace;' + (on ? 'background:var(--soft);color:var(--ac)' : 'color:var(--mut)') });
+    const gcol = { a: 'var(--st)', m: 'var(--fn)' };
+    return {
+      root: vars + ';--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 25%,transparent);--soft:color-mix(in srgb,' + ac + ' 14%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:radial-gradient(900px 600px at 20% 20%,color-mix(in srgb,' + ac + ' 55%,#24303a),transparent),radial-gradient(800px 600px at 85% 90%,#7a5a6e,transparent),#1b242c',
+      blurCss: st.glass ? 'blur(30px) saturate(1.4)' : 'none',
+      leftOn: st.left !== '', isProj: st.left === 'proj', isGit: st.left === 'git', leftTitle: st.left === 'git' ? 'Control de cambios' : 'shell-niri',
+      tree: TREE.map(([mark, name, leaf, git]) => ({ mark, name, git, on: st.file === name, pick: () => leaf && FILES[name] && set({ file: name }), style: 'display:flex;align-items:center;gap:8px;min-height:36px;border-radius:18px;text-align:left;font-size:12px;padding:0 ' + (leaf ? '22px' : '10px') + ';' + (st.file === name ? 'background:var(--soft);color:var(--ac);font-weight:700' : '') })),
+      changes: st.committed ? [] : [{ k: 'M', name: 'Island.qml', diff: '+14 −2' }, { k: 'A', name: 'Ports.qml', diff: '+7' }],
+      commitMsg: st.committed ? 'Cambios confirmados' : 'Añade el estado Puerto a la isla', commitLabel: st.committed ? 'Listo ✓' : 'Confirmar', commit: () => set({ committed: !st.committed }),
+      tabs: Object.keys(FILES).map((name) => ({ name, on: st.file === name, dirty: name === 'Island.qml' && !st.committed, pick: () => set({ file: name }), style: 'font-size:12px;display:flex;align-items:center;' + (st.file === name ? 'background:var(--soft);font-weight:700' : 'color:var(--mut)') })),
+      crumb: 'qml › ' + st.file,
+      code: F.code.map((toks, i) => ({ n: i + 1, hint: i === F.err ? F.hint : '', row: 'display:flex;' + (i === 11 && st.file === 'Island.qml' ? 'background:var(--soft);' : ''), bar: 'width:3px;flex:none;margin-right:6px;background:' + (F.git[i] ? gcol[F.git[i]] : 'transparent'),
+        toks: toks.map(([t, c]) => ({ t, s: 'color:' + col[c] + (i === F.err && c === 'f' ? ';text-decoration:underline wavy var(--err)' : '') })) })),
+      mini: F.code.map((toks, i) => 'display:block;height:3px;border-radius:2px;background:color-mix(in srgb,var(--tx) ' + (i === F.err ? 0 : 24) + '%,transparent);width:' + Math.min(100, 12 + toks.reduce((n, t) => n + t[0].length, 0) * 2.2) + '%' + (i === F.err ? ';background:var(--err)' : '')),
+      termOn: st.term, logs: LOGS.map(([t, k]) => ({ t, s: k === 'warn' ? 'color:var(--fn)' : 'color:var(--tx)' })),
+      agentOn: st.agent, agents: ['Claude Agent', 'Codex'].map((name, n) => ({ name, on: st.who === n, pick: () => set({ who: n }), style: 'height:36px;padding:0 14px;border-radius:18px;font-size:12px;' + (st.who === n ? 'background:var(--ac);color:var(--on);font-weight:700' : 'background:var(--soft)') })),
+      docks: [dock('Proyecto', st.left === 'proj', () => set({ left: st.left === 'proj' ? '' : 'proj' })), dock('Git', st.left === 'git', () => set({ left: st.left === 'git' ? '' : 'git' })), dock('Terminal', st.term, () => set({ term: !st.term })), dock('Agente', st.agent, () => set({ agent: !st.agent }))],
+      palOpen: st.pal2, togglePalette: () => set({ pal2: !st.pal2 }),
+      cmds: CMDS.map(([name, key]) => ({ name, key, pick: () => set({ pal2: false, ...(name.startsWith('Terminal') ? { term: !st.term } : name.startsWith('Git') ? { left: 'git' } : name.startsWith('Agente') ? { agent: true } : {}) }) })),
+      runLabel: st.run ? 'Corriendo' : 'Ejecutar', runIt: () => set({ run: !st.run, term: true }),
+      dots: PALS.map(([name, d, l], n) => ({ name, on: st.pal === n, pick: () => set({ pal: n }), style: 'display:block;width:22px;height:22px;border-radius:11px;box-sizing:border-box;background:' + (st.dark ? d : l) + ';border:' + (st.pal === n ? '3px solid var(--tx)' : '0') })),
+      glass: st.glass, toggleGlass: () => set({ glass: !st.glass }), glassLabel: st.glass ? 'Vidrio' : 'Sólido',
+      toggleMode: () => set({ dark: !st.dark }), modeLabel: st.dark ? 'Modo claro' : 'Modo oscuro'
+    };
+  }
+}
+</script>
+</body>
+</html>

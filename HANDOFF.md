@@ -3,7 +3,8 @@
 Build a personal desktop shell with Quickshell on niri, following the mockup.
 This replaces checkpoint 1. Build **v1 only** first; the rest is backlog.
 
-## Current status (2026-12-16, read first)
+## Current status (2026-12-24, read first)
+Removed 2026-12-24 at the user's request: the Messages window (WhatsApp/Instagram, former item 12). It is no longer planned; item numbers are unchanged, so there is no item 12.
 The user reports these as already implemented: the earlier design (through replay), automatic game mode, and items 1-5 below. Don't rebuild them; "Build v1 only first" and the v1/backlog lists below are reference only.
 
 Done (their sections below are reference):
@@ -16,20 +17,26 @@ Done (their sections below are reference):
 7. Nautilus theme (`nautilus.dc.html`, `nautilus/`), including its "Nautilus" template toggle (reported implemented 2026-12-16)
 8. Expanded Settings window (`mockup.dc.html`), see "Settings expansion" (reported implemented 2026-12-16)
 9. Animated weather (`clima.dc.html`), see "Weather animations" (reported implemented 2026-12-16)
+10. Icon set for the whole shell (`iconos.dc.html`, `icons/`) (reported implemented 2026-12-24)
+11. Study, focus and project islands (`enfoque.dc.html`) (reported implemented 2026-12-24)
+13. Notification redesign (`notificaciones.dc.html`) (reported implemented 2026-12-24)
+14. Weather panel v2 (`climapanel.dc.html`) (reported implemented 2026-12-24)
 
 Pending, implement these:
-10. Icon set for the whole shell (`iconos.dc.html`, `icons/`), see "Icon set"
-11. Study, focus and project islands (`enfoque.dc.html`), see "Study and focus features"
-12. Messages window for WhatsApp and Instagram (`mensajes.dc.html`), see "Messages window"
-13. Notification redesign (`notificaciones.dc.html`), see "Notification redesign"
+15. Zed theme v2 (`zed.dc.html`, `zed/`), see "Zed theme (v2)". Back in scope as of 2026-12-24; the "Zed B" variant stays out of scope
+16. Launcher (`launcher.dc.html`), see "Launcher"
 
-Out of scope for now: the Zed theme (`deferred/zed.dc.html`, `deferred/zedb.dc.html`, `deferred/zed/`). The user will do it later. Do not implement it, and do not add a "Zed" chip to "Aplicar tema a". Its sections at the end of this file are kept only as notes.
+Out of scope for now: the "Zed B" islands variant (`deferred/zedb.dc.html`), kept only as notes. Do not add anything for it.
 
-Suggested order: 10 first (everything else uses the icons and it is mostly mechanical), then 11 (adds a Settings section and island states), then 13 (toasts; do it before 12 so messages reuse them), then 12 (reuses the notification history and focus mode from 11).
+Also out of scope for now: the chibi avatar (`deferred/avatar.dc.html` option A, `deferred/avatarb.dc.html` option B, section "Avatar" at the end). The user wants to settle the design first. Do not implement it, do not add an Avatar section to Settings, and do not reserve space for it in the bar, island or weather card. The section is kept only as notes.
+
+Suggested order: 16 first (the launcher reuses the icon set, the quick actions, the clipboard and the profiles), then 15 (Zed theme, independent of everything else).
 
 Verify per item before moving on:
+- 16: Super+D opens and Esc closes it on the focused monitor; each prefix mode (`>`, `w`, `c`, `=`, `zh`, `:`, `p`, `s`, `@`, `f`) works; the performance targets in "Launcher performance" are met; ending a process always asks first and never offers to end `niri` or the shell; nothing leaves the machine unless `?` is enabled; the GPU power action asks for confirmation; no app is installed, removed or deleted from the launcher; with reduced motion on there is no entrance animation.
+- 15: the generated theme file exists only while its toggle is on; the user's own `settings.json` is never overwritten without a shown diff; text stays readable over the wallpaper at the chosen alpha.
+- 14: each tab (Hoy, Semana, Aire y viento, Sol y luna) renders with real data and with the last cached data when the network fails (showing its time); the UV and air colours stay semantic and do not follow Matugen; one request every 15 minutes at most; the summary and advice come from rules, never from a cloud service.
 - 13: five levels render with distinct colour, icon and tag; info, message and success toasts close by themselves and show the time bar; critical ones stay until dismissed; in Do Not Disturb only critical ones appear; every action button is at least 40 px tall and the close button 44 px; with reduced motion on, no entrance or ring animation plays.
-- 12: no script is injected into the web pages and nothing reads message content from them; closing the window keeps the session; deleting the profile folder logs the user out; the preview-hiding switch also applies to what is saved in the history.
 - 11: each feature works with the others off; the translator never sends text to a cloud service unless the user turns that on; focus mode can be ended from the island at any time; notification history respects its retention limit and its excluded apps.
 - 10: no icon font, emoji or text glyph is left in the bar, island, panels and Settings; every icon follows the primary color and the Matugen theme; icons stay sharp at 16, 20, 24 and 32 px.
 - 6: closing a port asks twice; nothing is closed without confirmation; the electronics flag stays off by default.
@@ -292,8 +299,8 @@ Risky items (do not apply silently)
 - Input method (fcitx5), cursor theme and environment variables need a session restart: tell the user.
 - Startup entries: edit only entries the shell created; list the rest read-only.
 
-## Zed theme (v2) — DEFERRED, out of scope for this handoff
-Reference: `deferred/zed.dc.html`; template: `deferred/zed/matugen-zed.json.template` (untested against a running Zed; the key names come from memory of Zed's theme schema, so validate them against the installed version). Appearance only. The "DEMO" strip (palette, glass/solid, light/dark) is not part of Zed.
+## Zed theme (v2) — item 15, pending (reactivated 2026-12-24)
+Reference: `zed.dc.html`; template: `zed/matugen-zed.json.template` (untested against a running Zed; the key names come from memory of Zed's theme schema, so validate them against the installed version). Appearance only. The "DEMO" strip (palette, glass/solid, light/dark) is not part of Zed.
 
 - Matugen writes `~/.config/zed/themes/matugen.json` (a theme file with a dark and a light variant). The user then selects "Matugen Dark" or "Matugen Light" once in Zed (`theme` in settings.json, or `{"mode": "system", "light": "Matugen Light", "dark": "Matugen Dark"}`). Do not overwrite the user's settings.json without showing the diff.
 - Glass: `background.appearance: "blurred"` in the theme, plus semi-transparent panel colors (the alpha suffixes in the template). Real blur on niri also needs the window rule from the Nautilus section, matching Zed's app-id (check it with `niri msg windows`). Solid mode: switch the theme's `background.appearance` to `"opaque"` and drop the alpha.
@@ -303,6 +310,9 @@ Reference: `deferred/zed.dc.html`; template: `deferred/zed/matugen-zed.json.temp
 
 ### Zed B — "islands" alternative (`deferred/zedb.dc.html`, same Matugen template) — DEFERRED
 Same theme template as v2; only the layout concept differs, and it is not implemented in Zed itself (Zed's layout is not themeable this much). Treat it as a visual direction: what is achievable is the theme (transparent panels, `blurred`, tinted syntax). Ideas in the mockup that Zed cannot do natively and should not be built as hacks: the morphing top island, floating tool rail, and the agent bubble. Ideas that map to real Zed features: inline agent suggestion with Accept/Discard, focus mode (dimming lines outside the current block, via the editor's active-line settings), git history as a timeline, project search results list.
+Update 2026-12-24: `deferred/zedb2.dc.html` ("Zed B+") is the user's preferred direction for this variant: same islands, plus file tabs as floating pills, git marks in the gutter, minimap, active-line halo, a floating terminal island, an open agent chat, glass layers with sheen and shadow, and subtle motion (caret, suggestion shimmer, agent activity dot). It is a visual reference only and stays out of scope; from it, only the theme colours and transparency apply to the Zed theme in item 15.
+
+Update 2026-12-24 (file tree): the Project panel in `deferred/zedb2.dc.html` now shows a nested tree (folders and subfolders, expand/collapse, indent guides, git status letters M/A, collapse-all button, filter field) with vscode-icons-style per-type icons: coloured folder glyphs by name (src, assets, config, scripts, templates, icons, fonts, wallpapers, .git, niri) and file icons by extension (qml, js, ts, json, toml/kdl/conf, md, sh, png/jpg/svg, ttf, .template, .gitignore, LICENSE). Zed draws its own tree, so for item 15 the real equivalent is installing the **Material Icon Theme** or **Symbols** icon theme extension in Zed (`"icon_theme"` in `settings.json`, shown as a diff first); the board is the visual reference only.
 
 ## Weather animations (`clima.dc.html`) — new, not yet implemented
 Reference board: nine conditions, each drawn as stacked layers; the mockup uses CSS, so translate it to QML (do not use GIFs or video: no smooth alpha, heavy, and not tied to live data). The mockup's DEMO strip (time, intensity, wind, city, pause) only simulates inputs; in the shell they come from the weather service already used by the widget.
@@ -390,30 +400,6 @@ Settings: add a section "Estudio y enfoque" (and extend Notificaciones) with the
 
 Verify: the translator and the HSK scheduler work offline; focus sessions leave no muted streams after ending; deleting the history actually deletes the file contents.
 
-## Messages window (`mensajes.dc.html`) — new, not yet implemented
-Purely personal use. One window with two tabs, WhatsApp and Instagram, that hosts the OFFICIAL web clients, plus shell integration. The mockup draws a neutral placeholder where the web content goes (dashed area); do not copy the real apps' interface or logos, and show only the service names as text.
-
-Hard rules (decided with the user):
-- Official web clients only (WhatsApp Web, Instagram on the web). Do not use unofficial libraries (Baileys, whatsapp-web.js, instagrapi and similar), Matrix bridges, or any API with the user's personal accounts. They violate the services' terms and risk the account.
-- No automation: do not inject scripts into the pages, do not read or send messages programmatically, do not scrape the page content.
-- Do not read, copy or store the web sessions' cookies or tokens outside the app's own profile folder.
-
-Build:
-- A small separate app, not part of the shell process (Quickshell may not embed web content): a window with Qt WebEngine (a QML app with `WebEngineView`), or an equivalent lightweight webview. Two tabs, each with its own view. If something blocks embedding, say so and propose the closest alternative.
-- Isolated, persistent profile in its own folder (for example `~/.local/share/shell-mensajes/profile`), separate from the user's browser. Show "Perfil aislado · solo en este PC" in the header. Deleting that folder must fully log the user out.
-- Security: keep the engine sandbox on, no remote debugging port, open external links in the default browser, deny permission prompts by default except notifications, and ask each time for camera, microphone and clipboard.
-- Run in the background: closing the window hides it to the tray so notifications keep arriving; add a tray menu entry and an option "Iniciar en segundo plano".
-- Follow the fixed window structure used by the other windows (header, content, no extra chrome) and the icon set from item 10.
-
-Shell integration (no content scraping; use only what the pages already expose as notifications):
-- Forward the pages' web notifications to the shell's notification model, tagged with the service name, so they appear in the history (item 11) and respect focus mode (held while a focus session runs, listed afterwards).
-- Unread count: read it from the page title if it exposes one (for example a number in parentheses). If a service does not expose it, count the notifications received and mark them read when the tab is opened.
-- Island: compact shows "N sin leer" and the latest line; expanded lists the 4 most recent with service, sender and age; clicking one opens the window on that tab. Bar: chat icon with a count badge.
-- Privacy: a switch "Ocultar vista previa" that makes the island, toasts and saved history say "Mensaje nuevo" instead of the text (sender stays).
-- Settings → Mensajes: show in island, shell notifications, hold during focus, isolated profile, start in background, hide preview.
-
-Out of scope for now: a unified conversation list across both services with the shell's own design. That would need the unofficial route and is deliberately not part of this item.
-
 ## Notification redesign (`notificaciones.dc.html`) — new, not yet implemented
 Replaces the current toasts, which feel dull and flat. The board has a static catalog of five levels, a live stack with demo buttons, the island reacting to the worst pending level, and light and dark modes.
 
@@ -429,7 +415,104 @@ Anatomy of a toast, top to bottom, left to right:
 Behaviour:
 - Do Not Disturb: only critical toasts are shown; the rest are held and counted, and the island says "No molestar · N retenidos".
 - Island: dot and glow take the colour of the worst pending level (critical pulses); text shows the count and the latest title.
-- Message toasts honour the "Ocultar vista previa" switch from item 12 (body becomes "Mensaje nuevo").
 - Pause the time bar and the timer while the pointer is over a toast (the mockup does not show this).
 - Respect reduced motion: no entrance slide, no pulsing ring.
 - Bar badge shows the number of toasts still on screen.
+
+## Weather panel v2 (`climapanel.dc.html`) — new, not yet implemented
+Reference board for the weather panel (the drawer that opens from the island or the bar). Extends the existing panel; keep the animated hero from "Weather animations" (the board draws a simple sky only as a placeholder). All values in the board are sample data.
+
+Layout, top to bottom:
+- Hero: city, local time, condition, big temperature, "Sensación · Máx · Mín" (animated scene behind, dark scrim for legibility).
+- Tabs (44 px tall, `role=tab`): Hoy, Semana, Aire y viento, Sol y luna. Each tab can be switched off in Settings → Clima.
+- **Hoy**: one-sentence summary with advice chips, then eight tiles in two columns: humidity (+ dew point), UV (gradient bar with marker), wind (+ gusts, direction), pressure (+ 3 h trend), visibility, rain probability (+ today's mm), air quality (AQI bar), cloud cover.
+- **Semana**: six or seven rows, each with day, date, icon, rain %, min, a range bar (min to max on a shared 10 to 36 scale, gradient cold to warm) and max. Below, the hourly card: temperature curve, icon, temperature, rain-probability bar, rain %, wind. The board shows eight hours; make it scroll horizontally for 24 h.
+- **Aire y viento**: semicircle AQI gauge (US AQI, 0 to 200 scale, four colour bands, needle), level text and one health line, bars for PM2.5, PM10, ozone, NO2. Wind card: compass with arrow, speed, gusts, plain-language line, and 12 h of bars (gust bar behind speed bar).
+- **Sol y luna**: sun arc between sunrise and sunset with the current position, a highlighted band for high UV, sunrise, day length, sunset, golden hour and solar noon chips; moon card with phase, illumination and rise/set.
+- Right-island or panel footer: "Otras ciudades" (Santiago and Shanghái, local time and offset). The user keeps both cities in the clocks already.
+
+Data (Open-Meteo, free, no key; the service already used for item 9 probably is Open-Meteo, reuse it):
+- Forecast API, current and hourly: `temperature_2m`, `apparent_temperature`, `relative_humidity_2m`, `dew_point_2m`, `surface_pressure`, `visibility`, `cloud_cover`, `wind_speed_10m`, `wind_gusts_10m`, `wind_direction_10m`, `precipitation_probability`, `precipitation`, `uv_index`, `weather_code`.
+- Forecast API, daily: `temperature_2m_max`, `temperature_2m_min`, `precipitation_probability_max`, `uv_index_max`, `sunrise`, `sunset`, `weather_code`.
+- Air quality API (separate endpoint): `us_aqi`, `pm2_5`, `pm10`, `ozone`, `nitrogen_dioxide`.
+- Computed locally: moon phase, illumination and rise/set (no API), golden hour (about the last hour before sunset), solar noon (midpoint of sunrise and sunset), pressure trend (current minus 3 h ago), the summary sentence and the advice chips.
+
+Behavior:
+- One request per city every 15 minutes at most; cache the last answer on disk and show it with its time when the network fails.
+- Summary and advice come from simple rules (examples: UV 8 or more suggests sunscreen and sunglasses; minimum under 15 suggests a jacket for the evening; rain probability over 40 suggests an umbrella; gusts over 40 km/h suggest caution). Spanish text, no cloud AI.
+- UV and AQI colours are semantic (green, yellow, orange, red, violet) and do not follow Matugen; everything else uses the accent.
+- Respect reduced motion (the hero scene and the sun marker pulse). Keep text contrast readable over the sky at all three times of day (dawn/dusk, day, night).
+- Settings → Clima: units (°C or °F, km/h or m/s or mph, hPa or mmHg), which tabs are visible, which cities, and the refresh interval.
+
+## Launcher (`launcher.dc.html`) — new, not yet implemented
+Reference board: a search-and-run launcher that drops from the bar as an island (spring animation), with a result list on the left and a preview with actions on the right. Opens with Super+D on the focused monitor (the user's current launcher already uses Super+D; this one REPLACES it, so rebind that key and remove the old launcher's bind after showing the diff); Esc closes it. Keep what the current launcher already does well: windows listed on top, apps grouped by category (for example "Dev") with their real icons, and the placeholder "Apps, ventanas, cálculo o > comando". Colored app tiles in the board are placeholders: use each app's own icon from its `.desktop` file (same resolution rule as the notifications, item 13).
+
+Modes (a prefix fixes the mode; the chips under the search box do the same with the mouse; each chip is 44 px tall):
+- No prefix ("Todo"): apps, open windows, files and shell actions, ranked by fuzzy match and frequency of use. It also detects calculations, unit conversions and colours on its own (no prefix needed): when the text parses as an arithmetic expression with at least one operator, as `<number> <unit> en|a <unit>`, or as a HEX colour, the result goes in the FIRST row, with a small badge in the search box ("cálculo automático", "conversión automática", "color detectado"); Enter copies it. Text with no operator or known unit (`7zip`, `3d`, `2fa`) is NOT treated as a calculation and is searched as an app. Use the same local parser as `=` (never `eval`). The empty state shows recents and quick actions (game mode, area screenshot, save replay).
+- `>` shell actions: toggle game mode, switch profile, save replay, GPU power limit (asks for confirmation; needs root, so show the prompt and never store credentials).
+- `w` open windows (from `niri msg windows`): focus one, close one, with a thumbnail if cheap, otherwise an icon.
+- `c` clipboard history with pinned items: text, links, images and colors; paste, unpin, open link, save image. Use a local watcher (for example `wl-paste --watch` into a small store, or `cliphist`); keep a retention limit and an excluded-apps list (password managers); never sync anywhere.
+- `=` calculator and unit conversion, evaluated with a small local parser (never `eval`), with history; copy result or expression. The prefix forces this mode and shows history and the hex/binary breakdown; without it, the same results appear automatically in "Todo" as described above.
+- `zh` translate with a local dictionary (CC-CEDICT style, pinyin included) and a button to add the word to the study cards from item 11. No cloud translation by default.
+- `f` files only (use `plocate` or `fd` with a local index). `?` web search, off by default.
+- `:` emojis (v2): local emoji list with names, Unicode code points and tags; most used first; copy, or paste into the active window; copy with `wl-copy`.
+- `p` processes (v2): list by CPU use with CPU, RAM and GPU bars (GPU via `nvidia-smi`, read-only). Ending a process ALWAYS asks for confirmation and shows the full command; own processes only; `niri` and the shell itself are protected (offer "Reiniciar el shell" instead of ending it). SIGKILL is a separate, second action.
+- `s` quick settings (v2): volume (`wpctl`), audio output, night mode, dark or light theme and next wallpaper (Matugen), do not disturb. Each result shows its current value on the right; no new permissions.
+- `@` work sessions and recent projects (v2): a session opens a set of apps in given workspaces and applies a shell profile (for example "Estudio de chino" opens the study island and focus 25:00 and silences notifications). Sessions are stored in the shell's own config (editable from Settings → Launcher). Projects come from recent folders with a `.git` directory: open in Zed, in a terminal or in Nautilus. The paths in the board are sample data.
+
+Behavior:
+- Preview pane: app info (last used, windows, shortcuts like "nueva ventana privada"), window details, clipboard item content, calculation breakdown (hex, binary), dictionary entry.
+- Richer results (v2): the part of the name that matches the query is highlighted in the accent colour; apps with open windows show a green dot on their icon; the preview shows tags (type, profile, state), usage bars (CPU, RAM, GPU, volume, with warning colours above 60 % and 85 %) and a code-style box with the content for text, links, files and dictionary examples; a secondary action list shows its key hint; the footer shows the result count and the search time.
+- Chips (v2): 11 chips; only the active one shows its name and prefix, the others are icon-only with an accessible label and a tooltip. The active prefix also appears as a pill in the search box.
+- Alt+1 to Alt+9 picks the Nth result.
+- Motion (v2): the island has a soft glow behind it that breathes, a glass sheen on top, a light sweep under the search box, rows that slide in one after another, and a preview icon that floats slowly. All of it stops with reduced motion.
+- Actions: Enter runs the first action, Ctrl+Enter the second; Tab moves between sections; arrows move the selection.
+- Ranking: fuzzy match first, then use frequency and recency, stored locally.
+- The launcher never installs, removes or deletes anything (ending a process is the only destructive action, and it always asks). Actions that need permissions show the system prompt.
+- Settings → Launcher: enabled prefixes, web search on or off, clipboard retention and excluded apps, file index folders, work sessions (edit, duplicate), project folders to scan.
+- Respect reduced motion (no entrance animation, no blinking caret). Fully usable by keyboard; mouse targets at least 44 px.
+
+### Launcher performance (item 16, required)
+Targets: Super+D to first painted frame ≤ 60 ms; keystroke to updated list ≤ 16 ms (one frame) at the 95th percentile for the local sources; resident memory ≤ 60 MB; 0 % CPU while hidden.
+- Keep it resident. Create the launcher window once at shell start and keep it loaded but hidden; opening and closing only toggles visibility and plays the animation. Never spawn a process to open it.
+- Index once, not per keystroke. Parse the `.desktop` files at startup and update them with a file watcher; resolve and cache the icon textures; store lowercase and acronym keys per entry. Files (`f` mode) use `plocate` or `fd`, only after 2 or more characters, asynchronously.
+- Search in memory. Fuzzy score (fzf-style) over the prebuilt arrays; cap at about 30 results; render with a virtualised `ListView` (only the visible rows exist). Apps, actions and windows answer synchronously; only slow sources (files, processes) are debounced (about 80 ms).
+- Lazy sources. Clipboard store is read when `c` is first used. Processes are read from `/proc` only while the `p` mode is open (refresh every 1 s, stop on close); GPU numbers come from one `nvidia-smi` or NVML call, also only in `p`. Windows come from a kept-open niri event stream (`niri msg --json event-stream`) and are held in memory, instead of calling `niri msg windows` at each open.
+- Never block the UI thread. Every spawn is asynchronous with streamed output; cancel stale queries with a generation counter so an old result never overwrites a newer one.
+- Cheap detection. Run the calculator, unit and colour parsers only when a small regex pre-filter says the text could match.
+- Ranking store (use counts, recency) is written debounced on close, not on every selection.
+- Animations: animate only opacity and transform. Do not animate a blur radius; backdrop blur is the expensive part, so use the compositor's blur if available, otherwise one static blurred snapshot per open. The breathing glow, the sweep and the floating icon must stop when the window is hidden, in game mode and with reduced motion.
+- Measure it. The footer already shows the search time ("N resultados · 4 ms"); also log open time. Acceptance test: with about 600 apps and a 200,000-file index, keystroke to paint ≤ 16 ms p95, and no frame over 32 ms while typing.
+
+## Avatar (`deferred/avatar.dc.html`) — DEFERRED, out of scope for this handoff
+An ORIGINAL chibi character with a cyberpunk look (neon visor, cybernetic jaw plate, high-collar jacket, neon-trimmed boots). It must not copy any character, logo or design from any game; do not add one later. It appears in three places: the weather card, the island (head crop) and the bar (small head crop).
+
+Architecture:
+- `Avatar.qml` with a `state` property (one of the ten below), a `size` property and a `mode` property (`full` or `head`). Layers are SVG files in `avatar/` rendered as `Image` items (`sourceSize` set to the display size) stacked in a fixed order; the board's script defines the parts (see the `P`-style functions `eyesOf`, `visorOf`, `faceOf`, the `FX` table and the layer list in `renderVals`), so export each part to its own `.svg` with colours as variables, or recolour at load time from the theme (accent and a fixed magenta secondary).
+- Layer order, back to front: back effects (bolt, moon, cloud, alarm ring), back hair, umbrella, body, arms, scarf, head, jaw LEDs, eyes, visor (above the hair when it is pushed up on the forehead), face (brows, mouth, blush), mask, front hair, beanie, headphones, front effects (rain, snow, fog, gusts, sparkles, sweat, code, zzz).
+- Animations are QML properties, not video: body bob, eye blink (scale Y about the eyes), hair sway, shiver, floating effects, falling rain and snow, gust streaks, LED pulse, alarm ring. Disable them all when reduced motion is on, but keep the pose.
+
+States and triggers:
+- sun: clear weather by day. Tinted visor, grin, sparkles.
+- cloud: cloudy. Relaxed, holographic cloud above the head.
+- rain: any rain. Holographic umbrella held to the side, raindrops.
+- storm: thunderstorm. Wide eyes, worried face, shaking umbrella, lightning, sweat drop.
+- snow: snow or below 3 degrees. Scarf, beanie, shivering, snowfall.
+- fog: fog or bad air quality. Respirator mask, drifting fog.
+- wind: wind above 40 km/h. Scarf and hair blown sideways, gust streaks.
+- night: after 23:00 or screen idle. Visor pushed up, eyes closed, moon and zzz.
+- focus: Pomodoro or focus mode. Headphones, code lines on the visor.
+- alert: critical notification. Red visor, wide eyes, alarm ring and exclamation mark.
+Use the weather state from the weather item (9) and the events from items 11 and 13. Do not invent new triggers.
+
+Performance and behaviour:
+- At most 30 fps. Stop all animation when the item is not visible, when a fullscreen window is focused, and in game mode (freeze on the current pose).
+- Decode the SVGs once and reuse them; switching state only swaps which layers are visible.
+- Setting in Settings → Avatar: on or off, show in the bar, show in the island, reduce motion. Off by default in the bar until the user decides.
+
+### Avatar option B (`deferred/avatarb.dc.html`): robot crab (v2, redesigned) — DEFERRED
+Same ten states, triggers, architecture and performance rules as option A. Only the character differs: a chibi version of the user's own hexapod crab robot (design "Hexápodo cangrejo"). v2 is more faithful to the real robot and cuter:
+- Real colours: white shell (`#e8e8ea`) and hood, grey (`#5a5f66`) head, mask and legs, orange (`#f28c28`) stripe, hood U-frame and knee marks, amber antenna tips, light ring and chin bar in the accent colour (the real robot uses light blue `#6cc4f5`; here it follows Matugen).
+- Real parts: octagonal head with a white hood plate and orange U-frame, big camera eye with light ring, chin light bar, two whip antennas on the shell with amber tips, grey hatch on the shell, small spoiler fins, six 3-segment legs (hip ring, femur, tibia) with orange knees and rubber feet. No arms (matches the real robot).
+- Cute: oversized eye with two highlights, ear pods with LEDs, pink cheek LEDs, eyebrows made of light segments (they carry the expression: raised, flat/angled, relaxed), dotted LED mouth over the chin bar, legs that breathe, antennas that sway (faster in wind).
+Expression comes from the eye (open, wide, happy arc, closed arc, half lid, sunglasses, red alert), the brows and the LED mouth; there is no human face. For rain and storm it raises its front right leg to hold the holographic umbrella. Layer order (back to front): back fx, umbrella, legs, shell, scarf, antennas, ear pods, head, eye ring, eye, brows, sunglasses, mouth, respirator, beanie, headphones, front fx. Build only the option the user picks; the shared state machine and `Avatar.qml` API stay the same, so the character art is the only thing that changes.

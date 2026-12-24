@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel del clima: más datos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:500 13px 'Space Grotesk',sans-serif;color:inherit;cursor:pointer;border:0;background:transparent;transition:scale .18s ease,background .2s}
+button:active{scale:.95}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.m{font-family:'JetBrains Mono',monospace}
+@keyframes cp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.18)}}
+@keyframes cp-drift{from{transform:translateX(-10px)}to{transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}.cp *{animation:none !important}}
+</style>
+</helmet>
+<main class="cp" style="{{root}}">
+  <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between"><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px">niri · barra del shell</span><span class="m" style="border-radius:24px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;height:48px;padding:0 20px;display:flex;align-items:center;font-size:12px;gap:10px"><span style="{{barIco}}"></span>{{temp}}°</span></div>
+
+  <section aria-label="Panel del clima" style="position:absolute;left:60px;top:76px;width:430px;height:800px;border-radius:32px;overflow:hidden;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(24px);box-sizing:border-box">
+    <div style="{{heroBg}}">
+      <div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden"><sc-for list="{{sky}}" as="p" hint-placeholder-count="10"><span style="{{p}}"></span></sc-for><span style="{{mount}}"></span></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.05) 45%,rgba(0,0,0,.45))"></div>
+      <div style="position:absolute;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:15px">Santiago</strong><span class="m" style="font-size:11px;opacity:.85">hora local {{clock}}</span></div>
+      <div style="position:absolute;left:0;right:0;top:48px;text-align:center;font-size:15px;letter-spacing:.02em">{{cond}}</div>
+      <div style="position:absolute;left:0;right:0;top:66px;text-align:center;font-size:84px;font-weight:700;line-height:1">{{temp}}°</div>
+      <div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;line-height:1.5;opacity:.95">Sensación {{feels}}° · Máx 28° · Mín 12°</div>
+    </div>
+
+    <div role="tablist" aria-label="Secciones del clima" style="display:flex;gap:6px;padding:10px 12px 0">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button></sc-for>
+    </div>
+
+    <sc-if value="{{isHoy}}"><div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <span style="display:flex;gap:10px;align-items:flex-start"><span style="{{icSpark}}"></span><span style="font-size:13px;line-height:1.45">{{summary}}</span></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{advice}}" as="a" hint-placeholder-count="4"><span style="{{a.s}}"><span style="{{a.i}}"></span>{{a.t}}</span></sc-for></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8"><div style="border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:9px 12px;box-sizing:border-box;height:78px;display:flex;flex-direction:column;justify-content:space-between">
+          <span style="display:flex;align-items:center;gap:7px;color:var(--mut);font-size:11px"><span style="{{t.ico}}"></span>{{t.label}}</span>
+          <span style="display:flex;align-items:baseline;gap:6px"><strong style="font-size:20px;line-height:1">{{t.val}}</strong><span style="font-size:11px;color:var(--mut)">{{t.unit}}</span></span>
+          <span style="font-size:10.5px;color:var(--mut);line-height:1.2">{{t.sub}}</span>
+          <span style="{{t.bar}}"><span style="{{t.mark}}"></span></span>
+        </div></sc-for>
+      </div>
+    </div></sc-if>
+
+    <sc-if value="{{isSem}}"><div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:10px 14px">
+        <strong style="font-size:13px">Próximos días</strong>
+        <div style="display:flex;flex-direction:column;margin-top:4px"><sc-for list="{{days}}" as="d" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:8px;height:33px;border-top:1px solid var(--line)">
+          <span style="width:46px;font-size:12.5px;font-weight:700">{{d.n}}<span class="m" style="display:block;font-size:9.5px;font-weight:400;color:var(--mut)">{{d.dt}}</span></span>
+          <span style="{{d.ico}}"></span>
+          <span class="m" style="width:34px;font-size:10.5px;color:#7fd0ff">{{d.rain}}</span>
+          <span class="m" style="width:26px;text-align:right;font-size:11.5px;color:var(--mut)">{{d.min}}°</span>
+          <span style="flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.1);position:relative"><span style="{{d.rng}}"></span></span>
+          <span class="m" style="width:28px;font-size:11.5px;font-weight:600">{{d.max}}°</span>
+        </div></sc-for></div>
+      </div>
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:10px 12px 12px">
+        <span style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:13px">Por hora</strong><span class="m" style="font-size:10px;color:var(--mut)">° · lluvia % · viento km/h</span></span>
+        <div style="{{curve}}"></div>
+        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:2px"><sc-for list="{{hours}}" as="h" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <span class="m" style="font-size:9.5px;color:var(--mut)">{{h.h}}</span>
+          <span style="{{h.ico}}"></span>
+          <strong style="font-size:12px">{{h.t}}°</strong>
+          <span style="width:12px;height:26px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;overflow:hidden"><span style="{{h.bar}}"></span></span>
+          <span class="m" style="font-size:9.5px;color:#7fd0ff">{{h.p}}%</span>
+          <span class="m" style="font-size:9.5px;color:var(--mut)">{{h.w}}</span>
+        </div></sc-for></div>
+      </div>
+    </div></sc-if>
+
+    <sc-if value="{{isAire}}"><div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+        <span style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:13px">Calidad del aire</strong><span class="m" style="font-size:10px;color:var(--mut)">AQI EE. UU.</span></span>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="{{gauge}}"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="display:flex;align-items:baseline;gap:8px"><strong style="font-size:32px;line-height:1">{{aqi}}</strong><strong style="{{aqiStyle}}">{{aqiTxt}}</strong></span><span style="font-size:11.5px;color:var(--mut);line-height:1.4">Personas sensibles: eviten el esfuerzo largo al aire libre.</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><sc-for list="{{pols}}" as="p" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:8px;font-size:11.5px"><span style="width:52px;color:var(--mut)">{{p.n}}</span><span style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);position:relative"><span style="{{p.b}}"></span></span><span class="m" style="width:74px;text-align:right;font-size:10.5px">{{p.v}}</span></span></sc-for></div>
+      </div>
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:13px">Viento</strong>
+        <div style="display:flex;gap:16px;align-items:center">
+          <div style="{{compass}}"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:baseline;gap:6px"><strong style="font-size:26px;line-height:1">{{wind}}</strong><span style="font-size:11px;color:var(--mut)">km/h</span></span><span style="font-size:12px;color:var(--mut)">Del suroeste · ráfagas {{gust}} km/h</span><span style="font-size:11.5px">Brisa moderada: se nota en los árboles, sin riesgo.</span></div>
+        </div>
+        <div style="{{windBars}}"></div>
+        <span class="m" style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--mut)"><span>ahora</span><span>+6 h</span><span>+12 h</span></span>
+      </div>
+    </div></sc-if>
+
+    <sc-if value="{{isSol}}"><div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+        <span style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:13px">Sol</strong><span class="m" style="font-size:10px;color:var(--mut)">{{sunNote}}</span></span>
+        <div style="{{sunArc}}"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><sc-for list="{{sunStats}}" as="s" hint-placeholder-count="3"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:10.5px;color:var(--mut)">{{s.l}}</span><strong class="m" style="font-size:14px">{{s.v}}</strong></span></sc-for></div>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><sc-for list="{{golden}}" as="g" hint-placeholder-count="2"><span style="{{g.s}}">{{g.t}}</span></sc-for></span>
+      </div>
+      <div style="border-radius:20px;background:var(--soft);border:1px solid var(--line);padding:12px 14px;display:flex;gap:16px;align-items:center">
+        <div style="{{moon}}"></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px"><strong style="font-size:15px">Luna llena</strong><span style="font-size:12px;color:var(--mut)">99 % iluminada</span><span class="m" style="font-size:11px;margin-top:4px">sale 20:41 · se pone 06:02</span><span style="font-size:11.5px;color:var(--mut);margin-top:2px">Noche clara: buena para mirar el cielo.</span></div>
+      </div>
+    </div></sc-if>
+  </section>
+
+  <div style="position:absolute;left:520px;top:76px;width:420px;display:flex;flex-direction:column;gap:14px">
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.45"><strong style="font-size:13px">Qué cambia respecto al panel actual</strong>
+      <sc-for list="{{changes}}" as="r" hint-placeholder-count="6"><span style="display:flex;gap:10px"><span style="{{r.dot}}"></span><span style="flex:1;color:var(--mut)"><b style="color:var(--tx)">{{r.h}}</b> {{r.t}}</span></span></sc-for>
+    </div>
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:13px">Otras ciudades</strong>
+      <sc-for list="{{cities}}" as="c" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--soft);padding:10px 12px"><span style="{{c.ico}}"></span><span style="flex:1;display:flex;flex-direction:column"><strong style="font-size:13px">{{c.n}}</strong><span style="font-size:11px;color:var(--mut)">{{c.s}}</span></span><span style="text-align:right"><strong style="font-size:20px">{{c.t}}°</strong><span class="m" style="display:block;font-size:10px;color:var(--mut)">{{c.h}}</span></span></div></sc-for>
+    </div>
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="m" style="font-size:10.5px;color:var(--mut);padding:0 6px">DEMO · hora</span>
+      <sc-for list="{{times}}" as="b" hint-placeholder-count="3"><button onClick="{{b.pick}}" style="{{b.style}}">{{b.name}}</button></sc-for>
+      <span style="flex:1"></span>
+      <div role="group" aria-label="Paleta" style="display:flex"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><button onClick="{{d.pick}}" aria-label="{{d.name}}" aria-pressed="{{d.on}}" style="width:36px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><span style="{{d.style}}"></span></button></sc-for></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:960px;top:76px;width:420px;display:flex;flex-direction:column;gap:14px">
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:13px">De dónde sale cada dato</strong><span style="font-size:11.5px;color:var(--mut);line-height:1.4">Open-Meteo, gratis y sin clave. Los valores del panel son de ejemplo.</span>
+      <sc-for list="{{src}}" as="s" hint-placeholder-count="5"><div style="border-radius:14px;background:var(--soft);padding:9px 12px;display:flex;flex-direction:column;gap:3px"><b style="font-size:12px">{{s.h}}</b><span class="m" style="font-size:10px;color:var(--mut);line-height:1.5">{{s.t}}</span></div></sc-for>
+    </div>
+    <div style="border-radius:24px;background:var(--card);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.45"><strong style="font-size:13px">Reglas</strong>
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="4"><span style="display:flex;gap:10px"><span style="{{r.dot}}"></span><span style="flex:1;color:var(--mut)">{{r.t}}</span></span></sc-for>
+    </div>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const PALS = [['violeta', '#c3b0ff'], ['noche', '#5ee6d0'], ['bosque', '#9be08a'], ['atardecer', '#ffb08a'], ['oceano', '#74d4ff'], ['arena', '#e3c54a']];
+const P = {
+  sun: "<circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/>",
+  cloud: "<path d='M7 18a4.5 4.5 0 1 1 1.2-8.8A6 6 0 0 1 19.5 11a3.5 3.5 0 0 1-.5 7z'/>",
+  partly: "<circle cx='8' cy='8' r='3'/><path d='M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1'/><path d='M9 20a4 4 0 1 1 1-7.8 5 5 0 0 1 9.5 2A3 3 0 0 1 19 20z'/>",
+  rain: "<path d='M7 15a4 4 0 1 1 1-7.8A5.5 5.5 0 0 1 18.5 9 3.2 3.2 0 0 1 18 15z'/><path d='M8 18l-1 3M12 18l-1 3M16 18l-1 3'/>",
+  drop: "<path d='M12 3q6 7 6 11a6 6 0 0 1-12 0q0-4 6-11z'/>",
+  wind: "<path d='M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5'/>",
+  gauge: "<circle cx='12' cy='12' r='9'/><path d='M12 12l4-4M7 16h10'/>",
+  eye: "<path d='M2 12q10-14 20 0-10 14-20 0z'/><circle cx='12' cy='12' r='3'/>",
+  air: "<path d='M3 9h11a3 3 0 1 0-3-3M3 14h16M3 19h9'/>",
+  moon: "<path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/>",
+  spark: "<path d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/>",
+  hat: "<path d='M4 17h16M6 17a6 6 0 0 1 12 0'/><path d='M12 8V5'/>",
+  coat: "<path d='M8 4l4 3 4-3 4 4-3 3v9H7v-9L4 8z'/>"
+};
+const svgu = (inner, vb) => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb}'>${inner}</svg>`) + '")';
+const ic = (k, col, sz) => 'display:block;flex:none;width:' + sz + 'px;height:' + sz + 'px;background:' + svgu(`<g fill='none' stroke='${col}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>${P[k]}</g>`, '0 0 24 24') + ' center/contain no-repeat';
+const pt = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)];
+const arc = (cx, cy, r, a0, a1, col, w) => { const p0 = pt(cx, cy, r, a0), p1 = pt(cx, cy, r, a1); return `<path d='M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}A${r} ${r} 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}' stroke='${col}' stroke-width='${w}' fill='none' stroke-linecap='round'/>`; };
+const TIMES = { day: { clock: '14:32', cond: 'Parcialmente nublado', t: 28, f: 27, f01: .571, note: 'ahora 14:32', sum: 'Día cálido y seco. El UV llega a 9 entre las 13:00 y las 16:00; esta noche baja a 12°.', sky: ['#4f8fd0', '#9fcdee', '#dcecf6'] }, dusk: { clock: '20:15', cond: 'Parcialmente nublado', t: 23, f: 22, f01: .96, note: 'ahora 20:15', sum: 'Atardecer templado. La hora dorada termina a las 20:48; la mínima de hoy es 12°.', sky: ['#2f3470', '#a35f8a', '#f6a65c'] }, night: { clock: '23:40', cond: 'Despejado', t: 17, f: 16, f01: 1.1, note: 'el sol se puso hace 3 h', sum: 'Noche clara y fresca; baja a 12° de madrugada. Mañana sube a 24°, con algo de nubes.', sky: ['#070c22', '#17245a', '#2b3d78'] } };
+class Component extends DCLogic {
+  state = { tab: 'hoy', time: 'day', pal: 0 };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o), T = TIMES[st.time];
+    const ac = PALS[st.pal][1], tx = '#e8f0f4', mut = '#aebdc6', night = st.time === 'night';
+    const tabs = [['hoy', 'Hoy'], ['sem', 'Semana'], ['aire', 'Aire y viento'], ['sol', 'Sol y luna']].map(([id, name]) => ({ name, on: st.tab === id, pick: () => set({ tab: id }), style: 'flex:1;height:44px;border-radius:22px;padding:0 6px;font-size:12px;' + (st.tab === id ? 'background:var(--ac);color:var(--on);font-weight:700' : 'background:var(--soft)') }));
+    const sky = [];
+    const blob = (l, t, w, h, o) => sky.push('position:absolute;left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + h + 'px;border-radius:50%;background:#fff;opacity:' + o + ';filter:blur(7px);animation:cp-drift 9s ease-in-out infinite alternate');
+    if (night) { sky.push('position:absolute;left:300px;top:40px;width:46px;height:46px;border-radius:50%;background:#f1ead0;box-shadow:0 0 30px 8px rgba(241,234,208,.35)'); [[40, 30], [90, 70], [160, 24], [230, 60], [380, 36], [120, 120], [350, 110], [60, 150]].forEach(([x, y]) => sky.push('position:absolute;left:' + x + 'px;top:' + y + 'px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.85')); blob(20, 110, 150, 34, .16); blob(250, 130, 160, 30, .13); }
+    else { sky.push('position:absolute;left:' + (st.time === 'dusk' ? 250 : 270) + 'px;top:' + (st.time === 'dusk' ? 120 : 22) + 'px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0,#ffd86b 42%,rgba(255,200,80,0) 72%)'); blob(20, 60, 190, 52, .85); blob(120, 40, 150, 46, .8); blob(250, 90, 170, 44, .7); blob(-20, 120, 160, 38, .55); }
+    const mount = 'position:absolute;left:0;right:0;bottom:0;height:60px;background:' + svgu(`<path d='M0 60V34l30-16 22 10 30-26 26 22 30-14 28 24 34-18 40 20 34-16 30 18 40-22 30 20 26-8v32z' fill='${night ? '#050816' : st.time === 'dusk' ? '#2a2145' : '#3a5a78'}' opacity='.9'/>`, '0 0 430 60') + ' bottom/100% 100% no-repeat';
+    const tile = (k, label, val, unit, sub, bar, mark) => ({ ico: ic(k, ac, 15), label, val, unit, sub, bar: bar ? 'display:block;position:relative;height:5px;border-radius:3px;margin-top:-2px;background:' + bar : 'display:none', mark: bar ? 'position:absolute;top:-3px;left:' + mark + '%;width:3px;height:11px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)' : '' });
+    const tiles = [
+      tile('drop', 'Humedad', '22', '%', 'Punto de rocío 3°', '', 0),
+      tile('sun', 'Índice UV', night ? '0' : '9', night ? 'bajo' : 'muy alto', night ? 'Sin sol' : 'Pico 13:00–16:00', 'linear-gradient(90deg,#4ade80,#fbbf24 40%,#fb7185 75%,#c084fc)', night ? 2 : 68),
+      tile('wind', 'Viento', '14', 'km/h SO', 'Ráfagas hasta 28 km/h', '', 0),
+      tile('gauge', 'Presión', '1014', 'hPa', 'Bajando 2 hPa en 3 h', '', 0),
+      tile('eye', 'Visibilidad', '20', 'km', 'Despejada', '', 0),
+      tile('rain', 'Lluvia', '0', '%', 'Sin precipitación hoy', '', 0),
+      tile('air', 'Aire', '62', 'AQI', 'Moderado · PM2.5 18', 'linear-gradient(90deg,#4ade80 25%,#fbbf24 25% 50%,#fb923c 50% 75%,#fb7185 75%)', 31),
+      tile('cloud', 'Nubosidad', '35', '%', 'Algo de nubes altas', '', 0)
+    ];
+    const advice = [['sun', 'Bloqueador FPS 50+'], ['eye', 'Lentes de sol'], ['hat', 'Gorro'], ['coat', 'Chaqueta en la noche']].map(([k, t]) => ({ t, i: ic(k, ac, 14), s: 'display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:14px;padding:0 10px;font-size:11px;background:color-mix(in srgb,' + ac + ' 18%,transparent)' }));
+    const ICO = { sun: 'sun', partly: 'partly', cloud: 'cloud', moon: 'moon', rain: 'rain' };
+    const dayRows = [['Hoy', '24/12', 'partly', 0, 12, 28], ['Vie', '25/12', 'partly', 10, 13, 24], ['Sáb', '26/12', 'sun', 0, 13, 31], ['Dom', '27/12', 'sun', 0, 19, 32], ['Lun', '28/12', 'sun', 0, 18, 34], ['Mar', '29/12', 'partly', 5, 20, 32]];
+    const days = dayRows.map(([n, dt, k, r, mn, mx]) => ({ n, dt, ico: ic(ICO[k], ac, 22), rain: r + '%', min: mn, max: mx, rng: 'position:absolute;top:0;bottom:0;border-radius:4px;left:' + ((mn - 10) / 26 * 100).toFixed(1) + '%;width:' + ((mx - mn) / 26 * 100).toFixed(1) + '%;background:linear-gradient(90deg,#74d4ff,' + ac + ',#ffb347)' }));
+    const hr = [[17, 'partly', 28, 0, 14], [18, 'partly', 27, 0, 13], [19, 'partly', 25, 0, 12], [20, 'partly', 23, 0, 10], [21, 'cloud', 21, 5, 9], [22, 'cloud', 19, 5, 8], [23, 'moon', 18, 10, 8], [0, 'moon', 17, 10, 7]];
+    const hours = hr.map(([h, k, t, p, w]) => ({ h: (h < 10 ? '0' : '') + h + ':00', ico: ic(ICO[k], ac, 20), t, p, w, bar: 'position:absolute;left:0;right:0;bottom:0;height:' + Math.max(p * 3.4, 3) + '%;background:#7fd0ff;border-radius:6px' }));
+    const ts = hr.map((x) => x[2]), xs = ts.map((v, i) => 24 + i * 47.4), ys = ts.map((v) => 8 + (28 - v) / 11 * 40);
+    const curve = 'height:48px;margin-top:4px;background:' + svgu(`<path d='M${xs.map((x, i) => x.toFixed(1) + ' ' + ys[i].toFixed(1)).join('L')}L${xs[7].toFixed(1)} 64L${xs[0].toFixed(1)} 64z' fill='${ac}' opacity='.14'/><path d='M${xs.map((x, i) => x.toFixed(1) + ' ' + ys[i].toFixed(1)).join('L')}' stroke='${ac}' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/>${xs.map((x, i) => `<circle cx='${x.toFixed(1)}' cy='${ys[i].toFixed(1)}' r='3.2' fill='${ac}'/>`).join('')}`, '0 0 379 64') + ' center/100% 100% no-repeat';
+    const AQ = 62, ag = [['#4ade80', 0, 50], ['#fbbf24', 50, 100], ['#fb923c', 100, 150], ['#fb7185', 150, 200]];
+    const gauge = 'position:relative;flex:none;width:150px;height:84px;background:' + svgu(ag.map(([c, a, b]) => arc(100, 100, 80, 180 - a * .9, 180 - b * .9 + (b < 200 ? 1.5 : 0), c, 14)).join('') + (() => { const a = 180 - Math.min(AQ, 200) * .9, p = pt(100, 100, 62, a); return `<path d='M100 100L${p[0].toFixed(1)} ${p[1].toFixed(1)}' stroke='#fff' stroke-width='5' stroke-linecap='round'/><circle cx='100' cy='100' r='7' fill='#fff'/>`; })(), '0 0 200 110') + ' center/100% 100% no-repeat';
+    const pols = [['PM2.5', 18, 60, '18 µg/m³'], ['PM10', 34, 100, '34 µg/m³'], ['Ozono', 71, 120, '71 µg/m³'], ['NO₂', 12, 100, '12 µg/m³']].map(([n, v, mx, txt]) => ({ n, v: txt, b: 'position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:' + ac + ';width:' + Math.min(v / mx * 100, 100) + '%' }));
+    const compass = 'flex:none;width:112px;height:112px;background:' + svgu(`<circle cx='60' cy='60' r='52' fill='none' stroke='${mut}' stroke-opacity='.4' stroke-width='2'/><g stroke='${mut}' stroke-opacity='.5' stroke-width='2'>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const p = pt(60, 60, 46, a), q = pt(60, 60, a % 90 ? 50 : 52, a); return `<path d='M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}'/>`; }).join('')}</g><g fill='${tx}' font-size='11' font-family='Space Grotesk,sans-serif' text-anchor='middle'><text x='60' y='19'>N</text><text x='102' y='64'>E</text><text x='60' y='108'>S</text><text x='18' y='64'>O</text></g><g transform='rotate(45 60 60)'><path d='M60 88V34M60 30l-9 14h18z' stroke='${ac}' stroke-width='5' fill='${ac}' stroke-linecap='round' stroke-linejoin='round'/></g><circle cx='60' cy='60' r='5' fill='#fff'/>`, '0 0 120 120') + ' center/contain no-repeat';
+    const wv = [14, 16, 18, 20, 19, 17, 15, 12, 10, 9, 8, 8], gv = [28, 30, 33, 36, 34, 31, 28, 22, 18, 16, 14, 14];
+    const windBars = 'height:54px;background:' + svgu(wv.map((v, i) => `<rect x='${i * 31 + 2}' y='${(54 - gv[i] * 1.4).toFixed(1)}' width='26' height='${(gv[i] * 1.4).toFixed(1)}' rx='6' fill='${ac}' opacity='.25'/><rect x='${i * 31 + 2}' y='${(54 - v * 1.4).toFixed(1)}' width='26' height='${(v * 1.4).toFixed(1)}' rx='6' fill='${ac}'/>`).join(''), '0 0 372 54') + ' center/100% 100% no-repeat';
+    const f = T.f01, fc = Math.min(Math.max(f, 0), 1), sp = pt(180, 120, 160, 180 - 180 * fc), sx = 180 - 160 * Math.cos(Math.PI * fc), sy = 120 - 110 * Math.sin(Math.PI * fc);
+    const uvA = (13 * 60 - 372) / 876, uvB = (16 * 60 - 372) / 876;
+    const sunArc = 'height:140px;background:' + svgu(`<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${ac}' stop-opacity='.28'/><stop offset='1' stop-color='${ac}' stop-opacity='0'/></linearGradient></defs><path d='M20 120A160 110 0 0 1 340 120z' fill='url(#g)'/><path d='M20 120A160 110 0 0 1 340 120' pathLength='100' stroke='${mut}' stroke-opacity='.4' stroke-width='2.5' fill='none' stroke-dasharray='1 3'/><path d='M20 120A160 110 0 0 1 340 120' pathLength='100' stroke='#ffb347' stroke-width='5' fill='none' stroke-linecap='butt' stroke-dasharray='0 ${(uvA * 100).toFixed(1)} ${((uvB - uvA) * 100).toFixed(1)} 100' opacity='.9'/><path d='M8 120H352' stroke='${mut}' stroke-opacity='.6' stroke-width='2'/>${fc > 0 && fc < 1 ? `<circle cx='${sx.toFixed(1)}' cy='${sy.toFixed(1)}' r='16' fill='#ffd86b' opacity='.3'/><circle cx='${sx.toFixed(1)}' cy='${sy.toFixed(1)}' r='9' fill='#ffd86b'/>` : `<circle cx='${(fc >= 1 ? 340 : 20)}' cy='120' r='7' fill='#ffd86b' opacity='.45'/>`}<g fill='${mut}' font-size='11' font-family='JetBrains Mono,monospace'><text x='20' y='137'>06:12</text><text x='300' y='137'>20:48</text><text x='128' y='52' fill='#ffb347'>UV alto 13–16 h</text></g>`, '0 0 360 145') + ' center/100% 100% no-repeat';
+    const moon = 'flex:none;width:96px;height:96px;background:' + svgu(`<circle cx='50' cy='50' r='46' fill='#f1ead0' opacity='.16'/><circle cx='50' cy='50' r='38' fill='#f1ead0'/><circle cx='36' cy='40' r='7' fill='#d9d0ae'/><circle cx='60' cy='56' r='9' fill='#d9d0ae'/><circle cx='44' cy='64' r='4.5' fill='#d9d0ae'/><circle cx='62' cy='34' r='4' fill='#d9d0ae'/>`, '0 0 100 100') + ' center/contain no-repeat';
+    const dot = (c) => 'width:8px;height:8px;border-radius:4px;background:' + c + ';margin-top:5px;flex:none';
+    return {
+      root: '--tx:' + tx + ';--mut:' + mut + ';--on:#0b0f14;--card:color-mix(in srgb,' + ac + ' 7%,rgba(16,23,30,.78));--ac:' + ac + ';--line:color-mix(in srgb,' + ac + ' 25%,transparent);--soft:color-mix(in srgb,' + ac + ' 12%,transparent);width:1440px;height:900px;position:relative;overflow:hidden;font-family:Space Grotesk,sans-serif;color:var(--tx);background:radial-gradient(900px 600px at 20% 20%,color-mix(in srgb,' + ac + ' 38%,#241f32),transparent),radial-gradient(800px 600px at 85% 90%,#5a4a78,transparent),#16131f',
+      barIco: ic(night ? 'moon' : 'partly', ac, 20), temp: T.t,
+      heroBg: 'position:relative;height:232px;overflow:hidden;color:#fff;background:linear-gradient(180deg,' + T.sky[0] + ',' + T.sky[1] + ' 60%,' + T.sky[2] + ')',
+      sky, mount, clock: T.clock, cond: T.cond, feels: T.f,
+      tabs, isHoy: st.tab === 'hoy', isSem: st.tab === 'sem', isAire: st.tab === 'aire', isSol: st.tab === 'sol',
+      icSpark: ic('spark', ac, 18), summary: T.sum, advice, tiles, days, hours, curve, gauge, aqi: AQ, aqiTxt: 'Moderado', aqiStyle: 'font-size:15px;color:#fbbf24', pols, compass, wind: 14, gust: 28, windBars,
+      sunArc, sunNote: T.note, moon,
+      sunStats: [{ l: 'Amanecer', v: '06:12' }, { l: 'Día', v: '14 h 36 m' }, { l: 'Atardecer', v: '20:48' }],
+      golden: [{ t: 'Hora dorada 19:50–20:48', s: 'font-size:11px;padding:6px 11px;border-radius:14px;background:rgba(255,179,71,.2)' }, { t: 'Mediodía solar 13:30', s: 'font-size:11px;padding:6px 11px;border-radius:14px;background:var(--soft)' }],
+      changes: [
+        { h: 'Una frase al inicio.', t: 'El panel dice qué esperar y qué hacer (bloqueador, chaqueta), no solo números.', dot: dot('#c3b0ff') },
+        { h: 'Ocho datos clave.', t: 'Humedad con punto de rocío, UV con barra de colores, viento con ráfagas, presión con tendencia, visibilidad, lluvia, aire y nubosidad.', dot: dot('#60a5fa') },
+        { h: 'Rangos en vez de dos líneas.', t: 'Cada día muestra su mínima y máxima en una barra, más el % de lluvia.', dot: dot('#4ade80') },
+        { h: 'Por hora completo.', t: 'Curva de temperatura, barras de lluvia y viento en una sola vista.', dot: dot('#fbbf24') },
+        { h: 'Aire y viento.', t: 'Indicador de calidad del aire con contaminantes y brújula de viento con las próximas 12 h.', dot: dot('#fb7185') },
+        { h: 'Sol y luna.', t: 'Arco del sol con horas del día, banda de UV alto, hora dorada y fase lunar.', dot: dot('#5ee6d0') }
+      ],
+      cities: [{ n: 'Santiago', s: T.cond, t: T.t, h: T.clock + ' · aquí', ico: ic(night ? 'moon' : 'partly', ac, 26) }, { n: 'Shanghái · 上海', s: 'Lluvia ligera · 小雨', t: 7, h: '03:32 · +11 h', ico: ic('rain', ac, 26) }],
+      times: [['day', 'Día'], ['dusk', 'Atardecer'], ['night', 'Noche']].map(([id, name]) => ({ name, pick: () => set({ time: id }), style: 'height:44px;border-radius:22px;padding:0 14px;font-size:12px;' + (st.time === id ? 'background:var(--ac);color:var(--on);font-weight:700' : 'background:var(--soft)') })),
+      dots: PALS.map(([name, c], i) => ({ name, on: st.pal === i, pick: () => set({ pal: i }), style: 'display:block;width:22px;height:22px;border-radius:11px;background:' + c + ';box-shadow:0 0 0 ' + (st.pal === i ? 3 : 0) + 'px var(--card),0 0 0 ' + (st.pal === i ? 5 : 0) + 'px #fff' })),
+      src: [
+        { h: 'Ahora y por hora', t: 'temperature_2m · apparent_temperature · relative_humidity_2m · dew_point_2m · surface_pressure · visibility · cloud_cover · wind_speed_10m · wind_gusts_10m · wind_direction_10m · precipitation_probability · uv_index · weather_code' },
+        { h: 'Por día', t: 'temperature_2m_max/min · precipitation_probability_max · uv_index_max · sunrise · sunset · weather_code' },
+        { h: 'Calidad del aire (otra API de Open-Meteo)', t: 'us_aqi · pm2_5 · pm10 · ozone · nitrogen_dioxide' },
+        { h: 'Calculado en el equipo', t: 'fase y horas de la luna, hora dorada, mediodía solar, tendencia de presión, texto del resumen y consejos' }
+      ],
+      rules: [
+        { t: 'Una sola consulta cada 15 minutos y caché en disco; si falla, muestra el último dato con la hora.', dot: dot('#c3b0ff') },
+        { t: 'Los consejos salen de reglas simples (UV, mínima, lluvia, viento), sin IA ni nube.', dot: dot('#60a5fa') },
+        { t: 'Los colores del UV y del aire son semánticos y no cambian con Matugen; el resto sí.', dot: dot('#fbbf24') },
+        { t: 'Cada pestaña es independiente: se puede apagar cualquiera en Ajustes → Clima.', dot: dot('#4ade80') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
