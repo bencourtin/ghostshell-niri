@@ -10,19 +10,47 @@ repositorio (ver [Dependencias](#dependencias)).
 
 Probado con **Quickshell 0.3.2**, **niri 26.04** y **matugen 4.2.0**.
 
-![Demostración: avisos, dashboard, centro de control, modo oscuro y lanzador](docs/showcase/demo.gif)
+![Demostración: avisos, dashboard, centro de control y modo oscuro](docs/showcase/demo.gif)
+
+## Novedades
+
+### Lanzador
+
+Super+D. Un solo buscador para apps, ventanas, cálculos, conversiones, emojis,
+diccionario chino, portapapeles, sesiones de trabajo y acciones del shell. Nada sale
+del equipo, salvo el modo web, apagado de fábrica. Más en [docs/lanzador.md](docs/lanzador.md).
+
+![Lanzador: apps, conversión, cálculo, emojis, diccionario, portapapeles, sesiones y acciones](docs/showcase/lanzador.gif)
+
+### Tema de Zed
+
+El editor toma los colores del fondo de pantalla y cambia en vivo, en oscuro y en
+claro, con o sin transparencia. Se enciende en Ajustes > Tema. Más en
+[docs/tema.md](docs/tema.md#zed).
+
+![Zed cambia de colores al cambiar el fondo y al pasar a modo claro](docs/showcase/zed.gif)
+
+### Clima
+
+Resumen con consejos, siete días y 24 horas, calidad del aire, viento, sol y luna,
+con el cielo animado. Datos de [Open-Meteo](https://open-meteo.com), sin clave. Más
+en [docs/clima.md](docs/clima.md).
+
+<p align="center">
+  <img src="docs/showcase/clima.gif" width="392" alt="Panel de clima: Hoy, Semana, Aire y viento, Sol y luna">
+</p>
+
+## Capturas
 
 | Notificaciones | Dashboard (oscuro) |
 |---|---|
 | ![Tarjetas de aviso](docs/showcase/notificaciones.jpg) | ![Dashboard](docs/showcase/dashboard-oscuro.jpg) |
 | **Rendimiento** | **Centro de control** |
 | ![Rendimiento](docs/showcase/rendimiento.jpg) | ![Centro de control](docs/showcase/centro-de-control.jpg) |
-| **Clima** | **Ajustes de tema** |
-| ![Clima](docs/showcase/clima.jpg) | ![Ajustes](docs/showcase/ajustes-tema.jpg) |
-| **Lanzador** | **Menú de apagado** |
-| ![Lanzador](docs/showcase/lanzador.jpg) | ![Menú de apagado](docs/showcase/apagado.jpg) |
+| **Ajustes de tema** | **Menú de apagado** |
+| ![Ajustes](docs/showcase/ajustes-tema.jpg) | ![Menú de apagado](docs/showcase/apagado.jpg) |
 
-Capturas tomadas en un niri anidado, con datos de ejemplo.
+Capturas y vídeos tomados en un niri anidado, con datos de ejemplo.
 
 ## Ejecutar
 
@@ -45,7 +73,7 @@ shell.qml              entrada: una barra por monitor (+ vista de desarrollo)
 bar/                   la barra y sus islas laterales
 island/                isla dinámica central y dashboard (Resumen, Media, Rendimiento, Dev)
 side/                  panel lateral (Avisos, Apps, Clima, Chat IA)
-settings/              ventana de Ajustes (9 secciones)
+settings/              ventana de Ajustes
 panels/                centro de control y menú de apagado (y su ventana)
 components/            piezas reutilizables (Glass, Island, BarButton, Icon, Tooltip...)
 services/Config.qml    ajustes del usuario  -> ~/.config/niri-shell/config.json
@@ -74,7 +102,8 @@ services/Panels.qml    qué panel está abierto (+ IPC "panels")
 services/IslandState.qml estado de la isla dinámica (+ IPC "island")
 services/Notifs.qml    servidor de notificaciones (+ IPC "notifs")
 services/Toasts.qml    tarjetas de aviso y su nivel (docs/notificaciones.md)
-services/Weather.qml   clima de dos ciudades (Open-Meteo)
+services/Weather.qml   clima de dos ciudades (Open-Meteo), con caché
+services/WeatherCalc.js  luna, resumen, consejos y unidades, sin red
 services/SysStats.qml  CPU, RAM, disco, GPU, tiempo encendido
 services/DevInfo.qml   git, Docker, puertos serie, Ollama
 services/Cava.qml      niveles de audio para el visualizador
@@ -94,6 +123,7 @@ scripts/clipboard.py   almacén del historial del portapapeles
 scripts/nostdin.sh     ejecuta un comando con stdin cerrado (para codex exec)
 services/Chat.qml      chat con Claude (claude -p) y ChatGPT (codex exec) (+ IPC "chat")
 cava/config            config de cava (salida raw para el visualizador)
+scripts/zed.py         arma el tema de Zed con la paleta de matugen
 scripts/theme.sh       corre matugen con la config de abajo
 matugen/               config propia de matugen + plantilla de colors.json
 dev/ThemePreview.qml   ventana para revisar el tema (no es parte del shell)
@@ -106,6 +136,8 @@ docs/                  notas de diseño y del pipeline
 |---|---|
 | `~/.config/niri-shell/config.json` | ajustes; se crea solo con los valores por defecto |
 | `~/.local/state/niri-shell/colors.json` | paleta generada por matugen (no editar) |
+| `~/.local/state/niri-shell/weather-cache.json` | última respuesta del clima |
+| `~/.config/zed/themes/matugen.json` | tema de Zed, si está encendido (no editar) |
 
 ## Dependencias
 
