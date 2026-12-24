@@ -1825,7 +1825,8 @@ rich.study = {intro: "Todo se guarda y se calcula en este equipo. Nada arranca s
 // ---------- Lanzador (handoff 2026-12-24, punto 16) ----------
 // Las listas (carpetas, apps excluidas, sesiones) las pone settings/PageLauncher.qml.
 sections.splice(sections.findIndex(function (s) { return s.id === "keys"; }), 0,
-    {id: "launcher", name: "Lanzador", group: "Escritorio", icon: "search"});
+    {id: "launcher", name: "Lanzador", group: "Escritorio", icon: "search"},
+    {id: "weather", name: "Clima", group: "Escritorio", icon: "partly"});    // settings/PageWeather.qml
 
 rich.launcher = {intro: "Super+D. Todo se busca en este equipo; nunca instala ni borra nada.", groups: [
     {name: "Modos", icon: "search", rows: [

@@ -142,6 +142,13 @@ Singleton {
                 // Clima animado (Ajustes > Barra e islas).
                 property bool animated: true
                 property string effects: "full"     // full | reduced | static
+                // Unidades ("" = según general.units, para configuraciones viejas).
+                property string tempUnit: ""        // c | f
+                property string windUnit: ""        // kmh | ms | mph
+                property string pressureUnit: "hpa" // hpa | mmhg
+                // Secciones visibles del panel y minutos entre consultas.
+                property list<string> tabs: ["today", "week", "air", "sun"]
+                property int refresh: 15            // 15 | 30 | 60
             }
 
             // ---------- General (hito 5) ----------

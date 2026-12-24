@@ -548,5 +548,10 @@
   "id": "text",
   "group": "otros",
   "es": "Texto"
+ },
+ {
+  "id": "drop",
+  "group": "clima",
+  "es": "Gota"
  }
 ]

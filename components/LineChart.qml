@@ -15,6 +15,7 @@ Canvas {
     property var colors: []
     property real lineWidth: 2
     property bool dots: true
+    property real fill: 0       // opacidad del relleno bajo la línea (0 = sin relleno)
 
     onSeriesChanged: requestPaint()
     onColorsChanged: requestPaint()
@@ -57,6 +58,19 @@ Canvas {
                     ctx.lineTo(x, y);
             });
             ctx.stroke();
+            if (root.fill > 0) {
+                const first = s.findIndex(v => v !== null && v !== undefined);
+                let last = n - 1;
+                while (last > first && (s[last] === null || s[last] === undefined))
+                    last--;
+                ctx.lineTo(colW * (last + 0.5), height);
+                ctx.lineTo(colW * (first + 0.5), height);
+                ctx.closePath();
+                ctx.globalAlpha = root.fill;
+                ctx.fillStyle = String(colors[k] ?? Theme.accent);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
             // Puntos en cada valor.
             ctx.fillStyle = String(colors[k] ?? Theme.accent);
             s.forEach((v, i) => {

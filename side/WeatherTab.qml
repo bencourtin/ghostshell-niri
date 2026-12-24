@@ -1,10 +1,9 @@
 // WeatherTab: pestaña Clima del panel lateral (datos reales de Open-Meteo).
 //
-//   Ciudad          Santiago / Shanghái (Config.weather), con su hora local
-//   Tarjeta grande  estado, temperatura, sensación, máx/mín; fondo animado
-//                   según el clima (WeatherScene)
-//   Pronóstico      modos Clima / Aire / Viento; 6 días con su curva
-//   Por hora        6 horas desde ahora con su curva
+//   Cabecera   ciudad, hora local, estado, temperatura; fondo animado (WeatherScene)
+//   Secciones  Hoy / Semana / Aire y viento / Sol y luna, cada una en su archivo.
+//              Cuáles se ven: Ajustes > Clima
+//   Ciudades   las dos de Config.weather; un clic cambia la que muestra el panel
 
 import QtQuick
 import QtQuick.Layouts
@@ -19,125 +18,27 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     property int cityIdx: 0
-    property string mode: "temp"   // temp | air | wind
     readonly property var w: Weather.cities[cityIdx]
     readonly property bool ok: w?.ok ?? false
+    readonly property bool shown: Panels.current === "side:clima"
 
-    // Valores del modo elegido: arriba (día), abajo (mín. o unidad) y por hora.
-    readonly property var series: {
-        if (!ok)
-            return {
-                top: [],
-                low: null,
-                hour: [],
-                u: "",
-                lowLabel: ""
-            };
-        if (mode === "air")
-            return {
-                top: w.days.map(d => d.aqi),
-                low: null,
-                hour: w.hours.map(h => h.aqi),
-                u: "",
-                lowLabel: "AQI"
-            };
-        if (mode === "wind")
-            return {
-                top: w.days.map(d => d.wind),
-                low: null,
-                hour: w.hours.map(h => h.wind),
-                u: "",
-                lowLabel: Weather.windUnit
-            };
-        return {
-            top: w.days.map(d => d.max),
-            low: w.days.map(d => d.min),
-            hour: w.hours.map(h => h.temp),
-            u: "°",
-            lowLabel: ""
-        };
-    }
+    readonly property var sections: [["today", "Hoy"], ["week", "Semana"], ["air", "Aire y viento"], ["sun", "Sol y luna"]]
+        .filter(s => Array.from(Config.weather.tabs).includes(s[0]))
+    property string picked: "today"
+    // Si se apaga la sección que se estaba viendo, se pasa a la primera.
+    readonly property string section: sections.some(s => s[0] === picked) ? picked : sections[0]?.[0] ?? ""
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
-    // Datos de hace más de una hora: avisarlo (sin red, p. ej.).
-    readonly property bool stale: ok && clock.date.getTime() - w.updated > 3600000
-
-    function dayName(iso: string, i: int): string {
-        if (i === 0)
-            return "Hoy";
-        const d = new Date(iso + "T12:00:00");
-        const s = Qt.locale("es_ES").toString(d, "ddd").replace(".", "");
-        return s.charAt(0).toUpperCase() + s.slice(1);
-    }
-    function fmtVal(v): string {
-        return v === null || v === undefined ? "–" : v + series.u;
-    }
+    // Datos más viejos que el intervalo (sin red, p. ej.): avisarlo.
+    readonly property bool stale: ok && clock.date.getTime() - w.updated > Weather.everyMs + 10 * 60000
 
     ColumnLayout {
         id: col
         width: root.width
         spacing: 8
-
-        // ---------- ciudad ----------
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            Repeater {
-                model: 2
-                delegate: Rectangle {
-                    id: chip
-                    required property int index
-                    readonly property var city: Weather.cities[index]
-                    readonly property bool on: root.cityIdx === index
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    implicitHeight: info.implicitHeight + 20
-                    radius: 16
-                    color: on ? Theme.alpha(Theme.accent, 0.18) : Theme.alpha(Theme.overlay, cm.containsMouse ? 0.12 : 0.07)
-                    border.width: 1
-                    border.color: on ? Theme.accent : "transparent"
-                    Column {
-                        id: info
-                        x: 12
-                        y: 10
-                        width: parent.width - 24
-                        spacing: 2
-                        Text {
-                            text: chip.city.name
-                            color: Theme.text
-                            font.family: Theme.font.sans
-                            font.pixelSize: 12
-                            font.weight: Font.Bold
-                        }
-                        Text {
-                            text: chip.city.ok ? Weather.localTime(chip.city, clock.date) : "--:--"
-                            color: Theme.text
-                            font.family: Theme.font.mono
-                            font.pixelSize: 20
-                            font.weight: Font.DemiBold
-                        }
-                        Text {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: chip.city.ok ? chip.city.current.temp + "° · " + Weather.describe(chip.city.current.code) : "cargando…"
-                            color: Theme.muted
-                            font.family: Theme.font.sans
-                            font.pixelSize: 11
-                        }
-                    }
-                    MouseArea {
-                        id: cm
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.cityIdx = chip.index
-                    }
-                }
-            }
-        }
 
         // ---------- tarjeta grande ----------
         Rectangle {
@@ -196,9 +97,11 @@ Flickable {
                     }
                     Text {
                         text: !root.ok ? "cargando…"
-                            : root.stale ? "sin actualizar desde " + Qt.formatTime(new Date(root.w.updated), "HH:mm")
+                            : root.stale ? "sin actualizar desde " + Qt.formatDateTime(new Date(root.w.updated), clock.date.getTime() - root.w.updated > 43200000 ? "dd/MM HH:mm" : "HH:mm")
                             : "hora local " + Weather.localTime(root.w, clock.date)
-                        color: Qt.rgba(1, 1, 1, 0.75)
+                        color: Qt.rgba(1, 1, 1, 0.95)
+                        style: Text.Raised
+                        styleColor: Qt.rgba(0, 0, 0, 0.45)
                         font.family: Theme.font.mono
                         font.pixelSize: 11
                     }
@@ -226,203 +129,125 @@ Flickable {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    visible: root.ok
-                    text: root.ok ? "Sensación " + root.w.current.feels + "° · Humedad " + root.w.current.humidity + "%" : ""
-                    color: Qt.rgba(1, 1, 1, 0.85)
-                    font.family: Theme.font.sans
-                    font.pixelSize: 13
-                }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
                     visible: root.ok && root.w.today !== null
-                    text: root.ok && root.w.today ? "Máx " + root.w.today.max + "° · Mín " + root.w.today.min + "°" : ""
-                    color: Qt.rgba(1, 1, 1, 0.85)
+                    text: visible ? "Sensación " + root.w.current.feels + "° · Máx " + root.w.today.max + "° · Mín " + root.w.today.min + "°" : ""
+                    color: Qt.rgba(1, 1, 1, 0.92)
+                    style: Text.Raised
+                    styleColor: Qt.rgba(0, 0, 0, 0.35)
                     font.family: Theme.font.sans
                     font.pixelSize: 13
                 }
             }
         }
 
-        // ---------- pronóstico diario ----------
-        Card {
+        // ---------- secciones ----------
+        RowLayout {
             Layout.fillWidth: true
-            implicitHeight: daily.implicitHeight + 24
-            radius: 18
-            ColumnLayout {
-                id: daily
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    margins: 12
-                }
-                spacing: 8
-                Text {
-                    text: "Pronóstico diario"
-                    color: Theme.text
-                    font.family: Theme.font.sans
-                    font.pixelSize: Theme.font.title
-                    font.weight: Font.Bold
-                }
-                // Modos (chips con el segundo acento).
-                RowLayout {
-                    spacing: 6
-                    Repeater {
-                        model: [["temp", "Clima"], ["air", "Aire"], ["wind", "Viento"]]
-                        delegate: Rectangle {
-                            id: m
-                            required property var modelData
-                            readonly property bool on: root.mode === modelData[0]
-                            implicitHeight: Theme.size.hit
-                            implicitWidth: mt.implicitWidth + 32
-                            radius: 14
-                            color: on ? Theme.warm : Theme.alpha(Theme.warm, mma.containsMouse ? 0.22 : 0.14)
-                            Text {
-                                id: mt
-                                anchors.centerIn: parent
-                                text: m.modelData[1]
-                                color: m.on ? Theme.warmFg : Theme.text
-                                font.family: Theme.font.sans
-                                font.pixelSize: 12
-                                font.weight: Font.Medium
-                            }
-                            MouseArea {
-                                id: mma
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.mode = m.modelData[0]
-                            }
-                        }
+            visible: root.sections.length > 1
+            spacing: 4
+            Repeater {
+                model: root.sections
+                delegate: Rectangle {
+                    id: t
+                    required property var modelData
+                    readonly property bool on: root.section === modelData[0]
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: tl.implicitWidth + 16
+                    implicitHeight: Theme.size.hit
+                    radius: 22
+                    color: on ? Theme.accent : Theme.alpha(Theme.accent, tm.containsMouse ? 0.24 : 0.12)
+                    border.width: activeFocus ? 2 : 0
+                    border.color: Theme.text
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData[1]
+                    Accessible.selected: on
+                    Accessible.onPressAction: root.picked = modelData[0]
+                    Keys.onSpacePressed: root.picked = modelData[0]
+                    Keys.onReturnPressed: root.picked = modelData[0]
+                    Behavior on color { ColorAnimation { duration: Theme.anim.fast } }
+                    Text {
+                        id: tl
+                        anchors.centerIn: parent
+                        text: t.modelData[1]
+                        color: t.on ? Theme.accentFg : Theme.text
+                        font.family: Theme.font.sans
+                        font.pixelSize: 12
+                        font.weight: t.on ? Font.Bold : Font.Medium
                     }
-                }
-                // 6 días: columnas de ancho fijo (ancho / cantidad), alineadas
-                // con los puntos de la curva de abajo.
-                Row {
-                    id: dayRow
-                    Layout.fillWidth: true
-                    Repeater {
-                        model: root.ok ? root.w.days : []
-                        delegate: ColumnLayout {
-                            required property var modelData
-                            required property int index
-                            width: dayRow.width / Math.max(1, root.w.days.length)
-                            spacing: 3
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: root.dayName(modelData.date, index)
-                                color: Theme.text
-                                font.family: Theme.font.sans
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                            }
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: modelData.date.slice(8, 10) + "/" + modelData.date.slice(5, 7)
-                                color: Theme.muted
-                                font.family: Theme.font.sans
-                                font.pixelSize: 11
-                            }
-                            Icon {
-                                Layout.alignment: Qt.AlignHCenter
-                                name: Weather.icon(modelData.code, true)
-                            }
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: root.fmtVal(root.series.top[index])
-                                color: Theme.text
-                                font.family: Theme.font.sans
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                            }
-                        }
-                    }
-                }
-                LineChart {
-                    Layout.fillWidth: true
-                    implicitHeight: 48
-                    series: [root.series.top, root.series.low]
-                    colors: [Theme.warm, Theme.accent]
-                    dots: false
-                }
-                Row {
-                    id: lowRow
-                    Layout.fillWidth: true
-                    Repeater {
-                        model: root.ok ? root.w.days.length : 0
-                        delegate: Text {
-                            required property int index
-                            width: lowRow.width / Math.max(1, root.w.days.length)
-                            horizontalAlignment: Text.AlignHCenter
-                            text: root.series.low ? root.fmtVal(root.series.low[index]) : root.series.lowLabel
-                            color: Theme.muted
-                            font.family: Theme.font.mono
-                            font.pixelSize: 11
-                        }
+                    MouseArea {
+                        id: tm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.picked = t.modelData[0]
                     }
                 }
             }
         }
-
-        // ---------- por hora ----------
-        Card {
+        // Solo existe la sección a la vista.
+        Loader {
+            id: page
             Layout.fillWidth: true
-            implicitHeight: hourly.implicitHeight + 24
-            radius: 18
-            ColumnLayout {
-                id: hourly
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    margins: 12
-                }
-                spacing: 8
-                Text {
-                    text: "Por hora"
-                    color: Theme.text
-                    font.family: Theme.font.sans
-                    font.pixelSize: Theme.font.title
-                    font.weight: Font.Bold
-                }
-                Row {
-                    id: hourRow
+            active: root.ok
+            sourceComponent: ({today: todayC, week: weekC, air: airC, sun: sunC})[root.section] ?? null
+        }
+        Component { id: todayC; WeatherToday { w: root.w } }
+        Component { id: weekC; WeatherWeek { w: root.w } }
+        Component { id: airC; WeatherAir { w: root.w } }
+        Component { id: sunC; WeatherSun { w: root.w; nowMs: clock.date.getTime(); live: root.shown && scene.mode !== "static" } }
+
+        // ---------- ciudades ----------
+        WeatherCard {
+            title: "Ciudades"
+            Repeater {
+                model: 2
+                delegate: Rectangle {
+                    id: chip
+                    required property int index
+                    readonly property var city: Weather.cities[index]
+                    readonly property bool on: root.cityIdx === index
+                    // Diferencia con la hora de este equipo.
+                    readonly property real gap: city.ok ? (city.offsetSec + clock.date.getTimezoneOffset() * 60) / 3600 : 0
                     Layout.fillWidth: true
-                    Repeater {
-                        model: root.ok ? root.w.hours : []
-                        delegate: ColumnLayout {
-                            required property var modelData
-                            required property int index
-                            width: hourRow.width / Math.max(1, root.w.hours.length)
-                            spacing: 3
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: modelData.time
-                                color: Theme.muted
-                                font.family: Theme.font.sans
-                                font.pixelSize: 11
-                            }
-                            Icon {
-                                Layout.alignment: Qt.AlignHCenter
-                                name: Weather.icon(modelData.code, modelData.isDay)
-                            }
-                            Text {
-                                Layout.alignment: Qt.AlignHCenter
-                                text: root.fmtVal(root.series.hour[index])
-                                color: Theme.text
-                                font.family: Theme.font.sans
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
+                    implicitHeight: 52
+                    radius: 16
+                    color: on ? Theme.alpha(Theme.accent, 0.18) : Theme.alpha(Theme.overlay, cm.containsMouse ? 0.12 : 0.05)
+                    border.width: 1
+                    border.color: on ? Theme.accent : "transparent"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Ver el clima de " + city.name
+                    Accessible.onPressAction: root.cityIdx = index
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                        spacing: 10
+                        Icon { name: chip.city.ok ? Weather.icon(chip.city.current.code, chip.city.current.isDay) : "cloud"; size: 24; color: Theme.accent }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+                            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: chip.city.name; color: Theme.text; font.family: Theme.font.sans; font.pixelSize: 13; font.weight: Font.Bold }
+                            WeatherText { Layout.fillWidth: true; elide: Text.ElideRight; text: chip.city.ok ? Weather.describe(chip.city.current.code) : "cargando…" }
+                        }
+                        ColumnLayout {
+                            spacing: 1
+                            Text { Layout.alignment: Qt.AlignRight; text: chip.city.ok ? chip.city.current.temp + "°" : "--°"; color: Theme.text; font.family: Theme.font.sans; font.pixelSize: 17; font.weight: Font.Bold }
+                            WeatherText {
+                                Layout.alignment: Qt.AlignRight
+                                mono: true
+                                text: chip.city.ok ? Weather.localTime(chip.city, clock.date) + " · " + (chip.gap === 0 ? "aquí" : (chip.gap > 0 ? "+" : "−") + String(Math.abs(chip.gap)).replace(".", ",") + " h") : ""
                             }
                         }
                     }
-                }
-                LineChart {
-                    Layout.fillWidth: true
-                    implicitHeight: 48
-                    series: [root.series.hour]
-                    colors: [Theme.warm]
-                    dots: false
+                    MouseArea {
+                        id: cm
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.cityIdx = chip.index;
+                            root.contentY = 0;
+                        }
+                    }
                 }
             }
         }

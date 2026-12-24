@@ -5,7 +5,7 @@ import Quickshell.Io
 import qs.services
 import qs.components
 
-// PageGeneral: idioma, hora, unidades, ciudad del clima, inicio, avisos.
+// PageGeneral: idioma, hora, inicio, avisos.
 // Cada fila pasa al siguiente valor con un clic y se guarda en config.json.
 
 ColumnLayout {
@@ -32,25 +32,10 @@ ColumnLayout {
             onClicked: Config.general.clock24 = !Config.general.clock24
         }
         OptionRow {
-            name: "Unidades"
-            value: Config.general.units === "metric" ? "métricas" : "imperiales"
-            tooltip: "Clima en °C y km/h, o °F y mph"
-            onClicked: Config.general.units = Config.general.units === "metric" ? "imperial" : "metric"
-        }
-        OptionRow {
-            name: "Ciudad del clima"
+            name: "Clima: ciudades y unidades"
             value: Config.weather.city
-            tooltip: "Clic: intercambiar con la segunda ciudad (" + Config.weather.city2 + "). Otras ciudades: weather en config.json"
-            onClicked: {
-                const w = Config.weather;
-                const c = [w.city, w.latitude, w.longitude];
-                w.city = w.city2;
-                w.latitude = w.latitude2;
-                w.longitude = w.longitude2;
-                w.city2 = c[0];
-                w.latitude2 = c[1];
-                w.longitude2 = c[2];
-            }
+            valueIcon: "chevron-right"
+            onClicked: Panels.settingsSection = "weather"
         }
         OptionRow {
             name: "Iniciar con niri"

@@ -19,7 +19,8 @@ RowLayout {
     property string query: ""
     // Páginas propias (sin esquema): lo que la búsqueda puede encontrar en ellas.
     readonly property var pageTerms: ({
-            home: "cuenta usuario avatar", general: "idioma formato de hora unidades ciudad del clima iniciar avisos",
+            home: "cuenta usuario avatar", general: "idioma formato de hora iniciar avisos",
+            weather: "clima ciudad unidades temperatura viento presión celsius fahrenheit secciones aire sol luna actualizar",
             wall: "fondo de pantalla wallpaper rotación", theme: "tema claro oscuro color contraste aplicar tema a spotify obsidian nautilus zed",
             bar: "clima animado intensidad de efectos opacidad desenfoque posición de la barra orden de islas fecha bandeja", screen: "salida y entrada de audio escala luz nocturna bloquear suspender",
             store: "almacenamiento discos modelos", env: "perfiles entornos servicios procesos docker", net: "red puertos conexiones dispositivos electrónica wifi bluetooth",
@@ -324,7 +325,8 @@ RowLayout {
                         bar: barC,
                         ai: aiC,
                         screen: screenC,
-                        adv: advC
+                        adv: advC,
+                        weather: weatherC
                     })[root.section]
                 onLoaded: {
                     scroller.contentY = 0;
@@ -349,6 +351,10 @@ RowLayout {
         PageRich {
             section: root.section
         }
+    }
+    Component {
+        id: weatherC
+        PageWeather {}
     }
     Component {
         id: launcherC
