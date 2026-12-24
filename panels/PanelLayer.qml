@@ -33,7 +33,7 @@ PanelWindow {
     screen: modelData
 
     // ¿Le toca a este monitor?
-    readonly property bool active: Panels.current !== "" && Panels.current !== "shot" && (Panels.output === "" || Panels.output === modelData.name)
+    readonly property bool active: Panels.current !== "" && Panels.current !== "shot" && Panels.current !== "launcher" && (Panels.output === "" || Panels.output === modelData.name)
     readonly property string kind: active ? Panels.kind : ""
     // Último panel derecho mostrado: se conserva mientras se anima el cierre.
     property string rightPanel: ""
@@ -92,7 +92,6 @@ PanelWindow {
 
     // ---------- desenfoque detrás de los paneles ----------
     BackgroundEffect.blurRegion: Region {
-        Region { item: Theme.blurOn && launcher.active ? launcher : null; radius: 28 }
         Region { item: Theme.blurOn && walls.active ? walls : null; radius: 28 }
         Region { item: Theme.blurOn && keys.active ? keys : null; radius: 28 }
         Region { item: Theme.blurOn && clip.active ? clip : null; radius: 28 }
@@ -124,7 +123,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        visible: ["launcher", "keys", "clip"].includes(win.kind)
+        visible: ["keys", "clip"].includes(win.kind)
         color: Qt.rgba(0.08, 0.06, 0.03, 0.38)
     }
 
@@ -178,27 +177,6 @@ PanelWindow {
         onLoaded: {
             item.focusSearch();
             Motion.stagger(item);
-        }
-    }
-
-    Loader {
-        id: launcher
-        active: win.kind === "launcher"
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.min(parent.height * 0.18, (parent.height - height) / 2)
-        width: Math.min(640, parent.width - 24)
-        height: Math.min(item ? item.implicitHeight : 0, parent.height - 24)
-        sourceComponent: Component { LauncherPanel {} }
-        onLoaded: {
-            item.focusSearch();
-            if (Theme.anim.scale > 0)
-                launcherPop.restart();
-            Motion.stagger(item);
-        }
-        ParallelAnimation {
-            id: launcherPop
-            NumberAnimation { target: launcher; property: "scale"; from: 0.86; to: 1; duration: Theme.anim.spring; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
-            NumberAnimation { target: launcher; property: "opacity"; from: 0; to: 1; duration: Theme.anim.fast }
         }
     }
 

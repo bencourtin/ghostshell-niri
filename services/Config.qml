@@ -47,6 +47,7 @@ Singleton {
     property alias niriPrefs: adapter.niriPrefs
     readonly property alias ai: adapter.ai
     readonly property alias games: adapter.games
+    readonly property alias launcher: adapter.launcher
     readonly property alias net: adapter.net
     readonly property alias electronics: adapter.electronics
 
@@ -188,6 +189,22 @@ Singleton {
             // ---------- Juegos ----------
             property JsonObject games: JsonObject {
                 property string pinned: "236390"    // appid que va primero (War Thunder)
+            }
+
+            // ---------- Lanzador ----------
+            property JsonObject launcher: JsonObject {
+                // Carpetas del modo f y de los proyectos del modo @ ("~" = tu carpeta).
+                property list<string> folders: ["~"]
+                property list<string> projects: ["~/Projects", "~/proyectos", "~/Proyectos", "~/src"]
+                // Apps cuyo contenido copiado no se guarda en el historial.
+                property list<string> clipSkip: ["keepassxc", "bitwarden", "1password", "enpass", "seahorse"]
+                // Sesiones de trabajo: profile = id de Profiles; focus, dnd, game y
+                // replay encienden lo suyo; apps = líneas "escritorio orden".
+                property var sessions: [
+                    {id: "dev", name: "Desarrollo", profile: "dev", focus: false, dnd: false, game: false, replay: false, apps: ["1 zed", "2 alacritty", "3 firefox"]},
+                    {id: "zh", name: "Estudio de chino", profile: "", focus: true, dnd: true, game: false, replay: false, apps: []},
+                    {id: "play", name: "Jugar", profile: "play", focus: false, dnd: false, game: true, replay: true, apps: ["steam"]}
+                ]
             }
 
             // ---------- Red y puertos ----------

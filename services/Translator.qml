@@ -35,6 +35,14 @@ Singleton {
         selection.running = false;
         selection.running = true;
     }
+    // Texto escrito en el lanzador (modo zh), en vez de la selección.
+    function translate(text: string) {
+        if (!enabled || !text)
+            return;
+        source = text.slice(0, 2000);
+        visible = true;
+        run("auto");
+    }
     function close() {
         visible = false;
         busy = false;

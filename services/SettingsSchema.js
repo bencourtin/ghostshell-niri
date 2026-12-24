@@ -1822,6 +1822,27 @@ rich.study = {intro: "Todo se guarda y se calcula en este equipo. Nada arranca s
     ]}
 ]};
 
+// ---------- Lanzador (handoff 2026-12-24, punto 16) ----------
+// Las listas (carpetas, apps excluidas, sesiones) las pone settings/PageLauncher.qml.
+sections.splice(sections.findIndex(function (s) { return s.id === "keys"; }), 0,
+    {id: "launcher", name: "Lanzador", group: "Escritorio", icon: "search"});
+
+rich.launcher = {intro: "Super+D. Todo se busca en este equipo; nunca instala ni borra nada.", groups: [
+    {name: "Modos", icon: "search", rows: [
+        sw("la.act", "> Acciones del shell", true, "Modo juego, perfiles, repetición, límite de la GPU", "bolt"),
+        sw("la.win", "w Ventanas", true, "", "window"),
+        sw("la.clip", "c Portapapeles", true, "Cuánto se guarda: Ajustes > Privacidad", "clipboard"),
+        sw("la.calc", "= Calculadora", true, "Sin prefijo, los cálculos salen igual en Todo", "calculator"),
+        sw("la.zh", "zh Traducir", true, "Diccionario local", "language"),
+        sw("la.emoji", ": Emojis", true, "", "emoji"),
+        sw("la.proc", "p Procesos", true, "Terminar uno siempre pide confirmación", "cpu"),
+        sw("la.set", "s Ajustes rápidos", true, "", "sliders"),
+        sw("la.ses", "@ Sesiones y proyectos", true, "", "layers"),
+        sw("la.file", "f Archivos", true, "También en Todo, desde dos letras", "file"),
+        sw("la.web", "? Buscar en la web", false, "Lo que escribas tras ? sale a internet al pulsar Intro", "globe")
+    ]}
+]};
+
 rich.notif.groups.push({name: "Historial", icon: "clock", rows: [
     sw("nh.on", "Guardar historial", true, "Solo en este equipo", "clock"),
     seg("nh.max", "Máximo de avisos", 500, "", "layers", [[100, "100"], [500, "500"], [1000, "1000"]]),

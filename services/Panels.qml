@@ -69,13 +69,6 @@ Singleton {
         }
     }
 
-    IpcHandler {
-        target: "launcher"
-        function toggle(): void { root.toggle("launcher", ""); }
-        function open(): void { root.open("launcher", ""); }
-        function close(): void { if (root.current === "launcher") root.close(); }
-    }
-
     // qs ipc -p ~/proyectos/niri-shell call settings open theme
     IpcHandler {
         target: "settings"

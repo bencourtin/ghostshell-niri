@@ -27,16 +27,8 @@ qué hito llegan (regla del handoff: nada de controles falsos).
 ### Lanzador
 
 El clic izquierdo en Apps abre el panel con categorías. El derecho abre el
-lanzador en ese monitor. También puedes abrirlo o cerrarlo por IPC:
-
-```sh
-qs ipc -p ~/proyectos/niri-shell call launcher toggle
-```
-
-Escribe parte del nombre de una app o del título de una ventana. Usa ↑/↓ o Tab
-para seleccionar e Intro para abrir o enfocar. Una expresión como `(2 + 3) * 4`
-muestra el resultado y permite copiarlo con Intro. Escribe `>` para ver las
-acciones disponibles.
+lanzador en ese monitor (Super+D en el que tenga el foco): ver
+[lanzador.md](lanzador.md).
 
 Ambas vistas clasifican las entradas de escritorio con las mismas seis
 categorías. Puedes corregir un ID en el objeto `appCategories` de

@@ -18,6 +18,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    readonly property var counts: usage.counts ?? {}
     readonly property var all: DesktopEntries.applications.values.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
 
     readonly property var categories: ["Dev", "Electrónica", "Juegos", "Social", "Media", "Sistema"]

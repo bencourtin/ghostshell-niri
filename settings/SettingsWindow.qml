@@ -313,7 +313,7 @@ RowLayout {
                 x: 18
                 y: 8
                 width: scroller.width - 36
-                sourceComponent: Prefs.rich[root.section] ? richC : ({
+                sourceComponent: root.section === "launcher" ? launcherC : Prefs.rich[root.section] ? richC : ({
                         home: homeC,
                         general: generalC,
                         wall: wallC,
@@ -349,6 +349,10 @@ RowLayout {
         PageRich {
             section: root.section
         }
+    }
+    Component {
+        id: launcherC
+        PageLauncher {}
     }
     Component {
         id: homeC

@@ -50,6 +50,9 @@ ShellRoot {
         delegate: PanelLayer {}
     }
 
+    // Lanzador: una sola ventana, creada al arrancar y oculta hasta abrirla.
+    LauncherWindow {}
+
     // Tarjetas de aviso (una sola ventana, en el monitor con foco).
     ToastLayer {}
 

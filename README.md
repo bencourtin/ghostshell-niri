@@ -79,6 +79,9 @@ services/SysStats.qml  CPU, RAM, disco, GPU, tiempo encendido
 services/DevInfo.qml   git, Docker, puertos serie, Ollama
 services/Cava.qml      niveles de audio para el visualizador
 services/Apps.qml      apps instaladas y su uso
+services/Launcher.qml  lanzador: modos, búsqueda y acciones (+ IPC "launcher", docs/lanzador.md)
+services/LauncherHelper.qml  lo lento del lanzador (con scripts/launcher.py)
+services/Sessions.qml  sesiones de trabajo del lanzador
 services/Session.qml   usuario, equipo, avatar, versión de niri
 services/Idle.qml      bloqueo y suspensión por inactividad
 services/Storage.qml   uso del disco y modelos de IA
@@ -121,6 +124,7 @@ Opcionales, según la función:
 | Audio y energía | `pipewire`, `pactl`, `powerprofilesctl` |
 | Brillo y luz nocturna | `ddcutil`, `wlsunset` |
 | Captura, OCR, grabación y portapapeles | `grim`, `satty`, `tesseract`, `gpu-screen-recorder`, `wl-clipboard` |
+| Lanzador | `wtype` (pegar), `fd` o `plocate` (archivos), `wl-clipboard`; diccionario: [docs/lanzador.md](docs/lanzador.md) |
 | Visualizador | `cava` |
 | Dashboard | `nvidia-smi`, `docker`, `git`, `ollama` |
 | Actualizaciones | `checkupdates`, `paru` |

@@ -23,6 +23,7 @@ MAX_UNPINNED = 100
 MAX_BYTES = 10 * 1024 * 1024
 PREVIEW = 500
 SENSITIVE = "x-kde-passwordManagerHint"
+DEFAULT_SKIP = ["keepassxc", "bitwarden", "1password", "enpass", "seahorse"]
 IMAGES = [(b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
           (b"GIF87a", "image/gif"), (b"GIF89a", "image/gif"), (b"BM", "image/bmp")]
 
@@ -67,6 +68,22 @@ def settings():
                 {"1 día": 1, "7 días": 7}.get(prefs.get("cb.exp"), 0))
     except (OSError, ValueError, TypeError, AttributeError):
         return MAX_UNPINNED, 0
+
+
+def excluded():
+    """¿La ventana con foco es de una app excluida (Ajustes > Lanzador)?"""
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    try:
+        with open(os.path.join(config, "niri-shell", "config.json"), encoding="utf-8") as f:
+            skip = (json.load(f).get("launcher") or {}).get("clipSkip")
+        skip = [s.lower() for s in (DEFAULT_SKIP if skip is None else skip) if s]
+        if not skip:
+            return False
+        out = subprocess.run(["niri", "msg", "--json", "focused-window"], capture_output=True, timeout=1)
+        app = ((json.loads(out.stdout) or {}).get("app_id") or "").lower()
+        return any(s in app for s in skip)
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        return False
 
 
 def expired(entry, days):
@@ -134,7 +151,7 @@ def store():
     if os.environ.get("CLIPBOARD_STATE", "data") != "data":
         return
     types = offered_types()
-    if not data or len(data) > MAX_BYTES or SENSITIVE in types:
+    if not data or len(data) > MAX_BYTES or SENSITIVE in types or excluded():
         return
     entry = make_entry(data, types)
     if entry is None:
@@ -170,6 +187,10 @@ def main(argv):
                 entries = read_index()
             for entry in entries:
                 entry["path"] = os.path.join(ROOT, entry["id"])
+                try:
+                    entry["time"] = int(os.path.getmtime(entry["path"]))
+                except OSError:
+                    entry["time"] = 0
             json.dump(entries, sys.stdout, ensure_ascii=False)
             return 0
         if command == "wipe":

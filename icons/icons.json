@@ -518,5 +518,35 @@
   "id": "calculator",
   "group": "otros",
   "es": "Calculadora"
+ },
+ {
+  "id": "home",
+  "group": "otros",
+  "es": "Inicio"
+ },
+ {
+  "id": "emoji",
+  "group": "otros",
+  "es": "Emojis"
+ },
+ {
+  "id": "language",
+  "group": "otros",
+  "es": "Idioma"
+ },
+ {
+  "id": "link",
+  "group": "otros",
+  "es": "Enlace"
+ },
+ {
+  "id": "pin",
+  "group": "otros",
+  "es": "Fijado"
+ },
+ {
+  "id": "text",
+  "group": "otros",
+  "es": "Texto"
  }
 ]
