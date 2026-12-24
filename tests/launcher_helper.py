@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prueba scripts/launcher.py de verdad: python3 tests/launcher_helper.py"""
-import json, os, signal, subprocess, sys, time
+import atexit, json, os, signal, subprocess, sys, time
 here = os.path.dirname(os.path.abspath(__file__))
 h = subprocess.Popen([sys.executable, "-I", os.path.join(here, "../scripts/launcher.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 def tell(**m):
@@ -28,6 +28,7 @@ tell(op="files", gen=4, q="a", folders=["~"]); r = wait("files", gen=5, q="readm
 r = wait("projects", gen=6, folders=["~/Projects", "~/proyectos"]); print("projects", len(r["rows"]), r["ms"], "ms")
 r = wait("peek", gen=7, path=__file__); assert "launcher.py" in r["text"]
 victim = subprocess.Popen(["sleep", "300"]); own = subprocess.Popen(["sleep", "301"])
+atexit.register(lambda: [p.kill() for p in (victim, own) if p.poll() is None])   # si algo falla, no quedan sueltos
 r = wait("procs", on=True); print("procs", len(r["rows"]), r["ms"], "ms", [(x["name"], x["cpu"], x["ram"] >> 20, x["gpu"]) for x in r["rows"][:4]])
 me = next(x for x in r["rows"] if x["pid"] == os.getpid()); assert me["shell"] and me["keep"]
 assert all(x["keep"] for x in r["rows"] if x["comm"] in ("niri", "qs"))

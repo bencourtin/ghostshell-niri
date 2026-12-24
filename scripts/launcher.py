@@ -419,7 +419,9 @@ class Procs:
                              "n": g["n"], "gpu": min(100, g["gpu"]), "vram": g["vram"], "age": int(uptime - p["start"] / TICK),
                              "shell": pid == SHELL, "keep": protected(pid, p["comm"])})
             rows.sort(key=lambda r: (-r["cpu"], -r["ram"]))
-            send("procs", rows=rows[:150], total=total)
+            # Van casi todos: el filtro por nombre o PID se hace en el shell, y uno que
+            # no llegue aquí no se podría encontrar aunque exista.
+            send("procs", rows=rows[:1000], total=total)
 
 
 procs = Procs()
