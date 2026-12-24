@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import qs.services
 import qs.components
@@ -9,7 +10,7 @@ import qs.components
 
 Item {
     id: root
-    property real radius: 34
+    property real radius: 14
     property bool live: false          // ¿hay animaciones de ambiente?
     readonly property real wanted: 68 + 64 + 520 + 44
     property string hoveredMode: ""
@@ -23,15 +24,29 @@ Item {
         Launcher.type(t);
     }
 
-    Glass { anchors.fill: parent; radius: root.radius }
-    // Brillo del vidrio en la parte de arriba.
+    // El mismo diseño que kitty: un solo plano translúcido (background_opacity
+    // 0.60) y el borde de 2 px en degradado que niri pone a las ventanas. Sin
+    // sombra ni halo: con esta opacidad se verían a través, como otra ventana.
+    // En claro o sin desenfoque se sube la opacidad para que se pueda leer.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 1
-        radius: root.radius - 1
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, Theme.light ? 0.3 : 0.1) }
-            GradientStop { position: 110 / Math.max(111, root.height); color: "transparent" }
+        radius: root.radius
+        color: Theme.alpha(Theme.surface, !Theme.blurOn ? 0.94 : Theme.light ? 0.75 : 0.6)
+    }
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillRule: ShapePath.OddEvenFill
+            fillGradient: LinearGradient {
+                x1: 0; y1: 0
+                x2: root.width; y2: root.height
+                GradientStop { position: 0; color: Theme.accent }
+                GradientStop { position: 1; color: Theme.colors.primaryContainer }
+            }
+            PathRectangle { width: root.width; height: root.height; radius: root.radius }
+            PathRectangle { x: 2; y: 2; width: root.width - 4; height: root.height - 4; radius: root.radius - 2 }
         }
     }
     MouseArea { anchors.fill: parent }
@@ -51,7 +66,7 @@ Item {
         readonly property string label: mode.name + (mode.key ? " (prefijo " + mode.key + ")" : "")
         height: Theme.size.hit
         width: on ? 20 + 32 + caption.implicitWidth : Theme.size.hit
-        radius: 22
+        radius: 10
         color: on ? Theme.accent : Theme.alpha(Theme.accent, area.containsMouse ? 0.24 : 0.12)
         Accessible.role: Accessible.PageTab
         Accessible.name: label
@@ -70,7 +85,7 @@ Item {
             text: chip.mode.name + (chip.mode.key ? "  " + chip.mode.key : "")
             textFormat: Text.PlainText
             color: Theme.accentFg
-            font.family: Theme.font.sans
+            font.family: Theme.font.mono
             font.pixelSize: 12
             font.bold: true
         }
@@ -107,7 +122,7 @@ Item {
                     visible: Launcher.info.key !== ""
                     implicitWidth: pill.implicitWidth + 22
                     implicitHeight: 28
-                    radius: 14
+                    radius: 8
                     color: Theme.accent
                     Text {
                         id: pill
@@ -166,7 +181,7 @@ Item {
                     visible: Launcher.badge !== ""
                     implicitWidth: badge.implicitWidth + 20
                     implicitHeight: 26
-                    radius: 13
+                    radius: 8
                     color: "transparent"
                     border.color: Theme.accent
                     Mono { id: badge; anchors.centerIn: parent; text: Launcher.badge; color: Theme.accent }
@@ -296,7 +311,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Launcher.mode === "proc" && !Launcher.text ? "Midiendo…" : Launcher.text || Launcher.mode === "win" ? "Sin resultados" : Launcher.info.ph
                         color: Theme.muted
-                        font.family: Theme.font.sans
+                        font.family: Theme.font.mono
                         font.pixelSize: 13
                     }
                 }

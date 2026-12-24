@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -39,7 +38,18 @@ PanelWindow {
     visible: shown
 
     BackgroundEffect.blurRegion: Region {
-        Region { item: Theme.blurOn && win.shown ? card : null; radius: card.radius }
+        // Con `item: card` la zona se mide una vez, al abrir, con la tarjeta aún
+        // encogida por la animación, y se queda así: parecían dos ventanas
+        // superpuestas. Estas cuentas siguen a la tarjeta en cada cuadro.
+        Region {
+            readonly property bool on: Theme.blurOn && win.shown
+            readonly property real edge: Config.barEdge === "bottom" ? 1 : 0
+            x: Math.round(stage.x + stage.width * (1 - stage.scale) / 2)
+            y: Math.round(stage.y + slide.y + stage.height * (1 - stage.scale) * edge)
+            width: on ? Math.round(stage.width * stage.scale) : 0
+            height: on ? Math.round(stage.height * stage.scale) : 0
+            radius: card.radius
+        }
     }
 
     onOpenChanged: {
@@ -86,11 +96,6 @@ PanelWindow {
         }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: Qt.rgba(0.04, 0.03, 0.06, 0.3)
-        opacity: stage.opacity
-    }
     MouseArea {
         anchors.fill: parent
         onClicked: Panels.close()
@@ -106,22 +111,6 @@ PanelWindow {
         transformOrigin: Config.barEdge === "bottom" ? Item.Bottom : Item.Top
         transform: Translate { id: slide }
 
-        // Halo que respira detrás de la isla.
-        RectangularShadow {
-            id: glow
-            anchors.fill: parent
-            anchors.margins: 40
-            radius: 120
-            blur: 90
-            color: Theme.alpha(Theme.accent, 0.45)
-            SequentialAnimation {
-                running: win.shown && !Launcher.reduced
-                loops: Animation.Infinite
-                onRunningChanged: if (!running) glow.opacity = 0.6
-                NumberAnimation { target: glow; property: "opacity"; from: 0.5; to: 0.85; duration: 2500; easing.type: Easing.InOutSine }
-                NumberAnimation { target: glow; property: "opacity"; from: 0.85; to: 0.5; duration: 2500; easing.type: Easing.InOutSine }
-            }
-        }
         LauncherCard {
             id: card
             anchors.fill: parent

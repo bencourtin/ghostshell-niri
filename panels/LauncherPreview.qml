@@ -31,7 +31,7 @@ Item {
         signal clicked
         Layout.fillWidth: true
         implicitHeight: Theme.size.hit
-        radius: 22
+        radius: 10
         color: main ? (danger ? Theme.danger : Theme.accent) : Theme.alpha(Theme.accent, area.containsMouse ? 0.22 : 0.12)
         scale: area.pressed ? 0.97 : 1
         Accessible.role: Accessible.Button
@@ -47,7 +47,7 @@ Item {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: act.ink
-                font.family: Theme.font.sans
+                font.family: Theme.font.mono
                 font.pixelSize: act.main ? 13 : 12
                 font.weight: act.main ? Font.Bold : Font.Medium
             }
@@ -83,8 +83,8 @@ Item {
             maximumLineCount: 3
             elide: Text.ElideRight
             color: Theme.text
-            font.family: Theme.font.sans
-            font.pixelSize: 18
+            font.family: Theme.font.mono
+            font.pixelSize: 16
             font.bold: true
         }
         // El comando completo, con scroll si es largo.
@@ -92,7 +92,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.maximumHeight: ask.implicitHeight + 24
-            radius: 14
+            radius: 10
             color: Theme.alpha(Theme.overlay, 0.08)
             Flickable {
                 anchors.fill: parent
@@ -132,7 +132,7 @@ Item {
             Layout.fillWidth: image
             // Con tres barras y texto (procesos) hace falta el sitio.
             Layout.preferredHeight: image ? 130 : root.p.bars?.length > 2 ? 72 : 92
-            radius: image ? 14 : 26
+            radius: 10
             clip: true
             color: root.p.swatch ? root.p.swatch : root.p.icon || root.p.letter ? "transparent" : Theme.alpha(Theme.accent, 0.16)
             transform: Translate { id: bob }
@@ -167,7 +167,7 @@ Item {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.text
-                font.family: root.p.cjk ? Theme.font.cjk : Theme.font.sans
+                font.family: root.p.cjk ? Theme.font.cjk : Theme.font.mono
                 font.pixelSize: box.big.length > 7 ? 24 : 42
                 font.bold: true
             }
@@ -207,8 +207,8 @@ Item {
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 color: Theme.text
-                font.family: Theme.font.sans
-                font.pixelSize: 18
+                font.family: Theme.font.mono
+                font.pixelSize: 16
                 font.bold: true
             }
             Text {
@@ -218,8 +218,8 @@ Item {
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 color: Theme.muted
-                font.family: Theme.font.sans
-                font.pixelSize: 12
+                font.family: Theme.font.mono
+                font.pixelSize: 11
             }
         }
         Flow {
@@ -235,7 +235,7 @@ Item {
                     visible: label !== ""
                     width: Math.min(tag.implicitWidth + 20, 200)
                     height: 24
-                    radius: 12
+                    radius: 6
                     color: Theme.alpha(Theme.accent, 0.12)
                     border.color: Theme.alpha(Theme.accent, 0.25)
                     Text {
@@ -246,7 +246,7 @@ Item {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.text
-                        font.family: Theme.font.sans
+                        font.family: Theme.font.mono
                         font.pixelSize: 11
                     }
                 }
@@ -265,7 +265,7 @@ Item {
                 spacing: 4
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: bar.modelData[0]; color: Theme.muted; font.family: Theme.font.sans; font.pixelSize: 11 }
+                    Text { Layout.fillWidth: true; text: bar.modelData[0]; color: Theme.muted; font.family: Theme.font.mono; font.pixelSize: 11 }
                     Text { text: bar.modelData[2]; color: Theme.text; font.family: Theme.font.mono; font.pixelSize: 11 }
                 }
                 Rectangle {
@@ -286,7 +286,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(76, code.implicitHeight + 20)
             visible: !!root.p.body
-            radius: 14
+            radius: 10
             color: Theme.alpha(Theme.overlay, 0.08)
             border.color: Theme.alpha(Theme.accent, 0.25)
             clip: true
@@ -319,7 +319,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
-                    Text { text: pair.modelData[0]; color: Theme.muted; font.family: Theme.font.sans; font.pixelSize: 12 }
+                    Text { text: pair.modelData[0]; color: Theme.muted; font.family: Theme.font.mono; font.pixelSize: 11 }
                     Text {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight

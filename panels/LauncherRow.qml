@@ -57,7 +57,7 @@ Column {
     Rectangle {
         width: parent.width
         height: 52
-        radius: 16
+        radius: 10
         color: area.containsMouse && !row.on ? Theme.alpha(Theme.accent, 0.07) : "transparent"
         Accessible.role: Accessible.ListItem
         Accessible.name: row.data_ ? row.data_.name + ". " + (row.data_.sub ?? "") : ""
@@ -65,8 +65,8 @@ Column {
         Rectangle {
             anchors.fill: parent
             visible: row.on
-            radius: 16
-            border.width: 1.5
+            radius: 10
+            border.width: 1
             border.color: Theme.accent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
@@ -82,7 +82,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: 38
             height: 38
-            radius: 12
+            radius: 8
             color: row.data_?.swatch ? row.data_.swatch : real || letter ? "transparent" : Theme.alpha(Theme.accent, 0.16)
             IconImage {
                 anchors.fill: parent
@@ -143,8 +143,8 @@ Column {
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 color: Theme.text
-                font.family: Theme.font.sans
-                font.pixelSize: 14
+                font.family: Theme.font.mono
+                font.pixelSize: 13
                 font.weight: Font.DemiBold
             }
             Text {
@@ -154,7 +154,7 @@ Column {
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 color: Theme.muted
-                font.family: Theme.font.sans
+                font.family: Theme.font.mono
                 font.pixelSize: 11
             }
         }
